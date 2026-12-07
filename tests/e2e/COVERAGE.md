@@ -203,6 +203,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | "Sign in" in the site's own colours: those colours, hover, 4.5:1, light and dark; pickers only with "Your own", the preview | `site-menu` › in the site’s own colours; Account area › the colour pickers |
 | Set apart at the far end with its room on a wide screen; left alone on a phone; defaults right after the site's last item | `site-menu` › Where the plugin’s items sit in the menu |
 | The room between "Join" and the person, with an add-on's way to join (`diluxone_e2e_join`) | `network/site-menu-network` › The room between two of the plugin’s items |
+| The person's drop-down, with a classic theme's drop-down (`THEME_DROPDOWN`): last in a full-width header it opens inside the window on hover and keyboard focus at 1440 and 1024 px, and on RTL at the left edge; mid-bar it opens under the item, touching it; at 390 px it stays in a mobile panel, where it was. Integration: the rule is in the signed-in CSS only, open states only, logical insets | `site-menu` › The person’s drop-down opens inside the window · `network/site-menu-network` › The person’s drop-down on a site of the network. Integration: `SiteMenuLookTest` |
 | The sign-in fields follow the theme's light/dark switch after load, autofill rule from the live tokens | `signin-dark-fields` |
 | wp-login.php branding (Design › WordPress's screens) | `admin-effects` › Design › WordPress's own screens |
 | Toolbar hidden, profile.php sent to the account area | `admin-effects` › Account area › The WordPress dashboard |
