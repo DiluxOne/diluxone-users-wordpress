@@ -506,4 +506,46 @@ class DesignSeamsTest extends IntegrationTestCase {
 			$this->assertStringNotContainsString( 'data-diluxone-users-pro="' . $where . '"', $this->draw( $screen ), $where );
 		}
 	}
+
+	/**
+	 * #255 C5: with the theme's colours the free plugin's own answer (no
+	 * add-on deciding `diluxone_users_colors_from_theme`), Users+ Pro's
+	 * per-part choice, `diluxone_users_color_map`, still wins over the guess
+	 * in the tokens printed.
+	 */
+	public function test_an_add_ons_colour_map_wins_over_the_guess_with_the_free_setting(): void {
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 1 );
+		$this->hook(
+			'diluxone_users_theme_palette',
+			static fn(): array => array(
+				'primary'  => array(
+					'name'  => 'Primary',
+					'color' => '#ff0000',
+				),
+				'contrast' => array(
+					'name'  => 'Contrast',
+					'color' => '#111111',
+				),
+				'ink-7'    => array(
+					'name'  => 'Ink 7',
+					'color' => '#0000ff',
+				),
+			)
+		);
+
+		$this->assertFalse( has_filter( 'diluxone_users_colors_from_theme' ), 'no add-on decides whose colours' );
+		$this->assertStringContainsString( '--diluxone-users-accent:#ff0000;', diluxone_users_theme_colors_css(), 'the guess, from the names' );
+
+		$this->hook(
+			'diluxone_users_color_map',
+			static fn( array $map ): array => array( 'accent' => 'ink-7' ) + $map
+		);
+
+		$css = diluxone_users_theme_colors_css();
+
+		$this->assertStringContainsString( '--diluxone-users-accent:#0000ff;--diluxone-users-accent-bg:#0000ff;', $css, 'the add-on’s answer' );
+		$this->assertStringNotContainsString( '#ff0000', $css, 'over the guess' );
+		$this->assertStringContainsString( '--diluxone-users-text:#111111;', $css, 'the rest still guessed' );
+		$this->assertNotContains( 'accent', diluxone_users_color_measured_roles(), 'and not measured' );
+	}
 }
