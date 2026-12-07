@@ -91,10 +91,13 @@ test.describe('The room between two of the plugin’s items on a site of the net
 
 test.describe('The person’s drop-down on a site of the network opens inside the window', () => {
 	for (const size of [
-		{ width: 1440, height: 900 },
-		{ width: 1024, height: 768 },
+		{ width: 1440, height: 900, dir: 'ltr' },
+		{ width: 1024, height: 768, dir: 'ltr' },
+		{ width: 1440, height: 900, dir: 'rtl' },
 	]) {
-		test(`last in /alpha/’s header, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ browser, hub, alpha }) => {
+		const where = 'rtl' === size.dir ? 'on RTL, at the window’s left edge' : 'at the window’s right edge';
+
+		test(`last in /alpha/’s header, ${where}, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ browser, hub, alpha }) => {
 			const menu = await alpha.site.menu();
 			const email = freshEmail('net-menu-drop');
 			const password = 'e2e-Menu-Drop-1!';
@@ -108,15 +111,22 @@ test.describe('The person’s drop-down on a site of the network opens inside th
 			try {
 				const page = await context.newPage();
 
-				await page.setViewportSize(size);
+				await page.setViewportSize({ width: size.width, height: size.height });
 				await page.goto(menu.url);
+				if ('rtl' === size.dir) {
+					await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+				}
 				await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
 
 				const person = page.locator('nav.diluxone-e2e-menu li.diluxone-users-menu--person');
 				const { items } = await menuBoxes(page);
 
 				expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
-				expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
+				if ('rtl' === size.dir) {
+					expect(items[items.length - 1].li.left, 'at the window’s left edge').toBeCloseTo(0, 0);
+				} else {
+					expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
+				}
 
 				for (const how of ['on hover', 'on keyboard focus']) {
 					if ('on hover' === how) {

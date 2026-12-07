@@ -347,6 +347,28 @@ test.describe('The person’s drop-down opens inside the window', () => {
 			expectInside(await dropDownBox(person), 'on keyboard focus');
 		});
 	}
+
+	test('on RTL, last in the header and so at the window’s left edge, it opens inside the window on hover and on keyboard focus', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(menuUrl);
+		// The theme's RTL rule (in THEME_DROPDOWN) is what a site in an RTL
+		// language gets: `dir="rtl"` on <html>.
+		await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+		const person = item(page, 'person');
+		const { items } = await menuBoxes(page);
+
+		expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
+		expect(items[items.length - 1].li.left, 'at the window’s left edge').toBeCloseTo(0, 0);
+
+		await person.locator('> a').hover();
+		expectInside(await dropDownBox(person), 'on hover');
+
+		await page.mouse.move(720, 899);
+		await person.locator('> a').focus();
+		expectInside(await dropDownBox(person), 'on keyboard focus');
+	});
 });
 
 test.describe('Account area › In the site menu', () => {
