@@ -296,6 +296,40 @@ function diluxone_users_colors_from_theme(): bool {
 }
 
 /**
+ * Carries Users+ Pro's "From your theme" over to the plugin's own setting,
+ * once.
+ *
+ * The answer used to be Pro's, kept in `diluxone_users_pro_colors_theme`. A
+ * site that stored it keeps what it had: while the plugin's own key has
+ * never been written, Pro's stored value (1 or 0) becomes it. Read from the
+ * hub on a network, where Pro kept it, and from the site's own table on a
+ * single site, whether or not Pro is still active. Pro's option is only
+ * read, never written or deleted. A site that never stored it gets the
+ * default, and once the plugin's key exists this is one autoloaded read.
+ *
+ * On `init` and not earlier: on a site of a network that is not the hub,
+ * the hub's settings are read through a memo that needs the network loaded.
+ */
+function diluxone_users_colors_theme_carry_over(): void {
+	if ( null !== diluxone_users_raw_get( 'diluxone_users_colors_theme', null ) ) {
+		return;
+	}
+
+	$pro = diluxone_users_on_hub(
+		static function () {
+			return get_option( 'diluxone_users_pro_colors_theme', null );
+		}
+	);
+
+	if ( null === $pro || ! is_scalar( $pro ) ) {
+		return;
+	}
+
+	diluxone_users_update_option( 'diluxone_users_colors_theme', (int) (bool) $pro );
+}
+add_action( 'init', 'diluxone_users_colors_theme_carry_over', 1 );
+
+/**
  * The parts the palette did not answer, which the visitor's browser measures
  * from what the theme paints. Empty unless the colours are the theme's.
  *
