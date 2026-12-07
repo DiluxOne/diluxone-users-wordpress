@@ -623,16 +623,19 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 		$this->theme_colors( true );
 		$this->as_front_end();
 
+		// A page without the plugin's stylesheet has nothing of it to paint:
+		// neither script, so it stays as WordPress has it.
+		diluxone_users_measure_early();
+		diluxone_users_measure();
+		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors-early', 'enqueued' ), 'no early script where nothing of the plugin is drawn' );
+		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );
+
+		wp_enqueue_style( 'diluxone-users', DILUXONE_USERS_URL . 'assets/diluxone-users.css', array(), DILUXONE_USERS_VERSION );
 		diluxone_users_measure_early();
 
 		$this->assertTrue( wp_script_is( 'diluxone-users-theme-colors-early', 'enqueued' ), 'the colours kept from an earlier page, before the first paint' );
 		$this->assertStringContainsString( wp_json_encode( diluxone_users_measure_key() ), implode( '', (array) wp_scripts()->get_data( 'diluxone-users-theme-colors-early', 'after' ) ) );
 
-		// A page without the plugin's stylesheet has nothing of it to paint.
-		diluxone_users_measure();
-		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );
-
-		wp_enqueue_style( 'diluxone-users', DILUXONE_USERS_URL . 'assets/diluxone-users.css', array(), DILUXONE_USERS_VERSION );
 		diluxone_users_measure();
 
 		$this->assertTrue( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );
