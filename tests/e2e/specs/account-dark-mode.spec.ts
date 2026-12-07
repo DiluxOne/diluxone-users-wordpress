@@ -1,7 +1,9 @@
 import { Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
-import { signInMember } from '../support/admin-content';
+import { resolvedColour, signInMember } from '../support/admin-content';
+import { devWp } from '../support/admin-ops';
 import { DARK_GROUND, DARK_SITE, groundBehind, readings, themeSwitch, unreadable } from '../support/dark-mode';
+import { ASTRA, CARD_BOX, isDark, wearLook } from '../support/themes';
 
 /**
  * The account area on a site with a dark mode, with Colours › the theme's.
@@ -134,4 +136,63 @@ test.describe('The account area in dark mode › a shade of the palette', () => 
 			await areaReads(guest);
 		});
 	}
+});
+
+/**
+ * #255 C2: the free plugin alone, with the theme's colours as a new install
+ * has them (no e2e switch, nothing stored), on Astra with its dark palette,
+ * which stands in for a theme whose dark scheme changes its palette. The
+ * sign-in card and the account area are drawn on a dark surface, and their
+ * text and labels read at 4.5:1 or more on it.
+ */
+test.describe('The theme’s dark palette, with the free plugin alone', () => {
+	test.describe.configure({ mode: 'serial' });
+
+	let undo = () => {};
+
+	test.beforeAll(() => {
+		undo = wearLook(devWp, { name: 'Astra, dark', theme: ASTRA, dark: true });
+	});
+
+	test.afterAll(() => {
+		undo();
+	});
+
+	test.beforeEach(async ({ options, guest }) => {
+		await options.set({
+			diluxone_users_styles: 1,
+			diluxone_users_colors_theme: null,
+			diluxone_e2e_colors_from_theme: null,
+			diluxone_users_login_template: 'card',
+			diluxone_users_account_ground: '',
+		});
+		await guest.emulateMedia({ colorScheme: 'dark' });
+	});
+
+	test('the sign-in card is dark and its text and labels read', async ({ guest, pages }) => {
+		await guest.goto(pages.login.url);
+		await expect(guest.locator(CARD_BOX)).toBeVisible();
+
+		await expect.poll(async () => isDark(await resolvedColour(guest, '--diluxone-users-surface')), { message: 'the surface is the theme’s dark one' }).toBe(true);
+		await expect.poll(async () => isDark(await groundBehind(guest, `${CARD_BOX} label`)), { message: 'the card is dark' }).toBe(true);
+
+		const all = await readings(guest, `${CARD_BOX} :is(h1, h2, h3, label, p)`);
+
+		expect(all.length, 'the card has text to read').toBeGreaterThan(0);
+		expect(unreadable(all), 'its text and labels at 4.5:1 or more').toEqual([]);
+	});
+
+	test('the account’s surface is dark and its text and labels read', async ({ guest, site, pages }) => {
+		await signInMember(guest, site, pages.login.url, 'astra-dark');
+		await guest.goto(pages.account.url);
+		await expect(guest.locator(AREA)).toBeVisible();
+
+		await expect.poll(async () => isDark(await resolvedColour(guest, '--diluxone-users-surface')), { message: 'the surface is the theme’s dark one' }).toBe(true);
+		await expect.poll(async () => unreadable(await readings(guest, `${AREA} :is(h1, h2, h3, h4, h5, h6, label, p)`))).toEqual([]);
+
+		const all = await readings(guest, `${AREA} :is(h1, h2, h3, h4, h5, h6, label, p)`);
+
+		expect(all.length, 'the area has text to read').toBeGreaterThan(0);
+		expect(unreadable(all), 'its text and labels at 4.5:1 or more').toEqual([]);
+	});
 });
