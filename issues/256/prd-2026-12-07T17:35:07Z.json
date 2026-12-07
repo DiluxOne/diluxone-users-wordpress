@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 256,
+  "prd_sha256": "4ce58d86534c1ac1e6eee695afb02904597ce80f7ae9ff541d2651f03759e91f",
+  "prd": "### Problem\n\nOn every site where the person's item sits at the end of the header, the account drop-down opens partly outside the window and its entries are cut or unreachable.\n\n### Scope\n\n- The person's drop-down opens toward the inside of the page, aligned to the item's inline end, with every theme that draws the plugin's items as menu items.\n- The same on RTL, mirrored.\n- End-to-end tests (single site and network) with the item last in the header, at desktop and tablet widths.\n\n### Out of scope\n\n- The theme's own drop-downs for the site's other menu items.\n- The mobile menu (stacked or toggled), whose drop-down already flows inside the panel.\n- What the drop-down contains.\n\n### Acceptance criteria\n\nC1: Given the person's item last in a header that reaches the window's right edge, when the drop-down opens on hover or keyboard focus at 1440px and 1024px wide, then every edge of the drop-down lies inside the window.\nC2: Given the same site in an RTL language with the item at the left edge, when the drop-down opens, then every edge of it lies inside the window.\nC3: Given the item in the middle of the header with room on both sides, when the drop-down opens, then it opens directly under the item, touching it.\nC4: Given a 390px wide window, when the person opens the mobile menu and the item's drop-down, then it stays inside the menu panel as today.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-07T17:35:07Z",
+  "policy": "DiluxOne/.github@7fde4533f38b78dd8d734dc77a584098e83af9b6",
+  "how": "own-bug"
+}
