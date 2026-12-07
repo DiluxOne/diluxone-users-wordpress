@@ -757,11 +757,16 @@ details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users
 	background: var(--diluxone-users-surface);
 	border: 1px solid var(--diluxone-users-border);
 	border-radius: var(--diluxone-users-radius);
+	color: var(--diluxone-users-text);
 	padding: 36px;
 	width: 100%;
 	max-width: 440px;
 	margin-inline: auto;
 }
+/* The card paints its own ground, so its text is the plugin's too, as on the
+   account's panels: a theme in its dark scheme colours labels directly and
+   would put light text on the card's light surface. */
+.diluxone-users-login-frame__box :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
 
 /* The heading inside a frame that took over the page is the plugin's, and in
    'plain' it is the theme's — which is the difference between the two
