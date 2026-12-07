@@ -369,6 +369,44 @@ test.describe('The person’s drop-down opens inside the window', () => {
 		await person.locator('> a').focus();
 		expectInside(await dropDownBox(person), 'on keyboard focus');
 	});
+
+	test('in the middle of the header, with room on both sides, it opens directly under the item, touching it', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(menuUrl);
+		// An item of the site's own after the person, and the bar's items
+		// centred: the person sits mid-bar.
+		await page.locator('nav.diluxone-e2e-menu > ul').evaluate((bar) => {
+			const theirs = document.createElement('li');
+			theirs.className = 'menu-item';
+			theirs.innerHTML = '<a href="#after">After the person</a>';
+			bar.appendChild(theirs);
+		});
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR + 'nav.diluxone-e2e-menu > ul{justify-content:center}' });
+
+		const person = item(page, 'person');
+		const { items } = await menuBoxes(page);
+		const mine = items.findIndex((one) => /diluxone-users-menu--person/.test(one.classes));
+
+		expect(mine, 'not last: the site’s own item follows it').toBe(items.length - 2);
+
+		for (const how of ['on hover', 'on keyboard focus']) {
+			if ('on hover' === how) {
+				await person.locator('> a').hover();
+			} else {
+				await page.mouse.move(720, 899);
+				await person.locator('> a').focus();
+			}
+
+			const box = await dropDownBox(person);
+
+			expect(box.item.left, `${how}: room before it`).toBeGreaterThan(240);
+			expect(box.window.width - box.item.right, `${how}: room after it`).toBeGreaterThan(240);
+			expect(Math.abs(box.dropDown.top - box.item.bottom), `${how}: touching the item`).toBeLessThanOrEqual(1);
+			expect(box.dropDown.left, `${how}: under the item`).toBeLessThan(box.item.right);
+			expect(box.dropDown.right, `${how}: under the item`).toBeGreaterThan(box.item.left);
+			expectInside(box, how);
+		}
+	});
 });
 
 test.describe('Account area › In the site menu', () => {
