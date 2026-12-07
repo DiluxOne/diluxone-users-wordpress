@@ -765,8 +765,11 @@ details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users
 }
 /* The card paints its own ground, so its text is the plugin's too, as on the
    account's panels: a theme in its dark scheme colours labels directly and
-   would put light text on the card's light surface. */
+   would put light text and its light link colour on the card's light surface. */
 .diluxone-users-login-frame__box :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
+.diluxone-users-login-frame__box a:not(.diluxone-users-button),
+.diluxone-users-login-frame__box a:not(.diluxone-users-button):hover,
+.diluxone-users-login-frame__box a:not(.diluxone-users-button):focus { color: var(--diluxone-users-accent); }
 
 /* The heading inside a frame that took over the page is the plugin's, and in
    'plain' it is the theme's — which is the difference between the two
