@@ -407,6 +407,49 @@ test.describe('The person’s drop-down opens inside the window', () => {
 			expectInside(box, how);
 		}
 	});
+
+	test('at 390px, in a mobile menu’s panel, it stays inside the panel as it did', async ({ page }) => {
+		// A stand-in for a theme's mobile panel: the menu stacked, its
+		// sub-menus static blocks shown when their item is open.
+		const PANEL =
+			'#wpadminbar{display:none}' +
+			'nav.diluxone-e2e-menu{width:auto;max-width:none!important;margin:0 16px!important}' +
+			'nav.diluxone-e2e-menu > ul{display:block}' +
+			'nav.diluxone-e2e-menu .sub-menu{position:static;display:none;width:auto;padding-inline-start:1em}' +
+			'nav.diluxone-e2e-menu li:hover > .sub-menu,nav.diluxone-e2e-menu li:focus-within > .sub-menu{display:block}';
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(menuUrl);
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + PANEL });
+
+		const person = item(page, 'person');
+		const panelBox = () =>
+			page.locator('nav.diluxone-e2e-menu > ul').evaluate((ul) => {
+				const r = ul.getBoundingClientRect();
+				return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+			});
+
+		await person.locator('> a').focus();
+
+		const withRule = await dropDownBox(person);
+		const panel = await panelBox();
+
+		expect(withRule.dropDown.bottom - withRule.dropDown.top, 'it is open').toBeGreaterThan(0);
+		expect(withRule.dropDown.left, 'inside the panel’s left edge').toBeGreaterThanOrEqual(panel.left);
+		expect(withRule.dropDown.right, 'inside the panel’s right edge').toBeLessThanOrEqual(panel.right);
+		expect(withRule.dropDown.top, 'inside the panel’s top').toBeGreaterThanOrEqual(panel.top);
+		expect(withRule.dropDown.bottom, 'inside the panel’s bottom').toBeLessThanOrEqual(panel.bottom);
+
+		// The same place as with the plugin's CSS taken away: the rule
+		// leaves a static drop-down alone.
+		await expect(page.locator('#diluxone-users-menu-inline-css')).toHaveCount(1);
+		await page.locator('#diluxone-users-menu-inline-css').evaluate((style) => style.remove());
+
+		const without = await dropDownBox(person);
+
+		expect(withRule.dropDown.left, 'its left as without the rule').toBeCloseTo(without.dropDown.left, 1);
+		expect(withRule.dropDown.right, 'its right as without the rule').toBeCloseTo(without.dropDown.right, 1);
+	});
 });
 
 test.describe('Account area › In the site menu', () => {
