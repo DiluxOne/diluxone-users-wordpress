@@ -358,6 +358,7 @@ class DesignSeamsTest extends IntegrationTestCase {
 
 	public function test_a_colour_nothing_offers_is_drawn_as_the_nearest_and_kept_on_its_tab(): void {
 		$this->the_admin();
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 		diluxone_users_update_option( 'diluxone_users_style_accent', '#2a5bd9' );
 
 		$this->assertSame( '#2b59d6', diluxone_users_style_accent(), 'the nearest of the palette' );
@@ -411,6 +412,7 @@ class DesignSeamsTest extends IntegrationTestCase {
 
 	public function test_the_ground_and_wp_login_take_their_palettes(): void {
 		$this->the_admin();
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 
 		$this->postPanel(
 			DILUXONE_USERS_DESIGN,

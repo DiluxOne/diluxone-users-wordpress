@@ -12,7 +12,9 @@
  * ask. Which colour of that palette plays which part is the one thing nobody
  * can know for certain — `primary` means the brand in most themes and
  * something else in some — so it is guessed where the slug says so; choosing
- * it by hand is Users+ Pro's (`diluxone_users_color_map`).
+ * it by hand is Users+ Pro's (`diluxone_users_color_map`). Whether the
+ * colours are the theme's at all is the answer on Design › Your brand,
+ * diluxone_users_colors_from_theme().
  *
  * Several themes, Astra among them, publish values that are themselves custom
  * properties: `var(--ast-global-color-0)`. Those are kept as they are rather
@@ -269,11 +271,10 @@ function diluxone_users_color_map(): array {
 /**
  * Is the plugin taking its colours from the theme?
  *
- * Not, as the plugin has it: it paints itself with its own palette and the
- * accent chosen on Design › Your brand, light and dark. The theme's colours
- * are Users+ Pro's "From your theme", through
- * `diluxone_users_colors_from_theme`, and everything below that reads or
- * measures them is reached only through this answer.
+ * The answer chosen on Design › Your brand, `diluxone_users_colors_theme`:
+ * "From your theme", which a new install starts with, or the plugin's own
+ * palette with the accent chosen there. Everything below that reads or
+ * measures the theme's colours is reached only through this answer.
  *
  * A theme with no palette to read, or one whose colours are not named in a
  * way that says which does what, still has colours: the ones it paints. What
@@ -284,13 +285,14 @@ function diluxone_users_colors_from_theme(): bool {
 	/**
 	 * Filters whether the plugin takes its colours from the theme.
 	 *
-	 * False, as the plugin has it: its own palette and accent.
+	 * The answer stored on Design › Your brand; an add-on or a site can
+	 * force it either way.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param bool $theme Whether the colours are the theme's.
 	 */
-	return (bool) apply_filters( 'diluxone_users_colors_from_theme', false );
+	return (bool) apply_filters( 'diluxone_users_colors_from_theme', (bool) diluxone_users_option( 'diluxone_users_colors_theme' ) );
 }
 
 /**

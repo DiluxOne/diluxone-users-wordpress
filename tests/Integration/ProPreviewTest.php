@@ -259,8 +259,25 @@ class ProPreviewTest extends IntegrationTestCase {
 			'account/handle/locked'   => array( 'diluxone_users_screen_account_handle', 'Once chosen, it cannot be changed' ),
 			'fields/missing/ask'      => array( 'diluxone_users_screen_fields_missing', 'ask for the required fields the account has no answer for' ),
 			'fields/missing/skip'     => array( 'diluxone_users_screen_fields_missing', 'Let them skip it' ),
-			'design/brand/theme'      => array( 'diluxone_users_screen_design_brand', 'From your theme' ),
 		);
+	}
+
+	/**
+	 * #255: "From your theme" came back to the plugin. It is a real answer of
+	 * Design › Your brand, with or without the previews, and never a Users+
+	 * Pro preview.
+	 */
+	public function test_from_your_theme_is_the_plugins_own_answer_and_no_preview(): void {
+		$this->the_admin();
+
+		foreach ( array( 1, 0 ) as $previews ) {
+			diluxone_users_update_option( 'diluxone_users_pro_previews', $previews );
+
+			$html = $this->draw( 'diluxone_users_screen_design_brand' );
+
+			$this->assertMatchesRegularExpression( '#name="diluxone_users_look"\s+value="theme"#', $html, "previews $previews: the answer" );
+			$this->assertStringNotContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html, "previews $previews: no preview" );
+		}
 	}
 
 	public function test_each_setting_that_became_users_pros_is_a_disabled_preview_where_it_was(): void {

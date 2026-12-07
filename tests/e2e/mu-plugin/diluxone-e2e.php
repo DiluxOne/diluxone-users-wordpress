@@ -399,17 +399,22 @@ function diluxone_e2e_switches(): void {
 	}
 
 	// Two answers of an add-on, as Users+ Pro gives them: asking for the
-	// required fields an account has no answer for, and the theme's colours.
-	// The plugin alone does neither. Read from the main site, the network's
-	// hub, so every site of a network gets the same answer.
-	$switch = static fn( string $key ): bool => (bool) ( is_multisite() ? get_blog_option( get_main_site_id(), $key ) : get_option( $key ) );
+	// required fields an account has no answer for, which the plugin alone
+	// never does, and the theme's colours, forced either way over what is
+	// stored (1 the theme's, 0 the plugin's own, absent the stored answer).
+	// Read from the main site, the network's hub, so every site of a network
+	// gets the same answer.
+	$read   = static fn( string $key ) => is_multisite() ? get_blog_option( get_main_site_id(), $key, null ) : get_option( $key, null );
+	$switch = static fn( string $key ): bool => (bool) $read( $key );
 
 	if ( $switch( 'diluxone_e2e_ask_missing' ) ) {
 		add_filter( 'diluxone_users_ask_missing', '__return_true' );
 	}
 
-	if ( $switch( 'diluxone_e2e_colors_from_theme' ) ) {
-		add_filter( 'diluxone_users_colors_from_theme', '__return_true' );
+	$colors = $read( 'diluxone_e2e_colors_from_theme' );
+
+	if ( null !== $colors ) {
+		add_filter( 'diluxone_users_colors_from_theme', $colors ? '__return_true' : '__return_false' );
 	}
 }
 add_action( 'plugins_loaded', 'diluxone_e2e_switches' );
