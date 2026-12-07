@@ -1,7 +1,7 @@
 import { test, expect, expectSignedIn } from '../support/fixtures';
 import { freshEmail } from '../support/api';
 import { adminUrl, savePanel, signInWithPassword } from '../support/ui';
-import { buttonPaint, contrast, FLEX_MENU, menuBoxes } from '../support/menu';
+import { buttonPaint, contrast, dropDownBox, FLEX_MENU, HEADER_BAR, menuBoxes, THEME_DROPDOWN } from '../support/menu';
 import { DARK_SITE, themeSwitch } from '../support/dark-mode';
 import { ADMIN_STATE } from '../../../playwright.config';
 
@@ -300,6 +300,53 @@ test.describe('Where the plugin’s items sit in the menu', () => {
 		expect(mine.margin, 'not pushed below 600px').toBe('0px');
 		expect(mine.link.left - items[items.length - 2].li.right, 'no room of its own').toBeCloseTo(0, 0);
 	});
+});
+
+test.describe('The person’s drop-down opens inside the window', () => {
+	let menuUrl = '';
+
+	test.beforeEach(async ({ page, site, pages, options }) => {
+		const email = freshEmail('menu-drop');
+
+		menuUrl = (await site.menu()).url;
+		await options.set({ diluxone_users_menu_location: 'diluxone-e2e', diluxone_users_menu_style: 'avatar-name', diluxone_users_menu_position: 'end' });
+		await site.makeUser({ email, password: PASSWORD, name: 'Drop Person' });
+		await page.goto(pages.login.url);
+		await signInWithPassword(page, email, PASSWORD);
+		await expectSignedIn(page, email);
+	});
+
+	/** Every edge of the drop-down inside the window. */
+	const expectInside = (box: Awaited<ReturnType<typeof dropDownBox>>, how: string) => {
+		expect(box.dropDown.left, `${how}: its left edge`).toBeGreaterThanOrEqual(0);
+		expect(box.dropDown.top, `${how}: its top edge`).toBeGreaterThanOrEqual(0);
+		expect(box.dropDown.right, `${how}: its right edge`).toBeLessThanOrEqual(box.window.width);
+		expect(box.dropDown.bottom, `${how}: its bottom edge`).toBeLessThanOrEqual(box.window.height);
+	};
+
+	for (const size of [
+		{ width: 1440, height: 900 },
+		{ width: 1024, height: 768 },
+	]) {
+		test(`last in a header that reaches the window’s right edge, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ page }) => {
+			await page.setViewportSize(size);
+			await page.goto(menuUrl);
+			await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+			const person = item(page, 'person');
+			const { items } = await menuBoxes(page);
+
+			expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
+			expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
+
+			await person.locator('> a').hover();
+			expectInside(await dropDownBox(person), 'on hover');
+
+			await page.mouse.move(size.width / 2, size.height - 1);
+			await person.locator('> a').focus();
+			expectInside(await dropDownBox(person), 'on keyboard focus');
+		});
+	}
 });
 
 test.describe('Account area › In the site menu', () => {

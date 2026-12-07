@@ -1,5 +1,5 @@
 import { test, expect } from './support';
-import { buttonPaint, FLEX_MENU, menuBoxes } from '../support/menu';
+import { buttonPaint, dropDownBox, FLEX_MENU, HEADER_BAR, menuBoxes, THEME_DROPDOWN } from '../support/menu';
 import { freshEmail } from '../support/api';
 import { signedInContext } from '../support/refusals';
 import { NETWORK_URL } from '../../../playwright.network.config';
@@ -87,4 +87,56 @@ test.describe('The room between two of the plugin’s items on a site of the net
 			await hub.site.deleteUser(email);
 		}
 	});
+});
+
+test.describe('The person’s drop-down on a site of the network opens inside the window', () => {
+	for (const size of [
+		{ width: 1440, height: 900 },
+		{ width: 1024, height: 768 },
+	]) {
+		test(`last in /alpha/’s header, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ browser, hub, alpha }) => {
+			const menu = await alpha.site.menu();
+			const email = freshEmail('net-menu-drop');
+			const password = 'e2e-Menu-Drop-1!';
+
+			// Photo only: the item is narrower than the drop-down, as it usually is.
+			await alpha.set({ diluxone_users_menu_location: menu.location, diluxone_users_menu_position: 'end', diluxone_users_menu_style: 'avatar' });
+			await hub.site.makeUser({ email, password });
+
+			const context = await signedInContext(browser, NETWORK_URL, email, password);
+
+			try {
+				const page = await context.newPage();
+
+				await page.setViewportSize(size);
+				await page.goto(menu.url);
+				await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+				const person = page.locator('nav.diluxone-e2e-menu li.diluxone-users-menu--person');
+				const { items } = await menuBoxes(page);
+
+				expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
+				expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
+
+				for (const how of ['on hover', 'on keyboard focus']) {
+					if ('on hover' === how) {
+						await person.locator('> a').hover();
+					} else {
+						await page.mouse.move(size.width / 2, size.height - 1);
+						await person.locator('> a').focus();
+					}
+
+					const box = await dropDownBox(person);
+
+					expect(box.dropDown.left, `${how}: its left edge`).toBeGreaterThanOrEqual(0);
+					expect(box.dropDown.top, `${how}: its top edge`).toBeGreaterThanOrEqual(0);
+					expect(box.dropDown.right, `${how}: its right edge`).toBeLessThanOrEqual(box.window.width);
+					expect(box.dropDown.bottom, `${how}: its bottom edge`).toBeLessThanOrEqual(box.window.height);
+				}
+			} finally {
+				await context.close();
+				await hub.site.deleteUser(email);
+			}
+		});
+	}
 });
