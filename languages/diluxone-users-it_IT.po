@@ -1863,9 +1863,6 @@ msgstr "Ungheria"
 msgid "I already created the app"
 msgstr "Ho già creato l’app"
 
-msgid "I choose it here"
-msgstr "Lo scelgo qui"
-
 msgid "I forgot my password"
 msgstr "Ho dimenticato la password"
 
@@ -4520,6 +4517,12 @@ msgstr "La foto è troppo pesante: al massimo %s."
 msgid "The photo is too large: at most %d pixels a side."
 msgstr "La foto è troppo grande: al massimo %d pixel per lato."
 
+msgid "The plugin paints itself with the palette your theme publishes, and goes on following it — into the theme’s own dark mode as well, where it hands over a variable rather than a colour. Any part the palette does not name is taken from what your theme paints on the site. There is nothing else to choose."
+msgstr "Il plugin si dipinge con la tavolozza che il tuo tema pubblica e continua a seguirla — anche nella modalità scura del tema, dove passa una variabile invece di un colore. Ciò che la tavolozza non nomina viene preso da quello che il tema dipinge sul sito. Non c’è altro da scegliere."
+
+msgid "The plugin’s own colours"
+msgstr "I colori propri del plugin"
+
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "Il foglio di stile del plugin non viene caricato e il plugin non colora nulla: i suoi pannelli, campi e pulsanti escono spogli e il foglio di stile del sito li veste. Il lavoro maggiore, e l’unico modo per seguire esattamente un design."
 
@@ -5362,9 +5365,6 @@ msgstr "Users+ Pro ti lascia scegliere quale colore della tavolozza del tuo tema
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro in queste schermate"
 
-msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
-msgstr "Users+ Pro colora il plugin con la palette che il tuo tema pubblica, o con i colori che applica al sito, e segue il tema nella sua modalità scura."
-
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "Users+ Pro fissa i giorni tra una modifica e la successiva: un nome che cambia ogni giorno non identifica nessuno, e il vecchio indirizzo smette di funzionare ogni volta."
 
@@ -6038,6 +6038,9 @@ msgstr ""
 #, php-format
 msgid "Your sign-in link for %s"
 msgstr "Il tuo link di accesso per %s"
+
+msgid "Your theme publishes no palette, so the plugin takes the colours your theme paints: the colour of its links and buttons, of its text, its page ground and the edge of its fields, measured on the site itself. There is nothing else to choose."
+msgstr "Il tuo tema non pubblica una tavolozza, quindi il plugin prende i colori che il tema dipinge: quello dei link e dei pulsanti, del testo, lo sfondo della pagina e il bordo dei campi, misurati sul sito stesso. Non c’è altro da scegliere."
 
 msgid "Zambia"
 msgstr "Zambia"
