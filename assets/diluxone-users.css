@@ -767,9 +767,9 @@ details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users
    account's panels: a theme in its dark scheme colours labels directly and
    would put light text and its light link colour on the card's light surface. */
 .diluxone-users-login-frame__box :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
-.diluxone-users-login-frame__box a:not(.diluxone-users-button),
-.diluxone-users-login-frame__box a:not(.diluxone-users-button):hover,
-.diluxone-users-login-frame__box a:not(.diluxone-users-button):focus { color: var(--diluxone-users-accent); }
+.diluxone-users-login-frame__box a:not(.diluxone-users-button, .diluxone-users-social),
+.diluxone-users-login-frame__box a:not(.diluxone-users-button, .diluxone-users-social):hover,
+.diluxone-users-login-frame__box a:not(.diluxone-users-button, .diluxone-users-social):focus { color: var(--diluxone-users-accent); }
 
 /* The heading inside a frame that took over the page is the plugin's, and in
    'plain' it is the theme's — which is the difference between the two
