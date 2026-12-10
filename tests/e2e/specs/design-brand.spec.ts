@@ -2,8 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
 import { adminUrl, savePanel } from '../support/ui';
 import { resolvedColour, rgb } from '../support/admin-content';
-import { devWp } from '../support/admin-ops';
-import { ASTRA, activateTheme } from '../support/themes';
+import { ASTRA, themeOptions } from '../support/themes';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -214,16 +213,6 @@ test.describe('Your brand › the plugin’s own colours on the front end', () =
 test.describe('Your brand › the theme’s colours, as a new install has them', () => {
 	test.describe.configure({ mode: 'serial' });
 
-	let undo = () => {};
-
-	test.beforeAll(() => {
-		undo = activateTheme(devWp, ASTRA);
-	});
-
-	test.afterAll(() => {
-		undo();
-	});
-
 	/** Astra's palette, as the page resolves its own `--ast-global-color-*`. */
 	async function astraPalette(page: Page): Promise<string[]> {
 		const colours: string[] = [];
@@ -242,6 +231,7 @@ test.describe('Your brand › the theme’s colours, as a new install has them',
 	 */
 	test('a fresh install takes the theme’s palette and Your brand shows “From your theme”', async ({ page, guest, pages, options }) => {
 		await options.set({
+			...themeOptions(ASTRA),
 			diluxone_users_styles: 1,
 			diluxone_users_colors_theme: null,
 			diluxone_e2e_colors_from_theme: null,
@@ -256,7 +246,7 @@ test.describe('Your brand › the theme’s colours, as a new install has them',
 		const palette = await astraPalette(guest);
 
 		for (const token of ['--diluxone-users-surface', '--diluxone-users-text', '--diluxone-users-accent']) {
-			await expect.poll(() => resolvedColour(guest, token), { message: `${token} is one of Astra's colours (${palette.join(' ')})` }).toMatch(new RegExp(`^(${palette.map((c) => c.replace(/[()]/g, '\\$&')).join('|')})$`));
+			await expect.poll(async () => palette.includes(await resolvedColour(guest, token)), { message: `${token} is one of Astra's colours (${palette.join(' ')})` }).toBe(true);
 		}
 
 		await page.goto(BRAND);

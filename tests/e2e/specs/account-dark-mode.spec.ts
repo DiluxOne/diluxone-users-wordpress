@@ -1,9 +1,8 @@
 import { Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
 import { resolvedColour, signInMember } from '../support/admin-content';
-import { devWp } from '../support/admin-ops';
 import { DARK_GROUND, DARK_SITE, groundBehind, readings, themeSwitch, unreadable } from '../support/dark-mode';
-import { ASTRA, CARD_BOX, isDark, wearLook } from '../support/themes';
+import { ASTRA, CARD_BOX, isDark, themeOptions } from '../support/themes';
 
 /**
  * The account area on a site with a dark mode, with Colours › the theme's.
@@ -148,18 +147,9 @@ test.describe('The account area in dark mode › a shade of the palette', () => 
 test.describe('The theme’s dark palette, with the free plugin alone', () => {
 	test.describe.configure({ mode: 'serial' });
 
-	let undo = () => {};
-
-	test.beforeAll(() => {
-		undo = wearLook(devWp, { name: 'Astra, dark', theme: ASTRA, dark: true });
-	});
-
-	test.afterAll(() => {
-		undo();
-	});
-
 	test.beforeEach(async ({ options, guest }) => {
 		await options.set({
+			...themeOptions(ASTRA, true),
 			diluxone_users_styles: 1,
 			diluxone_users_colors_theme: null,
 			diluxone_e2e_colors_from_theme: null,

@@ -485,6 +485,48 @@ function diluxone_e2e_dark_mode(): void {
 add_action( 'plugins_loaded', 'diluxone_e2e_dark_mode' );
 
 /**
+ * Another theme for a spec, without WP-CLI (`diluxone_e2e_theme`, the slug
+ * of an installed theme that is its own parent, as Astra is).
+ *
+ * The suite's check runs where `npx wp-env run cli` cannot reach the
+ * containers, so a spec cannot activate a theme; it names one here instead,
+ * through the options route, and the site answers with it as the active
+ * theme for as long as the option is there. The option comes off with the
+ * test, and the theme that was active is the site's again. Added as soon as
+ * this file loads, before anything asks which theme is the site's.
+ *
+ * `diluxone_e2e_astra_dark` paints Astra with its own "Dark" palette over
+ * what `astra-settings` holds, as choosing it in the Customizer does.
+ */
+function diluxone_e2e_theme(): void {
+	$slug = get_option( 'diluxone_e2e_theme' );
+
+	if ( is_string( $slug ) && '' !== $slug && is_dir( WP_CONTENT_DIR . '/themes/' . basename( $slug ) ) ) {
+		$theme = static fn() => basename( $slug );
+
+		add_filter( 'pre_option_stylesheet', $theme, 100 );
+		add_filter( 'pre_option_template', $theme, 100 );
+	}
+
+	if ( ! get_option( 'diluxone_e2e_astra_dark' ) ) {
+		return;
+	}
+
+	$dark = static function ( $settings ): array {
+		$settings                         = is_array( $settings ) ? $settings : array();
+		$settings['global-color-palette'] = array(
+			'palette' => array( '#0085FF', '#0177E3', '#FFFFFF', '#E7F6FF', '#212A37', '#0F172A', '#4F5B62', '#070614', '#222222' ),
+		);
+
+		return $settings;
+	};
+
+	add_filter( 'option_astra-settings', $dark, 100 );
+	add_filter( 'default_option_astra-settings', $dark, 100 );
+}
+diluxone_e2e_theme();
+
+/**
  * A theme with a light and a dark switch of its own, switched on from a spec
  * (`diluxone_e2e_switch`): `data-theme` ("dark" / "light"), `data-tema`
  * ("oscuro" / "claro"), or `class` (`is-dark` and nothing for light), all on
