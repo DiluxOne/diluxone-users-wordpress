@@ -121,4 +121,30 @@ test.describe('The Google and Microsoft buttons on a dark page', () => {
 		await guest.emulateMedia({ colorScheme: 'light' });
 		await expectVariant(guest, 'light');
 	});
+
+	test('C3: a light page keeps today’s white buttons, whichever rule decides', async ({ options, guest, pages }) => {
+		// The site's switch light, the device dark: the site's switch decides.
+		await options.set({ ...FOLLOWS_SITE, ...BRAND_BUTTONS });
+		await guest.emulateMedia({ colorScheme: 'dark' });
+		await chooseScheme(guest, pages.login.url, 'light');
+		await expect(guest.locator(BUTTON('google'))).toBeVisible();
+		await expect(guest.locator('html')).toHaveAttribute('data-diluxone-users-scheme', 'light');
+		await expectVariant(guest, 'light');
+
+		// The device's, light.
+		await options.set({ ...FOLLOWS_DEVICE, ...BRAND_BUTTONS });
+		await guest.emulateMedia({ colorScheme: 'light' });
+		await guest.goto(pages.login.url);
+		await expect(guest.locator('html')).toHaveAttribute('data-diluxone-users-scheme', 'light');
+		await expectVariant(guest, 'light');
+	});
+
+	test('C3: with the plugin’s own colours there is one light palette: the buttons stay white on a dark device', async ({ options, guest, pages }) => {
+		await options.set({ ...BRAND_BUTTONS, diluxone_users_dark_follows: 'device' });
+		await guest.emulateMedia({ colorScheme: 'dark' });
+		await guest.goto(pages.login.url);
+		await expect(guest.locator(BUTTON('google'))).toBeVisible();
+		await expect(guest.locator('html')).not.toHaveAttribute('data-diluxone-users-scheme', /./);
+		await expectVariant(guest, 'light');
+	});
 });
