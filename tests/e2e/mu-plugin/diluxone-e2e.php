@@ -523,6 +523,38 @@ function diluxone_e2e_theme(): void {
 
 	add_filter( 'option_astra-settings', $dark, 100 );
 	add_filter( 'default_option_astra-settings', $dark, 100 );
+
+	/*
+	 * Painted over what is read and never written: Astra saves the whole
+	 * option back on load (its version, its queue), and with the palette in
+	 * it the dark one stayed on the site after the test, so every later spec
+	 * on Astra "light" found it dark. What is saved keeps the stored palette.
+	 */
+	add_filter(
+		'pre_update_option_astra-settings',
+		static function ( $value ) use ( $dark ) {
+			remove_filter( 'option_astra-settings', $dark, 100 );
+			remove_filter( 'default_option_astra-settings', $dark, 100 );
+
+			$stored = get_option( 'astra-settings' );
+
+			add_filter( 'option_astra-settings', $dark, 100 );
+			add_filter( 'default_option_astra-settings', $dark, 100 );
+
+			if ( ! is_array( $value ) ) {
+				return $value;
+			}
+
+			if ( is_array( $stored ) && isset( $stored['global-color-palette'] ) ) {
+				$value['global-color-palette'] = $stored['global-color-palette'];
+			} else {
+				unset( $value['global-color-palette'] );
+			}
+
+			return $value;
+		},
+		100
+	);
 }
 diluxone_e2e_theme();
 
