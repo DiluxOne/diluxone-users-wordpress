@@ -45,16 +45,12 @@ function diluxone_users_measure_key(): string {
  * prints scripts and a site's content-security policy can reach it.
  */
 function diluxone_users_measure_early(): void {
-	if ( is_admin() ) {
+	if ( is_admin() || ! diluxone_users_colors_from_theme() ) {
 		return;
 	}
 
 	$signal = diluxone_users_dark_signal();
 	$door   = array() !== $signal && diluxone_users_door_drawn();
-
-	if ( array() === diluxone_users_color_measured_roles() && ! $door ) {
-		return;
-	}
 
 	wp_register_script( 'diluxone-users-theme-colors-early', false, array(), DILUXONE_USERS_VERSION, false );
 	wp_enqueue_script( 'diluxone-users-theme-colors-early' );
@@ -62,7 +58,7 @@ function diluxone_users_measure_early(): void {
 	if ( array() === $signal ) {
 		wp_add_inline_script(
 			'diluxone-users-theme-colors-early',
-			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');'
+			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-diluxone-users-scheme",d?"dark":"light");var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');'
 		);
 
 		return;
@@ -108,6 +104,7 @@ function diluxone_users_measure_early_signal(): string {
 		. 'if(!c&&unseen&&m){c=m;}'
 		. 'if(!c&&!door&&!unseen&&!g.light){c="light";}'
 		. 'if(!c){c=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
+		. 'r.setAttribute("data-diluxone-users-scheme",c);'
 		. 'var v=JSON.parse(ls.getItem(k+":"+c)||"null");if(!v)return;var st=r.style;for(var x in v){st.setProperty("--diluxone-users-"+x,v[x]);}'
 		. '}catch(e){}})';
 }
@@ -128,7 +125,7 @@ function diluxone_users_measure(): void {
 	$roles  = diluxone_users_color_measured_roles();
 	$signal = diluxone_users_dark_signal();
 
-	if ( ( array() === $roles && array() === $signal ) || is_admin() || ! ( wp_style_is( 'diluxone-users', 'done' ) || wp_style_is( 'diluxone-users', 'enqueued' ) ) ) {
+	if ( ! diluxone_users_colors_from_theme() || is_admin() || ! ( wp_style_is( 'diluxone-users', 'done' ) || wp_style_is( 'diluxone-users', 'enqueued' ) ) ) {
 		return;
 	}
 

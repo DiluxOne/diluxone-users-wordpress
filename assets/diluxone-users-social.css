@@ -61,6 +61,24 @@
 .diluxone-users-socials--brand .diluxone-users-social--google:hover,
 .diluxone-users-socials--brand .diluxone-users-social--microsoft:hover { background: #f7f8f8; color: #3c4043; }
 
+/* On a dark page, each brand's own dark variant, the logo as it is. The page
+   is dark when the theme-colour measurer says so on <html>, by the rule the
+   plugin's other surfaces follow (the site's own switch, or the device's):
+   never a guess of this stylesheet's own. */
+[data-diluxone-users-scheme="dark"] .diluxone-users-socials--brand .diluxone-users-social--google {
+	background: #131314;
+	border-color: #8e918f;
+	border-width: 1px;
+	color: #e3e3e3;
+}
+[data-diluxone-users-scheme="dark"] .diluxone-users-socials--brand .diluxone-users-social--google:hover { background: #1e1f20; color: #e3e3e3; }
+[data-diluxone-users-scheme="dark"] .diluxone-users-socials--brand .diluxone-users-social--microsoft {
+	background: #2f2f2f;
+	border-color: transparent;
+	color: #ffffff;
+}
+[data-diluxone-users-scheme="dark"] .diluxone-users-socials--brand .diluxone-users-social--microsoft:hover { background: #3a3a3a; color: #ffffff; }
+
 .diluxone-users-socials--light .diluxone-users-social {
 	background: #fff;
 	border-color: #d8dae0;
