@@ -45,10 +45,10 @@ function diluxone_users_measure_key(): string {
  * prints scripts and a site's content-security policy can reach it.
  *
  * Only on pages that already carry the plugin's stylesheet when the head is
- * queued (a shortcode in the content, the page of its own, the
- * `diluxone_users_needs_styles` filter): a page with nothing of the plugin
- * stays exactly as WordPress has it. So it runs after the stylesheet is
- * queued (priority 5, and 6 on the page of its own). A page that draws a
+ * queued, which is every screen the plugin draws
+ * (diluxone_users_screen_drawn()): a page with nothing of the plugin stays
+ * exactly as WordPress has it. So it runs after the stylesheet is queued
+ * (priority 5, and 6 on the page of its own). A page that draws a
  * shortcode from its template only gets the measurer in the footer, which
  * paints the same colours once the page is drawn.
  */
