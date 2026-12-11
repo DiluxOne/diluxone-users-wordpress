@@ -44,12 +44,16 @@ function diluxone_users_sso_icon( string $id ): string {
 
 	// The drawings can come from a filter, so they are someone else's markup
 	// by the time they get here: only paths, groups and their geometry pass.
-	$path = wp_kses( (string) ( $paths[ $id ] ?? $paths['fallback'] ), diluxone_users_ui_svg_tags() );
-
-	return sprintf(
-		'<svg class="diluxone-users-social__logo" width="20" height="20" viewBox="0 0 24 24" fill="%1$s" aria-hidden="true" focusable="false">%2$s</svg>',
-		diluxone_users_sso_icon_is_colored( $id ) ? 'none' : 'currentColor',
-		$path
+	// Cleaned inside their `<svg>` and not on their own: since WordPress 7.2
+	// `wp_kses()` parses as a browser does, and a lone `<path/>` read as HTML
+	// does not close, so the paths came back nested and unclosed.
+	return wp_kses(
+		sprintf(
+			'<svg class="diluxone-users-social__logo" width="20" height="20" viewBox="0 0 24 24" fill="%1$s" aria-hidden="true" focusable="false">%2$s</svg>',
+			diluxone_users_sso_icon_is_colored( $id ) ? 'none' : 'currentColor',
+			(string) ( $paths[ $id ] ?? $paths['fallback'] )
+		),
+		diluxone_users_ui_svg_tags()
 	);
 }
 

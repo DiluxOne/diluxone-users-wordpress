@@ -734,6 +734,26 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * A logo's paths are cleaned inside their own `<svg>`: WordPress 7.2's
+	 * `wp_kses()` reads a lone `<path/>` as HTML, where it does not close,
+	 * and the preview's second pass then dropped every button's text.
+	 */
+	public function test_a_logo_keeps_its_paths_closed_and_the_preview_keeps_every_name(): void {
+		$this->the_admin();
+
+		$this->assertStringContainsString( 'fill="#4285F4" />', diluxone_users_sso_icon( 'google' ) );
+
+		$preview   = $this->draw( 'diluxone_users_social_buttons_preview' );
+		$providers = array_slice( diluxone_users_sso_providers(), 0, 4, true );
+
+		foreach ( $providers as $id => $provider ) {
+			$this->assertStringContainsString( diluxone_users_sso_button_text( $provider ), $preview, (string) $id );
+		}
+
+		$this->assertSame( count( $providers ), substr_count( $preview, '</a>' ) );
+	}
+
+	/**
 	 * A provider's colour comes from a filter anybody can hook, and it is
 	 * printed inside a style attribute: only a colour gets there.
 	 */
