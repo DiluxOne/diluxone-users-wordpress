@@ -44,6 +44,29 @@ export function wp(args: string[], url?: string): string {
 	return run(['wp', ...args, ...(url ? [`--url=${url}`] : [])]);
 }
 
+let coreVersion: [number, number] | undefined;
+
+/**
+ * What WordPress answers for an admin screen the site does not have:
+ * `admin.php?page=<slug>` where nothing registered that slug, because the
+ * screen is another site's or the network's. Until 7.1 it was "Sorry, you
+ * are not allowed to access this page." with a 403; since 7.2 core asks
+ * wp_admin_page_exists() first and says "The requested page does not exist."
+ * with a 404. Either way the screen is not drawn and nothing is written; the
+ * status is the one the running core gives, and no other.
+ */
+export function absentScreenStatus(): 403 | 404 {
+	if (!coreVersion) {
+		const [major, minor] = wp(['core', 'version']).split('.').map((part) => Number.parseInt(part, 10) || 0);
+
+		coreVersion = [major, minor ?? 0];
+	}
+
+	const [major, minor] = coreVersion;
+
+	return major > 7 || (major === 7 && minor >= 2) ? 404 : 403;
+}
+
 /** A shell command inside the tests CLI container. */
 export function shell(command: string): string {
 	return run(['bash', '-c', command]);
