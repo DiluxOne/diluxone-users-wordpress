@@ -113,20 +113,41 @@ test.describe('The person’s drop-down on a site of the network opens inside th
 
 				await page.setViewportSize({ width: size.width, height: size.height });
 				await page.goto(menu.url);
-				if ('rtl' === size.dir) {
-					await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
-				}
-				await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+				// The direction and the stand-in theme, put on the page, and put
+				// back if the page was replaced under the test (a network site's
+				// first visit can still be settling once `goto` returns): a run
+				// once measured the bar in neither, the person at 913px on RTL.
+				const dress = () =>
+					page.evaluate(
+						({ rtl, css }) => {
+							if (rtl) {
+								document.documentElement.setAttribute('dir', 'rtl');
+							}
+							if (!document.getElementById('diluxone-e2e-drop-down')) {
+								const style = document.createElement('style');
+								style.id = 'diluxone-e2e-drop-down';
+								style.textContent = css;
+								document.head.appendChild(style);
+							}
+						},
+						{ rtl: 'rtl' === size.dir, css: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR }
+					);
 
 				const person = page.locator('nav.diluxone-e2e-menu li.diluxone-users-menu--person');
-				const { items } = await menuBoxes(page);
 
-				expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
-				if ('rtl' === size.dir) {
-					expect(items[items.length - 1].li.left, 'at the window’s left edge').toBeCloseTo(0, 0);
-				} else {
-					expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
-				}
+				await expect
+					.poll(
+						async () => {
+							await dress();
+							const { items } = await menuBoxes(page);
+							const last = items[items.length - 1];
+
+							return { personLast: /diluxone-users-menu--person/.test(last.classes), edge: Math.round('rtl' === size.dir ? last.li.left : last.li.right) };
+						},
+						{ message: 'rtl' === size.dir ? 'the person last, at the window’s left edge' : 'the person last, at the window’s right edge' }
+					)
+					.toEqual({ personLast: true, edge: 'rtl' === size.dir ? 0 : size.width });
 
 				for (const how of ['on hover', 'on keyboard focus']) {
 					if ('on hover' === how) {
@@ -136,12 +157,23 @@ test.describe('The person’s drop-down on a site of the network opens inside th
 						await person.locator('> a').focus();
 					}
 
-					const box = await dropDownBox(person);
+					// Every edge inside the window, read until the drop-down has
+					// settled where the open state puts it.
+					await expect
+						.poll(
+							async () => {
+								const box = await dropDownBox(person);
 
-					expect(box.dropDown.left, `${how}: its left edge`).toBeGreaterThanOrEqual(0);
-					expect(box.dropDown.top, `${how}: its top edge`).toBeGreaterThanOrEqual(0);
-					expect(box.dropDown.right, `${how}: its right edge`).toBeLessThanOrEqual(box.window.width);
-					expect(box.dropDown.bottom, `${how}: its bottom edge`).toBeLessThanOrEqual(box.window.height);
+								return {
+									left: box.dropDown.left >= 0 ? 'inside' : box.dropDown.left,
+									top: box.dropDown.top >= 0 ? 'inside' : box.dropDown.top,
+									right: box.dropDown.right <= box.window.width ? 'inside' : box.dropDown.right,
+									bottom: box.dropDown.bottom <= box.window.height ? 'inside' : box.dropDown.bottom,
+								};
+							},
+							{ message: `${how}: every edge of the drop-down inside the window` }
+						)
+						.toEqual({ left: 'inside', top: 'inside', right: 'inside', bottom: 'inside' });
 				}
 			} finally {
 				await context.close();
