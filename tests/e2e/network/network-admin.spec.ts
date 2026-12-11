@@ -3,7 +3,7 @@ import { freshEmail } from '../support/api';
 import { expectSoundLayout } from '../support/layout';
 import { NETWORK_SCREENS, SITE_SCREENS_ON_A_NETWORK, networkAdminTabs } from '../support/screens';
 import { challengeScreen, fillCredentials, navigated, savePanel } from '../support/ui';
-import { wp } from '../support/cli';
+import { absentScreenStatus, wp } from '../support/cli';
 import { MAPPED_HOST, NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
 /**
@@ -281,7 +281,7 @@ test.describe('A site’s menu keeps only what is its own', () => {
 		]) {
 			const response = await page.goto(url);
 
-			expect(response?.status(), url).toBe(403);
+			expect(response?.status(), url).toBe(absentScreenStatus());
 		}
 	});
 });
