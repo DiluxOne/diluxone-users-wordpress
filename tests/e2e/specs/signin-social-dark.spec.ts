@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
-import { DARK_SITE } from '../support/dark-mode';
+import { DARK_SITE, themeSwitch } from '../support/dark-mode';
 
 /**
  * The Google and Microsoft buttons, style "Each brand's colour", on a dark
@@ -146,5 +146,24 @@ test.describe('The Google and Microsoft buttons on a dark page', () => {
 		await expect(guest.locator(BUTTON('google'))).toBeVisible();
 		await expect(guest.locator('html')).not.toHaveAttribute('data-diluxone-users-scheme', /./);
 		await expectVariant(guest, 'light');
+	});
+
+	test('C4: the site’s switch flipped on the open page: the buttons change variant both ways, without a reload', async ({ options, guest, pages }) => {
+		await options.set({ ...FOLLOWS_SITE, ...BRAND_BUTTONS });
+		await guest.emulateMedia({ colorScheme: 'light' });
+		await chooseScheme(guest, pages.login.url, 'light');
+		await expect(guest.locator(BUTTON('google'))).toBeVisible();
+		await expectVariant(guest, 'light');
+
+		// A mark the page keeps only while it is not loaded again.
+		await guest.evaluate(() => ((window as unknown as { e2eSamePage: boolean }).e2eSamePage = true));
+
+		for (const dark of [true, false]) {
+			await themeSwitch(guest, dark);
+			await expect(guest.locator('html')).toHaveAttribute('data-diluxone-users-scheme', dark ? 'dark' : 'light');
+			await expectVariant(guest, dark ? 'dark' : 'light');
+		}
+
+		expect(await guest.evaluate(() => (window as unknown as { e2eSamePage?: boolean }).e2eSamePage), 'the same page, not a reload').toBe(true);
 	});
 });
