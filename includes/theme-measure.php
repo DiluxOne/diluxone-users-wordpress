@@ -37,7 +37,10 @@ function diluxone_users_measure_key(): string {
  *
  * They are kept once per colour scheme, and the set read is the one for the
  * scheme the page opens in: a page that opens dark never starts with the
- * text measured on a light one.
+ * text measured on a light one. That scheme is said on <html> as well
+ * (`data-diluxone-users-scheme`), for what is styled by it, such as the
+ * Google and Microsoft buttons' dark variants; so it runs wherever the
+ * colours are the theme's, also where the palette left nothing to measure.
  *
  * Inline and in the head, on purpose: a file would be one more request in
  * front of the first paint, which is the moment this exists for. It is a
@@ -115,8 +118,10 @@ function diluxone_users_measure_early_signal(): string {
  * which is only known once the page is drawn, so it is queued from the
  * footer, before WordPress prints the footer's scripts.
  *
- * With the site's own switch it also runs where the palette answered every
- * part, to keep the scheme the site showed for the page of its own; and on
+ * It runs wherever the colours are the theme's, also where the palette
+ * answered every part: it says the page's scheme on <html> each time the
+ * scheme changes, and with the site's own switch it keeps the scheme the
+ * site showed for the page of its own; and on
  * that page it measures the theme with the page's own class off, keeps
  * nothing, and where the site's switch did not run there applies what the
  * site's pages measured for the scheme they showed last.
