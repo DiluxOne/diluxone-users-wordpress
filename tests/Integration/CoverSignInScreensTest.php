@@ -13,9 +13,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSignInStop;
+use Tests\Integration\Support\MarkupAssertions;
 use Tests\Integration\Support\MockProvider;
 
 class CoverSignInScreensTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	private int $user = 0;
 
@@ -159,11 +162,11 @@ class CoverSignInScreensTest extends IntegrationTestCase {
 		$html = $this->login( 'sent' );
 
 		$this->assertStringContainsString( 'diluxone-users-login__icon diluxone-users-login__icon--circle', $html );
-		$this->assertStringContainsString( '<svg class="diluxone-users-icon diluxone-users-icon--mail"', $html );
+		$this->assertHasElement( $html, 'svg', array( 'class' => 'diluxone-users-icon diluxone-users-icon--mail' ) );
 		$this->assertStringContainsString( 'Look in your &lt;inbox&gt;', $html );
 		$this->assertStringContainsString( '<strong>typo@exmaple.test</strong>', $html );
 		$this->assertStringContainsString( 'It expires in ' . diluxone_users_login_expiry() . ' minutes and works once.', $html );
-		$this->assertStringContainsString( 'href="' . esc_url( diluxone_users_login_url() ) . '"', $html );
+		$this->assertHasElement( $html, 'a', array( 'href' => diluxone_users_login_url() ) );
 		$this->assertStringContainsString( 'Use a different address', $html );
 		$this->assertStringContainsString( 'Spam, maybe?', $html );
 		$this->assertStringNotContainsString( '<form', $html );
@@ -188,8 +191,15 @@ class CoverSignInScreensTest extends IntegrationTestCase {
 		$html = $this->login();
 
 		$this->assertStringContainsString( 'Welcome back', $html );
-		$this->assertStringContainsString( '<p class="diluxone-users-login__intro">Members only &amp; friends</p>', $html );
-		$this->assertStringContainsString( '<p class="diluxone-users-login__legal">See the <a href="https://example.test/t">terms</a>x</p>', $html );
+		$this->assertMarkupContains( '<p class="diluxone-users-login__intro">Members only &amp; friends</p>', $html );
+
+		// The script is gone; its text stays as inert text up to WordPress 7.1 and is dropped from 7.2.
+		$legal = $this->assertHasElement( $html, 'p', array( 'class' => 'diluxone-users-login__legal' ) );
+		$this->assertSameMarkupAsOneOf(
+			array( '<p class="diluxone-users-login__legal">See the <a href="https://example.test/t">terms</a>x</p>', '<p class="diluxone-users-login__legal">See the <a href="https://example.test/t">terms</a></p>' ),
+			(string) $legal->ownerDocument?->saveHTML( $legal )
+		);
+		$this->assertNoElement( $html, 'script' );
 	}
 
 	/** @return array<string, array{0: string, 1: string}> */

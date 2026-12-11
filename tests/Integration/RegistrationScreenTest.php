@@ -11,10 +11,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class RegistrationScreenTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var array<string, mixed> The admin menu's globals before the test. */
 	private array $menu_globals = array();
@@ -116,9 +118,10 @@ class RegistrationScreenTest extends IntegrationTestCase {
 	 * @return array<int, string>
 	 */
 	private function rows( string $html ): array {
-		preg_match_all( '#<th scope="row" class="diluxone-users-summary__what">([^<]+)</th>#', $html, $found );
-
-		return array_map( 'html_entity_decode', $found[1] );
+		return array_map(
+			static fn( \DOMElement $th ): string => $th->textContent,
+			self::markup_elements( $html, 'th', array( 'scope' => 'row', 'class' => 'diluxone-users-summary__what' ) )
+		);
 	}
 
 	public function test_c4_registrations_summary_and_rail_speak_only_of_registration(): void {
@@ -258,7 +261,7 @@ class RegistrationScreenTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_nobody_registers_notice', 'fields' );
 
-		$this->assertStringContainsString( 'page=diluxone-users-register&amp;tab=who">Open a door →</a>', $html );
+		$this->assertHasElement( $html, 'a', array( 'href' => diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'who' ) ) ), 'Open a door →' );
 		$this->assertStringNotContainsString( 'tab=register', $html );
 	}
 }

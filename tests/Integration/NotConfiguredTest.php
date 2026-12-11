@@ -19,10 +19,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class NotConfiguredTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	protected bool $fresh = true;
 
@@ -218,8 +220,8 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_screen_login_ways' );
 
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_login_method\[\]"[^>]*checked/', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_sso_login"[^>]*checked/', $html );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_login_method[]', 'checked' => true ) );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_sso_login', 'checked' => true ) );
 		$this->assertStringContainsString( 'class="du-waits"', $html );
 		$this->assertStringContainsString( 'the sign-in form is WordPress’s own', $html );
 		$this->assertStringNotContainsString( 'no provider is working yet', $html, 'a box nobody ticked waits on nothing' );
@@ -227,7 +229,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
 
 		$html = $this->draw( 'diluxone_users_screen_login_ways' );
-		$this->assertMatchesRegularExpression( '/value="password"[^>]*checked/', $html );
+		$this->assertHasElement( $html, '*', array( 'value' => 'password', 'checked' => true ) );
 		$this->assertStringNotContainsString( 'class="du-waits"', $html );
 	}
 
@@ -241,8 +243,9 @@ class NotConfiguredTest extends IntegrationTestCase {
 		$this->assertSame( 2, substr_count( $html, 'du-waits-on is-waiting' ), 'both groups wait' );
 		$this->assertSame( 2, substr_count( $html, '<p class="du-waits">' ), 'each under its own line, shown' );
 		$this->assertStringContainsString( 'data-diluxone-users-waits="diluxone_users_login_page"', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_(wp_screens|lost_password)"[^>]*checked/', $html, 'nothing chosen' );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_screens"[^>]*disabled/', $html );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'checked' => true ), 'nothing chosen' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_lost_password', 'checked' => true ), 'nothing chosen' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'disabled' => true ) );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html, 'no pending line and no pending pill on an option' );
 		$this->assertStringNotContainsString( 'there is no sign-in page to land on yet', $html );
 
@@ -260,8 +263,8 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$this->assertStringNotContainsString( 'is-waiting', $html );
 		$this->assertSame( 2, substr_count( $html, '<p class="du-waits" hidden>' ), 'the lines stay for the script, hidden' );
-		$this->assertMatchesRegularExpression( '/value="auto"[^>]*checked/', $html, 'the default, read through, once a page is there' );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_wp_screens"[^>]*disabled/', $html );
+		$this->assertHasElement( $html, '*', array( 'value' => 'auto', 'checked' => true ), null, 'the default, read through, once a page is there' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'disabled' => true ) );
 	}
 
 	public function test_the_page_save_leaves_a_waiting_group_alone(): void {
@@ -297,17 +300,18 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_screen_login_2fa' );
 
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_2fa_mode"[^>]*checked/', $html, 'no mode chosen' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_mode', 'checked' => true ), 'no mode chosen' );
 		$this->assertSame( 2, substr_count( $html, 'du-waits-on is-waiting' ), 'with what, and the link rule' );
 		$this->assertStringContainsString( 'No second step is chosen yet', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_2fa_(methods\[\]|link)"[^>]*checked/', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_panel_drawn\[\]" value="diluxone_users_2fa_methods"[^>]*disabled/', $html, 'the line the save reads is disabled with the boxes' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_methods[]', 'checked' => true ) );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_link', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_panel_drawn[]', 'value' => 'diluxone_users_2fa_methods', 'disabled' => true ), null, 'the line the save reads is disabled with the boxes' );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html );
 
 		diluxone_users_update_option( 'diluxone_users_2fa_mode', 'off' );
 
 		$html = $this->draw( 'diluxone_users_screen_login_2fa' );
-		$this->assertMatchesRegularExpression( '/value="off"[^>]*checked/', $html );
+		$this->assertHasElement( $html, '*', array( 'value' => 'off', 'checked' => true ) );
 		$this->assertSame( 2, substr_count( $html, 'du-waits-on is-waiting' ) );
 		$this->assertStringContainsString( 'The second step is off, so nothing below is asked of anybody.', $html );
 
@@ -315,7 +319,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_screen_login_2fa' );
 		$this->assertStringNotContainsString( 'is-waiting', $html );
-		$this->assertMatchesRegularExpression( '/value="email"[^>]*checked/', $html, 'the default method, once the step is on' );
+		$this->assertHasElement( $html, '*', array( 'value' => 'email', 'checked' => true ), null, 'the default method, once the step is on' );
 	}
 
 	public function test_the_second_step_save_writes_only_what_was_asked(): void {
@@ -366,12 +370,12 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_screen_account_dashboard' );
 
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_wp_profile"[^>]*checked/', $html, 'no answer chosen' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile', 'checked' => true ), 'no answer chosen' );
 		$this->assertStringContainsString( 'du-waits-on is-waiting', $html );
 		$this->assertStringContainsString( 'data-diluxone-users-waits="diluxone_users_wp_profile"', $html );
 		$this->assertStringContainsString( 'data-diluxone-users-waits-is="redirect block"', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_wp_profile_scope"[^>]*checked/', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_profile_roles\[\]"[^>]*disabled/', $html );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_scope', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_roles[]', 'disabled' => true ) );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html, 'no pending pill' );
 
 		diluxone_users_update_option( 'diluxone_users_wp_profile', 'allow' );
@@ -380,7 +384,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 		diluxone_users_update_option( 'diluxone_users_wp_profile', 'redirect' );
 		$html = $this->draw( 'diluxone_users_screen_account_dashboard' );
 		$this->assertStringNotContainsString( 'is-waiting', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_profile_scope"\s+value="all"[^>]*checked/', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_scope', 'value' => 'all', 'checked' => true ) );
 	}
 
 	public function test_the_dashboard_save_leaves_the_profile_and_its_scope_alone_while_they_wait(): void {
@@ -470,21 +474,21 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_ui_choices', $choices, '', array(), $waits );
 
-		$this->assertStringContainsString( '<div class="du-waits-on is-waiting" data-diluxone-users-waits="diluxone_users_other" data-diluxone-users-waits-is="yes also">', $html );
-		$this->assertStringContainsString( '<p class="du-waits">What it waits for.</p>', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_test\[\]"[^>]*data-diluxone-users-waited[^>]*disabled/', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_test\[\]"[^>]*checked/', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_panel_drawn\[\]"[^>]*disabled/', $html );
+		$this->assertHasElement( $html, 'div', array( 'class' => 'du-waits-on is-waiting', 'data-diluxone-users-waits' => 'diluxone_users_other', 'data-diluxone-users-waits-is' => 'yes also' ) );
+		$this->assertMarkupContains( '<p class="du-waits">What it waits for.</p>', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'data-diluxone-users-waited' => true, 'disabled' => true ) );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_panel_drawn[]', 'disabled' => true ) );
 		$this->assertStringNotContainsString( 'diluxone-users-state--pending', $html );
 		$this->assertStringNotContainsString( 'waiting on something else', $html );
 
 		$waits['waiting'] = false;
 		$html             = $this->draw( 'diluxone_users_ui_choices', $choices, '', array(), $waits );
 
-		$this->assertStringContainsString( '<div class="du-waits-on" data-diluxone-users-waits="diluxone_users_other"', $html );
-		$this->assertStringContainsString( '<p class="du-waits" hidden>What it waits for.</p>', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_test\[\]"[^>]*checked/', $html );
-		$this->assertDoesNotMatchRegularExpression( '/name="diluxone_users_test\[\]"[^>]*disabled/', $html );
+		$this->assertHasElement( $html, 'div', array( 'class' => 'du-waits-on', 'data-diluxone-users-waits' => 'diluxone_users_other' ) );
+		$this->assertMarkupContains( '<p class="du-waits" hidden>What it waits for.</p>', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'checked' => true ) );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'disabled' => true ) );
 		$this->assertStringContainsString( 'diluxone-users-state--pending', $html );
 	}
 
