@@ -106,4 +106,19 @@ test.describe('The Google and Microsoft buttons on a dark page', () => {
 			expect(logos[id].length, `${id}: a logo to compare`).toBeGreaterThan(0);
 		}
 	});
+
+	test('C2: Dark mode follows the device, and the visitor’s system is dark: the same dark buttons', async ({ options, guest, pages }) => {
+		await options.set({ ...FOLLOWS_DEVICE, ...BRAND_BUTTONS });
+		await guest.emulateMedia({ colorScheme: 'dark' });
+
+		await guest.goto(pages.login.url);
+		await expect(guest.locator(BUTTON('google'))).toBeVisible();
+		await expect(guest.locator('html'), 'no switch of the site’s on the page').not.toHaveClass(/\bis-dark\b/);
+		await expectVariant(guest, 'dark');
+		expect(await borderWidth(guest, 'google'), 'Google’s 1px stroke').toBe('1px');
+
+		// The system turning light on the open page: the light buttons again.
+		await guest.emulateMedia({ colorScheme: 'light' });
+		await expectVariant(guest, 'light');
+	});
 });
