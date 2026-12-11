@@ -57,9 +57,15 @@ let coreVersion: [number, number] | undefined;
  */
 export function absentScreenStatus(): 403 | 404 {
 	if (!coreVersion) {
-		const [major, minor] = wp(['core', 'version']).split('.').map((part) => Number.parseInt(part, 10) || 0);
+		// The last line: a PHP notice printed before it is not the version.
+		const said = wp(['core', 'version']).split('\n').pop() ?? '';
+		const found = /^(\d+)\.(\d+)/.exec(said.trim());
 
-		coreVersion = [major, minor ?? 0];
+		if (!found) {
+			throw new Error(`wp core version answered "${said}", not a version`);
+		}
+
+		coreVersion = [Number(found[1]), Number(found[2])];
 	}
 
 	const [major, minor] = coreVersion;
