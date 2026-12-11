@@ -54,9 +54,21 @@ function diluxone_users_measure_early(): void {
 
 	$signal = diluxone_users_dark_signal();
 	$door   = array() !== $signal && diluxone_users_door_drawn();
+	// With every part answered by the palette nothing is measured, and what a
+	// browser kept from before is not painted over the palette's colours.
+	$paint = array() !== diluxone_users_color_measured_roles();
 
 	wp_register_script( 'diluxone-users-theme-colors-early', false, array(), DILUXONE_USERS_VERSION, false );
 	wp_enqueue_script( 'diluxone-users-theme-colors-early' );
+
+	if ( array() === $signal && ! $paint ) {
+		wp_add_inline_script(
+			'diluxone-users-theme-colors-early',
+			'(function(){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-diluxone-users-scheme",d?"dark":"light");}catch(e){}})();'
+		);
+
+		return;
+	}
 
 	if ( array() === $signal ) {
 		wp_add_inline_script(
@@ -69,7 +81,7 @@ function diluxone_users_measure_early(): void {
 
 	wp_add_inline_script(
 		'diluxone-users-theme-colors-early',
-		diluxone_users_measure_early_signal() . '(' . wp_json_encode( diluxone_users_measure_key() ) . ',' . wp_json_encode( $signal ) . ',' . ( $door ? '1' : '0' ) . ');'
+		diluxone_users_measure_early_signal() . '(' . wp_json_encode( diluxone_users_measure_key() ) . ',' . wp_json_encode( $signal ) . ',' . ( $door ? '1' : '0' ) . ',' . ( $paint ? '1' : '0' ) . ');'
 	);
 }
 add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 1 );
@@ -91,11 +103,15 @@ add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 1 );
  * With no light signal, a page without the dark one is light; with one, a
  * page with neither is the device's.
  *
+ * The scheme is said on <html> (`data-diluxone-users-scheme`) in any case;
+ * the colours kept for it are painted only where something is measured
+ * (`paint`).
+ *
  * Applied with classList and setAttribute, never as markup, and the signal
  * itself is a short list of characters (diluxone_users_dark_signal_parse()).
  */
 function diluxone_users_measure_early_signal(): string {
-	return '(function(k,g,door){try{'
+	return '(function(k,g,door,paint){try{'
 		. 'var d=document,r=d.documentElement,ls=localStorage;'
 		. 'function el(s){return"body"===s.on?d.body:r;}'
 		. 'function has(s){var e=s&&el(s);return!!e&&("class"===s.kind?e.classList.contains(s.name):e.hasAttribute(s.name)&&(null===s.value||e.getAttribute(s.name)===s.value));}'
@@ -107,7 +123,7 @@ function diluxone_users_measure_early_signal(): string {
 		. 'if(!c&&unseen&&m){c=m;}'
 		. 'if(!c&&!door&&!unseen&&!g.light){c="light";}'
 		. 'if(!c){c=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
-		. 'r.setAttribute("data-diluxone-users-scheme",c);'
+		. 'r.setAttribute("data-diluxone-users-scheme",c);if(!paint)return;'
 		. 'var v=JSON.parse(ls.getItem(k+":"+c)||"null");if(!v)return;var st=r.style;for(var x in v){st.setProperty("--diluxone-users-"+x,v[x]);}'
 		. '}catch(e){}})';
 }

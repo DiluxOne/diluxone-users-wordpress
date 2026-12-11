@@ -84,7 +84,9 @@ class ThemeMeasureSchemeTest extends IntegrationTestCase {
 		$this->theme_colors( true );
 
 		$this->assertSame( array(), diluxone_users_color_measured_roles(), 'nothing left to measure' );
-		$this->assertStringContainsString( 'data-diluxone-users-scheme', $this->early(), 'the early script runs all the same' );
+		$early = $this->early();
+		$this->assertStringContainsString( 'data-diluxone-users-scheme', $early, 'the early script runs all the same' );
+		$this->assertStringNotContainsString( 'localStorage', $early, 'and paints nothing kept from before over the palette' );
 		$this->assertTrue( $this->measurer(), 'and the measurer, which follows a change of scheme' );
 		$this->assertStringContainsString( '"roles":[]', (string) wp_scripts()->get_data( 'diluxone-users-theme-colors', 'data' ) );
 	}
@@ -97,9 +99,18 @@ class ThemeMeasureSchemeTest extends IntegrationTestCase {
 
 		$early = $this->early();
 
-		$this->assertStringContainsString( 'r.setAttribute("data-diluxone-users-scheme",c);', $early );
+		$this->assertStringContainsString( 'r.setAttribute("data-diluxone-users-scheme",c);if(!paint)return;', $early );
 		$this->assertStringContainsString( '"name":"is-dark"', $early );
+		$this->assertStringEndsWith( ',0,0);', $early, 'not the page of its own, nothing to paint' );
 		$this->assertTrue( $this->measurer() );
+	}
+
+	public function test_the_sites_switch_with_parts_to_measure_paints_what_was_kept(): void {
+		$this->theme_colors( true );
+		diluxone_users_update_option( 'diluxone_users_dark_follows', 'site' );
+		diluxone_users_update_option( 'diluxone_users_dark_signal', 'html .is-dark' );
+
+		$this->assertStringEndsWith( ',0,1);', $this->early() );
 	}
 
 	public function test_the_plugins_own_colours_say_no_scheme(): void {

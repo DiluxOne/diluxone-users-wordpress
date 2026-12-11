@@ -156,7 +156,7 @@ class DarkSignalSettingsTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'the-sites-switch', $head, 'the site’s wp_head, in the head of the page of its own' );
 		$this->assertNotFalse( $early, 'the early script, in the head' );
-		$this->assertStringContainsString( '"name":"data-theme","value":"dark"}},1);', $head, 'told the signal, and that this is the page of its own' );
+		$this->assertStringContainsString( '"name":"data-theme","value":"dark"}},1,1);', $head, 'told the signal, and that this is the page of its own, with colours to paint' );
 		$this->assertLessThan( strpos( $head, 'the-sites-switch' ), $early, 'before the site’s switch, so the switch has the last word' );
 	}
 
