@@ -522,7 +522,7 @@ In the browser, case by case:
 | A site's menu and dashboard rules stay that site's | `hub-scopes` › the menu and the dashboard rules saved on /alpha/ |
 | A site's settings file exports and restores only that site's settings | `hub-scopes` › /alpha/’s settings file carries /alpha/’s settings only |
 | Tools close pressed by a super admin on a site closes a session on another site | `hub-scopes` › the people tools pressed by a super admin on /alpha/ |
-| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → 403 | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
+| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → refused by WordPress (403 up to 7.1, 404 since 7.2) | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
 | A plain site administrator's Overview has no link into Network Admin | `hub-scopes` › a site’s plain administrator sees where the network’s screens are |
 | Network Admin overview: hub card + its link, addressing and site count, rail links | `hub-admin` › names the hub with the way to its dashboard |
 | Uninstall rail follows the box | `hub-admin` › the uninstall tab’s rail follows the box |
