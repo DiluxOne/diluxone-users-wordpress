@@ -143,7 +143,7 @@ class EarlyColoursScreensTest extends IntegrationTestCase {
 
 		if ( is_multisite() ) {
 			$screens['the "Join this site" box at the top of the page'] = function (): array {
-				wp_set_current_user( self::factory()->user->create() );
+				wp_set_current_user( $this->make_user() );
 				$_GET['diluxone-users'] = 'join';
 
 				return array( $this->page( 'Any page.' ), array() );
