@@ -81,6 +81,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | User fields › After sign-in: says people go straight on, no setting and nothing to save, and "ask for the required fields" and "Let them skip it" as disabled Users+ Pro previews | `missing-fields` › User fields › After sign-in |
 | Social button skin/shape/contents/rows/words on the real page | `signin-social` › The buttons on the real page |
 | Icon-only social buttons on the card: one row, centred on the card like the logo | `repro/issue-70` |
+| The card on a theme in its dark scheme that colours labels directly: "Email or username", "Password" and "Remember me" keep 4.5:1 against the card | `repro/issue-251` |
 | The ways in at 390px: the card takes the width, tab labels fold, social one column, register / 2FA / reset fit | `signin-mobile` |
 | WP-CLI on a single site: `login` link opens once, `--send` mails it, bad and unknown addresses refused, the network command says it is not a network; `diluxone_users_join` (Users+ Pro's) posted on a single site has no handler | `my-account-entry` › Join, templates and WP-CLI on a single site |
 
