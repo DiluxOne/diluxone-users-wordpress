@@ -13,10 +13,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class CoverSettingsSocialTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var mixed The referer before the test. */
 	private $referer;
@@ -219,7 +221,8 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'Every role can use the buttons, administrators included.', $html );
 		$this->assertStringNotContainsString( 'name="diluxone_users_sso_scope"', $html, 'the roles are Users+ Pro’s' );
 		$this->assertStringNotContainsString( 'name="diluxone_users_sso_roles[]"', $html );
-		$this->assertMatchesRegularExpression( '/data-diluxone-users-pro="social\/general\/roles">\s*<input type="radio" value="" disabled/', $html, '“only some roles” a disabled Pro preview' );
+		$roles = $this->assertHasElement( $html, '*', array( 'data-diluxone-users-pro' => 'social/general/roles' ) );
+		$this->assertHasElement( (string) $roles->ownerDocument?->saveHTML( $roles ), 'input', array( 'type' => 'radio', 'value' => '', 'disabled' => true ), null, '“only some roles” a disabled Pro preview' );
 
 		if ( is_multisite() ) {
 			$this->assertStringContainsString( 'name="diluxone_users_sso_login"', $html, 'in Network Admin the switch is here' );
@@ -275,16 +278,18 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 		$this->assertSame( 10, substr_count( $html, 'data-diluxone-users-pro="social/providers/' ), 'one card per network' );
 
 		foreach ( diluxone_users_sso_pro_networks() as $slug => $name ) {
-			$card = substr( $html, (int) strpos( $html, 'data-diluxone-users-pro="social/providers/' . $slug . '"' ), 4000 );
+			$element = $this->assertHasElement( $html, '*', array( 'data-diluxone-users-pro' => 'social/providers/' . $slug ) );
+			$card    = (string) $element->ownerDocument?->saveHTML( $element );
 
-			$this->assertStringContainsString( '<h3>' . $name . '</h3>', $card, "$slug: its name" );
-			$this->assertStringContainsString( '<svg class="diluxone-users-social__logo"', $card, "$slug: its logo" );
+			$this->assertHasElement( $card, 'h3', array(), $name, "$slug: its name" );
+			$this->assertHasElement( $card, 'svg', array( 'class' => 'diluxone-users-social__logo' ), null, "$slug: its logo" );
+			$this->assertNotEmpty( self::markup_elements( $card, 'path' ), "$slug: its logo is drawn" );
 			$this->assertStringContainsString( 'diluxone-users-state--pro', $card, "$slug: the badge" );
 			$this->assertStringNotContainsString( 'Get started', $card, "$slug: nothing to open" );
 			$this->assertStringNotContainsString( 'provider=' . $slug, $card );
 		}
 
-		$this->assertStringContainsString( 'href="https://diluxone.com/wordpress-plugins/users/?utm_source=diluxone-users&amp;utm_medium=social&amp;utm_campaign=free"', $html );
+		$this->assertHasElement( $html, 'a', array( 'href' => 'https://diluxone.com/wordpress-plugins/users/?utm_source=diluxone-users&utm_medium=social&utm_campaign=free' ) );
 		$this->assertStringNotContainsString( 'Ten more networks', $html );
 	}
 
@@ -734,23 +739,26 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * A logo's paths are cleaned inside their own `<svg>`: WordPress 7.2's
-	 * `wp_kses()` reads a lone `<path/>` as HTML, where it does not close,
-	 * and the preview's second pass then dropped every button's text.
+	 * A logo of several paths keeps each one closed inside its drawing, and
+	 * the button around it keeps its words through the plugin's list. From
+	 * WordPress 7.2, `wp_kses()` drops the `/` of a `<path/>` filtered on its
+	 * own, outside an `<svg>`: the paths then nest, and the button printed
+	 * through the list comes out empty.
 	 */
-	public function test_a_logo_keeps_its_paths_closed_and_the_preview_keeps_every_name(): void {
-		$this->the_admin();
+	public function test_a_logo_of_several_paths_keeps_each_one_and_the_button_its_words(): void {
+		$svg   = diluxone_users_sso_icon( 'google' );
+		$paths = self::markup_elements( $svg, 'path' );
 
-		$this->assertStringContainsString( 'fill="#4285F4" />', diluxone_users_sso_icon( 'google' ) );
+		$this->assertCount( substr_count( diluxone_users_sso_icon_paths()['google'], '<path' ), $paths, 'every path of the drawing' );
 
-		$preview   = $this->draw( 'diluxone_users_social_buttons_preview' );
-		$providers = array_slice( diluxone_users_sso_providers(), 0, 4, true );
-
-		foreach ( $providers as $id => $provider ) {
-			$this->assertStringContainsString( diluxone_users_sso_button_text( $provider ), $preview, (string) $id );
+		foreach ( $paths as $path ) {
+			$this->assertSame( 'svg', $path->parentNode?->nodeName, 'each one inside the drawing, none inside another' );
 		}
 
-		$this->assertSame( count( $providers ), substr_count( $preview, '</a>' ) );
+		$button = wp_kses( diluxone_users_sso_buttons( array_slice( diluxone_users_sso_providers(), 0, 1, true ), false ), diluxone_users_allowed_html() );
+
+		$this->assertHasElement( $button, 'svg', array( 'class' => 'diluxone-users-social__logo' ) );
+		$this->assertHasElement( $button, 'span', array( 'class' => 'diluxone-users-social__text' ), 'Continue with Google' );
 	}
 
 	/**

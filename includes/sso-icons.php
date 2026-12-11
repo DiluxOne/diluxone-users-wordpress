@@ -43,10 +43,10 @@ function diluxone_users_sso_icon( string $id ): string {
 	$paths = diluxone_users_sso_icon_paths();
 
 	// The drawings can come from a filter, so they are someone else's markup
-	// by the time they get here: only paths, groups and their geometry pass.
-	// Cleaned inside their `<svg>` and not on their own: since WordPress 7.2
-	// `wp_kses()` parses as a browser does, and a lone `<path/>` read as HTML
-	// does not close, so the paths came back nested and unclosed.
+	// by the time they get here: only the drawing, its paths, groups and their
+	// geometry pass. The paths are filtered inside their <svg>, not on their
+	// own: from WordPress 7.2 a `<path/>` filtered outside one loses its `/`,
+	// the paths nest, and the button around them comes out empty.
 	return wp_kses(
 		sprintf(
 			'<svg class="diluxone-users-social__logo" width="20" height="20" viewBox="0 0 24 24" fill="%1$s" aria-hidden="true" focusable="false">%2$s</svg>',

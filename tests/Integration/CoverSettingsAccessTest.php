@@ -11,10 +11,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class CoverSettingsAccessTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var mixed WordPress's own registration switch before the test. */
 	private $users_can_register;
@@ -199,13 +201,13 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 		$this->assertStringNotContainsString( 'Not used while', $html, 'this is where the address is decided' );
 		$this->assertStringContainsString( '— No page —', $html );
-		$this->assertMatchesRegularExpression( '#data-diluxone-users-waits="diluxone_users_login_page" data-diluxone-users-waits-is="0"#', $html, 'the field waits for “No page”' );
-		$this->assertMatchesRegularExpression( '#<input type="text" id="diluxone_users_login_slug" name="diluxone_users_login_slug" class="regular-text code" value="entrar" required>#', $html, 'with no page chosen, it is let go' );
+		$this->assertHasElement( $html, 'div', array( 'data-diluxone-users-waits' => 'diluxone_users_login_page', 'data-diluxone-users-waits-is' => '0' ), null, 'the field waits for “No page”' );
+		$this->assertMarkupContains( '<input type="text" id="diluxone_users_login_slug" name="diluxone_users_login_slug" class="regular-text code" value="entrar" required>', $html, 'with no page chosen, it is let go' );
 		$this->assertStringContainsString( '<code>' . esc_html( trailingslashit( home_url() ) ) . '</code>', $html, 'the site’s address before it' );
 
 		diluxone_users_update_option( 'diluxone_users_login_page', $this->page( 'Cover own page' ) );
 
-		$this->assertMatchesRegularExpression( '#name="diluxone_users_login_slug"[^>]* disabled data-diluxone-users-waited#', $this->screen( 'page' ), 'a page chosen: drawn at its address, the field waits' );
+		$this->assertHasElement( $this->screen( 'page' ), 'input', array( 'name' => 'diluxone_users_login_slug', 'disabled' => true, 'data-diluxone-users-waited' => true ), null, 'a page chosen: drawn at its address, the field waits' );
 	}
 
 	/**
@@ -214,15 +216,21 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 	 * @param string $key 'is' or 'not'.
 	 */
 	private function address_block( string $html, string $key, string $values ): string {
-		$this->assertMatchesRegularExpression(
-			'#<div class="du-waits-on du-waits-on--hides( is-waiting)?" data-diluxone-users-waits="diluxone_users_login_page" data-diluxone-users-waits-' . $key . '="' . preg_quote( $values, '#' ) . '">#',
-			$html,
-			"a block hidden while it waits, for {$key} {$values}"
+		$blocks = array_values(
+			array_filter(
+				self::markup_elements( $html, 'div', array( 'data-diluxone-users-waits' => 'diluxone_users_login_page', 'data-diluxone-users-waits-' . $key => $values ) ),
+				static function ( \DOMElement $div ): bool {
+					$classes = preg_split( '/\s+/', $div->getAttribute( 'class' ) ) ?: array();
+
+					return in_array( 'du-waits-on', $classes, true ) && in_array( 'du-waits-on--hides', $classes, true )
+						&& array() === array_diff( $classes, array( 'du-waits-on', 'du-waits-on--hides', 'is-waiting' ) );
+				}
+			)
 		);
 
-		preg_match( '#<div class="du-waits-on du-waits-on--hides( is-waiting)?" data-diluxone-users-waits="diluxone_users_login_page" data-diluxone-users-waits-' . $key . '="' . preg_quote( $values, '#' ) . '">(.*?)</div>#s', $html, $block );
+		$this->assertNotEmpty( $blocks, "a block hidden while it waits, for {$key} {$values}" );
 
-		return (string) $block[0];
+		return (string) $blocks[0]->ownerDocument?->saveHTML( $blocks[0] );
 	}
 
 	/** Pretty permalinks or plain ones, as the rewrite object reads them. */
@@ -255,7 +263,7 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 			$shown = $this->address_block( $html, 'is', (string) $page );
 			$this->assertStringNotContainsString( 'is-waiting', $shown, 'the address in use is shown' );
-			$this->assertStringContainsString( '<a href="' . esc_url( $url ) . '"><code>' . esc_html( $url ) . '</code></a>', $shown, 'as a link to the page' );
+			$this->assertMarkupContains( '<a href="' . esc_url( $url ) . '"><code>' . esc_html( $url ) . '</code></a>', $shown, 'as a link to the page' );
 			$this->assertStringContainsString( 'It is the address of the page chosen above, and it changes with that page.', $shown );
 			$this->assertStringNotContainsString( 'sign-in', $shown );
 
@@ -263,7 +271,7 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 			$slug = $this->address_block( $html, 'is', '0' );
 			$this->assertStringContainsString( 'du-waits-on--hides is-waiting', $slug, 'the slug field is hidden' );
-			$this->assertMatchesRegularExpression( '#name="diluxone_users_login_slug"[^>]* disabled data-diluxone-users-waited#', $slug, 'and sends nothing' );
+			$this->assertHasElement( $slug, 'input', array( 'name' => 'diluxone_users_login_slug', 'disabled' => true, 'data-diluxone-users-waited' => true ), null, 'and sends nothing' );
 		} finally {
 			$this->permalinks( $before );
 		}
@@ -279,7 +287,7 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 		$slug = $this->address_block( $html, 'is', '0' );
 
 		$this->assertStringNotContainsString( 'is-waiting', $slug, 'the slug field is not waiting' );
-		$this->assertStringContainsString( '<input type="text" id="diluxone_users_login_slug" name="diluxone_users_login_slug" class="regular-text code" value="entrar" required>', $slug, 'and it is editable' );
+		$this->assertMarkupContains( '<input type="text" id="diluxone_users_login_slug" name="diluxone_users_login_slug" class="regular-text code" value="entrar" required>', $slug, 'and it is editable' );
 		$this->assertStringContainsString( 'is-waiting', $this->address_block( $html, 'not', '0' ), 'the line for a page picked is hidden' );
 		$this->assertStringNotContainsString( 'It is the address of the page chosen above', $html, 'no page, no page address' );
 	}
@@ -539,8 +547,8 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'diluxone-users-state--notnow', $html, 'the line says it does not apply' );
 		$this->assertStringNotContainsString( 'diluxone-users-state--pending', $html, 'not a task left to do' );
-		$this->assertMatchesRegularExpression( '/<select id="diluxone_users_login_open" name="diluxone_users_login_open"[^>]*disabled/', $html );
-		$this->assertMatchesRegularExpression( '/<option value="password" selected/', $html, 'it shows the saved answer' );
+		$this->assertHasElement( $html, 'select', array( 'id' => 'diluxone_users_login_open', 'name' => 'diluxone_users_login_open', 'disabled' => true ) );
+		$this->assertHasElement( $html, 'option', array( 'value' => 'password', 'selected' => true ), null, 'it shows the saved answer' );
 		$this->assertSame( 1, substr_count( $html, 'name="diluxone_users_login_open"' ), 'one control by that name' );
 
 		// A disabled box sends nothing: the save keeps the saved answer.
@@ -554,7 +562,7 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 		$html = $this->draw( 'diluxone_users_screen_login_arrangement' );
 
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html );
-		$this->assertDoesNotMatchRegularExpression( '/<select id="diluxone_users_login_open"[^>]*disabled/', $html );
+		$this->assertNoElement( $html, 'select', array( 'id' => 'diluxone_users_login_open', 'disabled' => true ) );
 
 		// Sent, even empty, it is the answer.
 		$this->send_panel( 'diluxone-users-login', array( 'diluxone_users_login_layout' => 'tabs', 'diluxone_users_login_open' => '' ) );
@@ -1013,7 +1021,7 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'Nobody signs in with a password on this site, so wp-login.php has nothing left to offer', $html );
 		$this->assertStringContainsString( 'There is no password on this site, so there is nothing to forget.', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_screens" value="auto"[^>]*checked/', $html, 'the second door is shown moved to the answer in force' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_wp_screens', 'value' => 'auto', 'checked' => true ), null, 'the second door is shown moved to the answer in force' );
 	}
 
 	public function test_without_a_password_the_wp_login_choices_wait_and_a_save_keeps_their_answer(): void {
@@ -1028,9 +1036,9 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 		$html = $this->screen( 'page' );
 
 		foreach ( array( 'mine', 'wp', 'auto' ) as $value ) {
-			$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_screens" value="' . $value . '"[^>]*disabled/', $html, "\"{$value}\" waits for a password, like the lost-password choices" );
+			$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_wp_screens', 'value' => $value, 'disabled' => true ), null, "\"{$value}\" waits for a password, like the lost-password choices" );
 		}
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_wp_screens" value="auto"[^>]*checked/', $html, 'the answer in force is still drawn' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_wp_screens', 'value' => 'auto', 'checked' => true ), null, 'the answer in force is still drawn' );
 
 		// A disabled group sends nothing: the save keeps what is stored.
 		diluxone_users_update_option( 'diluxone_users_wp_screens', 'mine' );
