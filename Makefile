@@ -115,7 +115,7 @@ i18n-pot:
 	    --slug=diluxone-users \
 	    --domain=diluxone-users \
 	    --exclude=tests,vendor,node_modules,.wordpress-org,assets,docs,build
-	bash "$(DX_CENTRAL)/scripts/plugin-i18n.sh" form < $(I18N_RAW) > $(I18N_POT).tmp
+	bash "$(DX_CENTRAL)/scripts/plugin-i18n.sh" form < $(I18N_RAW) > $(I18N_POT).tmp || { rm -f $(I18N_POT).tmp; exit 1; }
 	@mv $(I18N_POT).tmp $(I18N_POT)
 
 .PHONY: i18n-update
