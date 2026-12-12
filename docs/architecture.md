@@ -89,7 +89,7 @@ Templates live in `templates/` and are overridable from the active theme at `wp-
 - **A site on a domain of its own is not supported in this version.** `diluxone_users_mapped_sites()` lists the sites whose domain is neither the network's nor a subdomain of it (the pure `diluxone_users_domain_is_mapped()`, ports included). The network's cookies do not reach them, so nothing is sent from them to the hub: their wp-login.php is their own, and people sign in again there — the sign-in shortcode's door on such a site (`templates/hub-door.php`, door `here`) leads to that wp-login.php and back to the page, not to the hub, whose session would never arrive. Network Admin's Overview names them and the site's own dashboard tells its administrator. There is no hand-off between domains.
 - HTTP calls use `wp_remote_*` with an explicit `timeout`. Never raw cURL.
 - Every `.php` file starts with `defined( 'ABSPATH' ) || exit;`.
-- **PHP 8.0 and WordPress 6.2** are the minimums. No Composer dependencies at runtime.
+- **PHP 8.3 and WordPress 6.2** are the minimums. No Composer dependencies at runtime.
 
 ### Data
 
