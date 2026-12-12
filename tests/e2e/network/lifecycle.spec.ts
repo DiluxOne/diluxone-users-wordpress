@@ -1,6 +1,6 @@
 import { test, expect, whoOn, hubDoor } from './support';
 import { Site, freshEmail, linkIn, waitForMail } from '../support/api';
-import { PLUGIN_DIR, debugLogLines, debugLogSince, wp } from '../support/cli';
+import { PLUGIN_DIR, absentScreenStatus, debugLogLines, debugLogSince, wp } from '../support/cli';
 import { askForLink, emailField, navigated } from '../support/ui';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
@@ -101,7 +101,7 @@ test.describe('Switching the plugin off and on', () => {
 			await expect(hubDoor(guest), 'and no door').toHaveCount(0);
 
 			const screen = await page.goto(alpha.admin('admin.php?page=diluxone-users-login'));
-			expect(screen?.status(), 'no screens on /alpha/: refused, not broken').toBe(403);
+			expect(screen?.status(), 'no screens on /alpha/: refused, not broken').toBe(absentScreenStatus());
 
 			// …but tell whoever runs the network to activate it for all of it.
 			await page.goto(alpha.admin('index.php'));

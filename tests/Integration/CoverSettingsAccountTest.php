@@ -15,10 +15,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class CoverSettingsAccountTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var mixed The registry of sections before the test: a section the test made is registered in it. */
 	private $sections_before;
@@ -818,7 +820,7 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 		$html = $this->screen( 'dashboard' );
 
 		$this->assertStringContainsString( 'Cover where to</a>', $html );
-		$this->assertMatchesRegularExpression( '/value="hide-some"[^>]*checked/', $html, 'the answer saved is the one ticked' );
+		$this->assertHasElement( $html, '*', array( 'value' => 'hide-some', 'checked' => true ), null, 'the answer saved is the one ticked' );
 	}
 
 	public function test_the_menu_tab_says_which_menu_the_person_is_in(): void {
@@ -850,8 +852,8 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 		$html = $this->screen( 'handle' );
 
 		$this->assertStringContainsString( 'name="diluxone_users_panel_nonce"', $html );
-		$this->assertMatchesRegularExpression( '/<input[^>]*name="diluxone_users_handle_enabled"[^>]*checked/', $html, 'offered: the box is ticked' );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_handle_min"[^>]*value="4"|value="4"[^>]*name="diluxone_users_handle_min"/', $html, 'and the rules show what is saved' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_handle_enabled', 'checked' => true ), null, 'offered: the box is ticked' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_handle_min', 'value' => '4' ), null, 'and the rules show what is saved' );
 	}
 
 	public function test_the_sections_tab_opens_on_the_first_one_and_warns_without_a_page(): void {
@@ -914,7 +916,7 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 
 		$html = $this->screen( 'sections', array( 'section' => 'diluxone-users-new' ) );
 
-		$this->assertStringContainsString( '<p id="addon-new" data-page="0">new</p>', $html );
+		$this->assertMarkupContains( '<p id="addon-new" data-page="0">new</p>', $html );
 		$this->assertStringContainsString( '<a id="addon-add">Add</a>', $html, 'beside the heading of the list' );
 		$this->assertStringNotContainsString( 'name="diluxone_users_section_form_nonce"', $html, 'no section form beside it' );
 		$this->assertStringContainsString( '<h3>Home</h3>', $this->screen( 'sections', array( 'section' => 'broken' ) ), 'a detail nothing can draw is not one' );
@@ -939,12 +941,12 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 		$html = $this->screen( 'sections', array( 'section' => 'cover-yours' ) );
 
 		$this->assertStringContainsString( '<h3>Cover yours</h3>', $html );
-		$this->assertStringContainsString( '<a id="addon-remove" data-section="cover-yours" data-custom="1">Remove</a>', $html );
+		$this->assertMarkupContains( '<a id="addon-remove" data-section="cover-yours" data-custom="1">Remove</a>', $html );
 		$this->assertStringNotContainsString( 'diluxone_users_action=delete', $html );
 		$this->assertStringContainsString( 'diluxone_users_action=off', $html );
 		$this->assertStringContainsString( 'Showing', $html );
 		$this->assertStringContainsString( 'value="replace"', $html, 'with no code, the content is the whole section' );
-		$this->assertStringContainsString( 'target="_blank" rel="noopener"', $html, 'its address, as a link' );
+		$this->assertHasElement( $html, 'a', array( 'target' => '_blank', 'rel' => 'noopener' ), null, 'its address, as a link' );
 		$this->assertStringNotContainsString( 'There is no account page yet', $html );
 		$this->assertStringNotContainsString( 'It comes from code', $html );
 	}
@@ -996,7 +998,7 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 
 		$this->assertGreaterThan( (int) strpos( $html, 'diluxone-users-endpoints__head' ), $pro, 'beside the heading' );
 		$this->assertLessThan( (int) strpos( $html, 'diluxone-users-endpoints__list' ), $pro, 'and before the list' );
-		$this->assertStringContainsString( '<button type="button" class="button" disabled>Add a section</button>', $html, 'the button it would be, switched off' );
+		$this->assertMarkupContains( '<button type="button" class="button" disabled>Add a section</button>', $html, 'the button it would be, switched off' );
 		$this->assertStringContainsString( 'du-pro--button', $html );
 		$this->assertStringNotContainsString( 'du-pro-card', $html, 'and no card under the list' );
 
@@ -1037,8 +1039,8 @@ class CoverSettingsAccountTest extends IntegrationTestCase {
 			$this->assertStringContainsString( 'name="diluxone_users_privacy_' . $question . '"', $html, $question );
 		}
 
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_privacy_export_file" value="link"[^>]*checked/', $html, 'the saved answer' );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_privacy_delete_when" value="confirm"[^>]*checked/', $html, 'an answer that is not one shows the usual one' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_privacy_export_file', 'value' => 'link', 'checked' => true ), null, 'the saved answer' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_privacy_delete_when', 'value' => 'confirm', 'checked' => true ), null, 'an answer that is not one shows the usual one' );
 	}
 
 	/** @return array<string, array{0: string, 1: string}> */

@@ -10,7 +10,11 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
+
 class LoginDoorTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	/** @var string The permalink structure before the test. */
 	private string $permalinks = '';
@@ -99,7 +103,13 @@ class LoginDoorTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'diluxone-users-door', $html );
 		$this->assertStringContainsString( 'diluxone-users-login-frame--own', $html, 'the form, in its frame' );
 		$this->assertStringContainsString( esc_html( get_bloginfo( 'name' ) ), $html, 'the site’s name' );
-		$this->assertStringNotContainsString( 'wp-block-template-part', $html, 'no header or footer of the theme' );
+		// An element of the theme's, not its name: from WordPress 7.2 a block
+		// theme's global styles printed in the head name the class in its CSS.
+		$this->assertSame(
+			array(),
+			array_filter( self::markup_elements( $html, '*', array( 'class' => true ) ), static fn( \DOMElement $element ): bool => in_array( 'wp-block-template-part', preg_split( '/\s+/', $element->getAttribute( 'class' ) ) ?: array(), true ) ),
+			'no header or footer of the theme'
+		);
 	}
 
 	public function test_c1_a_logo_the_site_hides_leaves_the_sites_name_on_the_page(): void {

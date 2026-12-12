@@ -37,7 +37,10 @@ function diluxone_users_measure_key(): string {
  *
  * They are kept once per colour scheme, and the set read is the one for the
  * scheme the page opens in: a page that opens dark never starts with the
- * text measured on a light one.
+ * text measured on a light one. That scheme is said on <html> as well
+ * (`data-diluxone-users-scheme`), for what is styled by it, such as the
+ * Google and Microsoft buttons' dark variants; so it runs wherever the
+ * colours are the theme's, also where the palette left nothing to measure.
  *
  * Inline and in the head, on purpose: a file would be one more request in
  * front of the first paint, which is the moment this exists for. It is a
@@ -45,24 +48,32 @@ function diluxone_users_measure_key(): string {
  * prints scripts and a site's content-security policy can reach it.
  */
 function diluxone_users_measure_early(): void {
-	if ( is_admin() ) {
+	if ( is_admin() || ! diluxone_users_colors_from_theme() ) {
 		return;
 	}
 
 	$signal = diluxone_users_dark_signal();
 	$door   = array() !== $signal && diluxone_users_door_drawn();
-
-	if ( array() === diluxone_users_color_measured_roles() && ! $door ) {
-		return;
-	}
+	// With every part answered by the palette nothing is measured, and what a
+	// browser kept from before is not painted over the palette's colours.
+	$paint = array() !== diluxone_users_color_measured_roles();
 
 	wp_register_script( 'diluxone-users-theme-colors-early', false, array(), DILUXONE_USERS_VERSION, false );
 	wp_enqueue_script( 'diluxone-users-theme-colors-early' );
 
+	if ( array() === $signal && ! $paint ) {
+		wp_add_inline_script(
+			'diluxone-users-theme-colors-early',
+			'(function(){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-diluxone-users-scheme",d?"dark":"light");}catch(e){}})();'
+		);
+
+		return;
+	}
+
 	if ( array() === $signal ) {
 		wp_add_inline_script(
 			'diluxone-users-theme-colors-early',
-			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');'
+			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-diluxone-users-scheme",d?"dark":"light");var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');'
 		);
 
 		return;
@@ -70,7 +81,7 @@ function diluxone_users_measure_early(): void {
 
 	wp_add_inline_script(
 		'diluxone-users-theme-colors-early',
-		diluxone_users_measure_early_signal() . '(' . wp_json_encode( diluxone_users_measure_key() ) . ',' . wp_json_encode( $signal ) . ',' . ( $door ? '1' : '0' ) . ');'
+		diluxone_users_measure_early_signal() . '(' . wp_json_encode( diluxone_users_measure_key() ) . ',' . wp_json_encode( $signal ) . ',' . ( $door ? '1' : '0' ) . ',' . ( $paint ? '1' : '0' ) . ');'
 	);
 }
 add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 1 );
@@ -92,11 +103,15 @@ add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 1 );
  * With no light signal, a page without the dark one is light; with one, a
  * page with neither is the device's.
  *
+ * The scheme is said on <html> (`data-diluxone-users-scheme`) in any case;
+ * the colours kept for it are painted only where something is measured
+ * (`paint`).
+ *
  * Applied with classList and setAttribute, never as markup, and the signal
  * itself is a short list of characters (diluxone_users_dark_signal_parse()).
  */
 function diluxone_users_measure_early_signal(): string {
-	return '(function(k,g,door){try{'
+	return '(function(k,g,door,paint){try{'
 		. 'var d=document,r=d.documentElement,ls=localStorage;'
 		. 'function el(s){return"body"===s.on?d.body:r;}'
 		. 'function has(s){var e=s&&el(s);return!!e&&("class"===s.kind?e.classList.contains(s.name):e.hasAttribute(s.name)&&(null===s.value||e.getAttribute(s.name)===s.value));}'
@@ -108,6 +123,7 @@ function diluxone_users_measure_early_signal(): string {
 		. 'if(!c&&unseen&&m){c=m;}'
 		. 'if(!c&&!door&&!unseen&&!g.light){c="light";}'
 		. 'if(!c){c=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
+		. 'r.setAttribute("data-diluxone-users-scheme",c);if(!paint)return;'
 		. 'var v=JSON.parse(ls.getItem(k+":"+c)||"null");if(!v)return;var st=r.style;for(var x in v){st.setProperty("--diluxone-users-"+x,v[x]);}'
 		. '}catch(e){}})';
 }
@@ -118,8 +134,10 @@ function diluxone_users_measure_early_signal(): string {
  * which is only known once the page is drawn, so it is queued from the
  * footer, before WordPress prints the footer's scripts.
  *
- * With the site's own switch it also runs where the palette answered every
- * part, to keep the scheme the site showed for the page of its own; and on
+ * It runs wherever the colours are the theme's, also where the palette
+ * answered every part: it says the page's scheme on <html> each time the
+ * scheme changes, and with the site's own switch it keeps the scheme the
+ * site showed for the page of its own; and on
  * that page it measures the theme with the page's own class off, keeps
  * nothing, and where the site's switch did not run there applies what the
  * site's pages measured for the scheme they showed last.
@@ -128,7 +146,7 @@ function diluxone_users_measure(): void {
 	$roles  = diluxone_users_color_measured_roles();
 	$signal = diluxone_users_dark_signal();
 
-	if ( ( array() === $roles && array() === $signal ) || is_admin() || ! ( wp_style_is( 'diluxone-users', 'done' ) || wp_style_is( 'diluxone-users', 'enqueued' ) ) ) {
+	if ( ! diluxone_users_colors_from_theme() || is_admin() || ! ( wp_style_is( 'diluxone-users', 'done' ) || wp_style_is( 'diluxone-users', 'enqueued' ) ) ) {
 		return;
 	}
 

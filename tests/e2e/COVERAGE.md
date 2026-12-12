@@ -80,6 +80,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Required fields missing after a sign-in: the plugin alone sends the account straight on; with an add-on asking (`diluxone_e2e_ask_missing`), a new account by link lands on the account page with only the required field, its save goes on to `redirect_to`; a social account with no name lands there too; an account with every field filled goes straight on; skipped, the site is open and the next sign-in asks again; the step drawn in the account area's frame, as wide as its reading width, with its title before its line | `missing-fields` › After signing in, the required fields missing; `repro/issue-139` |
 | User fields › After sign-in: says people go straight on, no setting and nothing to save, and "ask for the required fields" and "Let them skip it" as disabled Users+ Pro previews | `missing-fields` › User fields › After sign-in |
 | Social button skin/shape/contents/rows/words on the real page | `signin-social` › The buttons on the real page |
+| The Google and Microsoft buttons, style "Each brand's colour", on a dark page: each brand's dark variant (fill, edge, text, the logo unchanged) with the site's switch (`html .is-dark`) and with a dark device; white on a light page either way and with the plugin's own colours; the site's switch flipped on the open page changes them both ways without a reload (single site and the hub) | `signin-social-dark` › C1–C4 · network `signin-social-dark`. Integration: `ThemeMeasureSchemeTest` (the scheme said by both scripts, a fully named palette included, none with the plugin's own colours). Unit: `SocialButtonsDarkTest` |
 | Icon-only social buttons on the card: one row, centred on the card like the logo | `repro/issue-70` |
 | The card on a theme in its dark scheme that colours labels directly: "Email or username", "Password" and "Remember me" keep 4.5:1 against the card | `repro/issue-251` |
 | The ways in at 390px: the card takes the width, tab labels fold, social one column, register / 2FA / reset fit | `signin-mobile` |
@@ -378,7 +379,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | A site on a domain of its own: named on the network's Overview, warned on its own dashboard, its wp-login.php its own | `network-admin` › A site on a domain of its own |
 | Uninstall | not covered in a browser: deleting the plugin removes the code the suite runs against. Integration: `UninstallNetworkTest` (network: ticked and not), `UninstallSiteTest` (single site, ticked and not) |
 | The hub's Access: every tab renders; refused on /alpha/ and /beta/; Ways in draws the network's doors locked with the notice; Registration › Who can register shows WordPress's form as the network has it | `admin-access` › The hub’s Access |
-| Registration on a network: on the hub right above Access with its three tabs, in neither Network Admin nor another site; the old address asked for in Network Admin lands on the hub's | `network-admin` › Registration is on the hub, right above Access…. Integration: `CoverAdminNetworkTest`; unit: `NetworkPlacesTest` |
+| Registration on a network: on the hub right above Access with its three tabs, in neither Network Admin nor another site; the old address asked for in Network Admin lands on the hub's | `network-admin` › Registration is on the hub, right above Access…. Integration: `CoverAdminNetworkTest`, `RegistrationScreenTest` (asked on 7.2's `wp_admin_page_not_found` too); unit: `NetworkPlacesTest` |
 | "Nobody can register" saved on the hub shuts the doors /alpha/ and /beta/ lead to | `admin-access` › “nobody can register”, saved on the hub… |
 | The sign-in page and the wp-login.php answers chosen on the hub are what /beta/ gets | `admin-access` › the sign-in page chosen on the hub… |
 | Create the page on the hub; refused on another site | `admin-access` › Create the page, on a network |
@@ -521,7 +522,7 @@ In the browser, case by case:
 | A site's menu and dashboard rules stay that site's | `hub-scopes` › the menu and the dashboard rules saved on /alpha/ |
 | A site's settings file exports and restores only that site's settings | `hub-scopes` › /alpha/’s settings file carries /alpha/’s settings only |
 | Tools close pressed by a super admin on a site closes a session on another site | `hub-scopes` › the people tools pressed by a super admin on /alpha/ |
-| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → 403 | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
+| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → refused by WordPress (403 up to 7.1, 404 since 7.2) | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
 | A plain site administrator's Overview has no link into Network Admin | `hub-scopes` › a site’s plain administrator sees where the network’s screens are |
 | Network Admin overview: hub card + its link, addressing and site count, rail links | `hub-admin` › names the hub with the way to its dashboard |
 | Uninstall rail follows the box | `hub-admin` › the uninstall tab’s rail follows the box |
