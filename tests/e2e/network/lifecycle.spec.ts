@@ -15,12 +15,28 @@ import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.co
  * asks for the ones added after: a notice nobody sees is still a notice.
  */
 
+/**
+ * Core's warning, from translations_api(), when it cannot reach WordPress.org:
+ * anchored on its prefix, its function and its message, so no line of the
+ * plugin's can match it.
+ */
+const CORE_OFFLINE_TRANSLATIONS = /^\[[^\]]+\] PHP Warning:\s+translations_api\(\): An unexpected error occurred\. Something may be wrong with WordPress\.org or this server/;
+
 test.describe('A site made after the plugin was switched on for the network', () => {
 	test('works from its public pages before anybody opens its dashboard, and logs nothing', async ({ page, hub }) => {
 		const slug = `e2e-new-${Date.now().toString(36)}`;
 		const before = debugLogLines();
 
 		wp(['site', 'create', `--slug=${slug}`, `--title=Newborn`, '--porcelain']);
+
+		// While `wp site create` builds the site, core asks WordPress.org for
+		// translations and, on a machine with no way out to it (the runner the
+		// "Test first" check uses), logs that it could not. That one line is
+		// core's, and only that one, only from the creation, is let through;
+		// everything else the creation wrote, and everything after it, still
+		// fails the test.
+		const created = debugLogLines();
+		const creation = debugLogSince(before).filter((line) => !CORE_OFFLINE_TRANSLATIONS.test(line));
 
 		try {
 			const url = `${NETWORK_URL}/${slug}/`;
@@ -54,15 +70,13 @@ test.describe('A site made after the plugin was switched on for the network', ()
 			await page.goto(`${hub.pages.account.url.replace(/\/?$/, '/')}details/`);
 			await expect(page.locator('form').filter({ has: page.locator('input[name="action"][value="diluxone_users_fields_save"]') })).toBeVisible();
 
-			expect(debugLogSince(before), 'the newborn site wrote to debug.log').toEqual([]);
+			expect(creation, 'creating the newborn site wrote to debug.log').toEqual([]);
+			expect(debugLogSince(created), 'the newborn site wrote to debug.log').toEqual([]);
 		} finally {
 			wp(['site', 'delete', `--slug=${slug}`, '--yes']);
 		}
 	});
 });
-
-/** Core's own warning when its update check cannot reach WordPress.org. */
-const OFFLINE_UPDATE_CHECK = /PHP Warning:\s+wp_update_(plugins|themes)\(\): An unexpected error occurred\./;
 
 test.describe('Switching the plugin off and on', () => {
 	test.use({ storageState: NETWORK_ADMIN_STATE });
@@ -134,10 +148,8 @@ test.describe('Switching the plugin off and on', () => {
 
 			// WP-CLI, which this test uses to write /alpha/'s list, writes its
 			// own deprecations to the same log; those are the tool's, not the
-			// plugin's. So is core's warning that the network's Plugins screen
-			// could not ask WordPress.org for updates, on a machine with no way
-			// out to it (the sandbox the "Test first" check runs in).
-			const plugin = debugLogSince(before).filter((line) => !line.includes('phar:///usr/local/bin/wp') && !OFFLINE_UPDATE_CHECK.test(line));
+			// plugin's.
+			const plugin = debugLogSince(before).filter((line) => !line.includes('phar:///usr/local/bin/wp'));
 
 			expect(plugin, 'switching the plugin off and on wrote to debug.log').toEqual([]);
 		} finally {
