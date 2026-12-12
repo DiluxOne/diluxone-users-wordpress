@@ -39,4 +39,30 @@ class PhpMinimumTest extends TestCase {
 			$this->read( 'Makefile' )
 		);
 	}
+
+	public function test_the_readme_requires_the_minimum(): void {
+		$this->assertMatchesRegularExpression(
+			'/^Requires PHP:\s*' . preg_quote( self::MINIMUM, '/' ) . '\s*$/m',
+			$this->read( 'readme.txt' )
+		);
+	}
+
+	public function test_the_plugin_header_requires_the_minimum(): void {
+		$this->assertMatchesRegularExpression(
+			'/^\s*\*\s*Requires PHP:\s*' . preg_quote( self::MINIMUM, '/' ) . '\s*$/m',
+			$this->read( 'diluxone-users.php' )
+		);
+	}
+
+	public function test_composer_resolves_for_the_minimum(): void {
+		$composer = json_decode( $this->read( 'composer.json' ), true );
+		$this->assertIsArray( $composer );
+		$this->assertSame( '>=' . self::MINIMUM, $composer['require']['php'] ?? null );
+		// A patch of 8.3: the dev tools are resolved for 8.3, never for a later
+		// minor. The patch is the lowest Psalm 6 installs on (~8.3.16).
+		$this->assertMatchesRegularExpression(
+			'/^' . preg_quote( self::MINIMUM, '/' ) . '\.\d+$/',
+			(string) ( $composer['config']['platform']['php'] ?? '' )
+		);
+	}
 }
