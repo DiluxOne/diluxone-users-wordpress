@@ -36,6 +36,7 @@ const ACCOUNT_KEYS = [
 	'diluxone_users_account_nav_left',
 	'diluxone_users_account_nav_right',
 	'diluxone_users_account_bar_gap',
+	'diluxone_users_colors_theme',
 ];
 
 const TAB = adminUrl('diluxone-users-design', 'account');
@@ -56,6 +57,9 @@ test.beforeEach(async ({ options, guest, site, pages }) => {
 		diluxone_users_account_since: 1,
 		diluxone_users_account_action: 0,
 		diluxone_users_account_ground: '',
+		// The plugin's own colours: a shade is the colour chosen, not one
+		// mixed from the theme's.
+		diluxone_users_colors_theme: 0,
 		diluxone_users_pro_previews: 1,
 		diluxone_users_account_nav_small: 'scroll',
 		diluxone_users_account_row_w: '',

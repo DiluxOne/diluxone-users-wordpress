@@ -86,7 +86,7 @@ class FreeFixedBehaviourTest extends TestCase {
 		$this->assertTrue( diluxone_users_sso_role_allowed( 0, 'register' ), 'and every role gets an account by one' );
 		$this->assertSame( 0, diluxone_users_handle_cooldown( self::USER_ID ), 'a public name changes whenever its owner likes' );
 		$this->assertFalse( diluxone_users_ask_missing_on(), 'no step asks for the missing fields' );
-		$this->assertFalse( diluxone_users_colors_from_theme(), 'the plugin’s own palette' );
+		$this->assertTrue( diluxone_users_colors_from_theme(), 'the theme’s colours, the free plugin’s own default (#255)' );
 
 	}
 
@@ -160,7 +160,19 @@ class FreeFixedBehaviourTest extends TestCase {
 	public function test_an_add_on_answers_whose_colours(): void {
 		$this->answer( 'diluxone_users_colors_from_theme', static fn( bool $theme ): bool => ! $theme );
 
-		$this->assertTrue( diluxone_users_colors_from_theme() );
+		$this->assertFalse( diluxone_users_colors_from_theme(), 'given the stored answer, and its own wins' );
+
+		$GLOBALS['_test_wp_options']['diluxone_users_colors_theme'] = 0;
+
+		$this->assertTrue( diluxone_users_colors_from_theme(), 'either way' );
+	}
+
+	public function test_the_colours_follow_the_stored_answer(): void {
+		$GLOBALS['_test_wp_options']['diluxone_users_colors_theme'] = 0;
+		$this->assertFalse( diluxone_users_colors_from_theme(), 'the plugin’s own' );
+
+		$GLOBALS['_test_wp_options']['diluxone_users_colors_theme'] = 1;
+		$this->assertTrue( diluxone_users_colors_from_theme(), 'the theme’s' );
 	}
 
 	public function test_a_public_name_is_never_locked_by_the_plugin_alone(): void {

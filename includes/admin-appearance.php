@@ -425,8 +425,7 @@ function diluxone_users_screen_appearance_template(): void {
  *
  * Where the look comes from is one question to the person answering it and two
  * answers to the plugin: whether the stylesheet is loaded at all, and whether
- * the colours are the theme’s (an add-on’s answer, Users+ Pro’s) or this
- * screen’s. Both of those are read
+ * the colours are the theme’s or this screen’s. Both of those are read
  * elsewhere — by the enqueue, by the token printer — and both have to stay
  * where they are read.
  *
@@ -652,32 +651,27 @@ function diluxone_users_screen_design_brand(): void {
 
 	diluxone_users_ui_section( __( 'Where the plugin’s look comes from', 'diluxone-users' ) );
 
-	/*
-	 * The theme's colours are Users+ Pro's: the plugin paints itself with its
-	 * own palette and the accent below, light and dark. "From your theme" is
-	 * drawn after the real answers as the radio it would be, switched off,
-	 * and gone once Pro answers false to it.
-	 */
-	$theme = diluxone_users_ui_pro_choice(
+	$choices = array(
 		array(
-			'where'  => 'design/brand/theme',
-			'screen' => 'design',
-			'title'  => sprintf(
+			'name'    => 'diluxone_users_look',
+			'value'   => 'theme',
+			'id'      => 'diluxone_users_look_theme',
+			'checked' => 'theme' === $look,
+			'title'   => sprintf(
 				/* translators: %s: the active theme's name. */
 				__( 'From your theme — %s', 'diluxone-users' ),
 				(string) wp_get_theme()->get( 'Name' )
 			),
-			'text'   => __( 'Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode.', 'diluxone-users' ),
-		)
-	);
-
-	$choices = array(
+			'help'    => array() === $palette
+				? __( 'Your theme publishes no palette, so the plugin takes the colours your theme paints: the colour of its links and buttons, of its text, its page ground and the edge of its fields, measured on the site itself. There is nothing else to choose.', 'diluxone-users' )
+				: __( 'The plugin paints itself with the palette your theme publishes, and goes on following it — into the theme’s own dark mode as well, where it hands over a variable rather than a colour. Any part the palette does not name is taken from what your theme paints on the site. There is nothing else to choose.', 'diluxone-users' ),
+		),
 		array(
 			'name'     => 'diluxone_users_look',
 			'value'    => 'own',
 			'id'       => 'diluxone_users_look_own',
 			'checked'  => 'own' === $look,
-			'title'    => __( 'I choose it here', 'diluxone-users' ),
+			'title'    => __( 'The plugin’s own colours', 'diluxone-users' ),
 			'help'     => __( 'One colour and one corner, and the plugin builds the rest around them. The panel beside this one is the account area itself, so what is chosen can be looked at rather than imagined.', 'diluxone-users' ),
 			'children' => 'diluxone_users_brand_own_colour',
 		),
@@ -700,31 +694,25 @@ function diluxone_users_screen_design_brand(): void {
 		),
 	);
 
-	if ( array() !== $theme ) {
-		$choices[] = $theme;
-	}
-
 	diluxone_users_ui_choices( $choices );
 
 	/*
-	 * Which colour of the theme's palette plays which part, right after it
-	 * and not hung under it: a disabled answer is never the chosen one, so
-	 * whatever hangs under it would stay folded away. Only where there is a
-	 * palette to map.
+	 * Which colour of the theme's palette plays which part (Users+ Pro's),
+	 * right after the answers and not hung under "From your theme", so an
+	 * add-on finds its place whichever answer is chosen. Only where there is
+	 * a palette to map.
 	 */
 	if ( array() !== $palette ) {
-		if ( array() !== $theme ) {
-			diluxone_users_ui_pro_control(
-				array(
-					'where'  => 'design/brand/color-map',
-					'screen' => 'design',
-					'text'   => __( 'Users+ Pro lets you choose which colour of your theme’s palette plays each part, for a theme that numbers its colours instead of naming them.', 'diluxone-users' ),
-				),
-				static function () use ( $palette ): void {
-					diluxone_users_brand_map_rows( $palette );
-				}
-			);
-		}
+		diluxone_users_ui_pro_control(
+			array(
+				'where'  => 'design/brand/color-map',
+				'screen' => 'design',
+				'text'   => __( 'Users+ Pro lets you choose which colour of your theme’s palette plays each part, for a theme that numbers its colours instead of naming them.', 'diluxone-users' ),
+			),
+			static function () use ( $palette ): void {
+				diluxone_users_brand_map_rows( $palette );
+			}
+		);
 
 		/**
 		 * Fires after the answers to where the look comes from on Design ›

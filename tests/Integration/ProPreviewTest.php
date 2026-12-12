@@ -17,10 +17,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverAdminSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class ProPreviewTest extends IntegrationTestCase {
 
 	use CoverAdminSupport;
+	use MarkupAssertions;
 
 	private const ARGS = array(
 		'where'  => 'design/login/shapes',
@@ -74,15 +76,18 @@ class ProPreviewTest extends IntegrationTestCase {
 		$this->the_admin();
 
 		// Printed through wp_kses() in some shapes, which writes the ampersand
-		// its own way; the address is the same.
-		$link = '/href="https:\/\/diluxone\.com\/wordpress-plugins\/users\/\?utm_source=diluxone-users(&#038;|&amp;)utm_medium=diluxone-users-design(&#038;|&amp;)utm_campaign=free"/';
+		// and orders the attributes its own way; the link is the same.
+		$link = array(
+			'href'   => 'https://diluxone.com/wordpress-plugins/users/?utm_source=diluxone-users&utm_medium=diluxone-users-design&utm_campaign=free',
+			'target' => '_blank',
+			'rel'    => 'noopener noreferrer',
+		);
 
 		foreach ( $this->shapes() as $shape => $html ) {
 			$this->assertStringContainsString( 'data-diluxone-users-pro="design/login/shapes"', $html, "$shape: marked for the filter" );
 			$this->assertStringContainsString( 'diluxone-users-state--pro', $html, "$shape: the badge" );
 			$this->assertSame( 1, substr_count( $html, 'Learn about Users+ Pro' ), "$shape: one way out" );
-			$this->assertMatchesRegularExpression( $link, $html, "$shape: the escaped link, with the screen as its medium" );
-			$this->assertStringContainsString( 'target="_blank" rel="noopener noreferrer"', $html, "$shape: leaves the dashboard and says so" );
+			$this->assertHasElement( $html, 'a', $link, null, "$shape: the escaped link, with the screen as its medium, leaves the dashboard and says so" );
 			$this->assertStringContainsString( '(opens in a new tab)', $html, "$shape: for a screen reader too" );
 			$this->assertStringContainsString( 'A picture beside the form, or behind it.', $html, "$shape: what Pro adds" );
 			$this->assertStringNotContainsString( 'inert', $html, "$shape: nothing is a picture" );
@@ -155,7 +160,7 @@ class ProPreviewTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'data-diluxone-users-waited', $real, 'the real box waits: disabled, unticked, marked for the script to let go' );
 		$this->assertStringNotContainsString( 'checked', $real );
 		$this->assertStringNotContainsString( 'data-diluxone-users-waited', $pro, 'the wait never reaches the Pro box' );
-		$this->assertMatchesRegularExpression( '/<input\s+type="checkbox"[^>]*\sdisabled/', $pro, 'disabled for a reason of its own' );
+		$this->assertHasElement( $pro, 'input', array( 'type' => 'checkbox', 'disabled' => true ), null, 'disabled for a reason of its own' );
 		$this->assertStringContainsString( 'diluxone-users-state--pro', $pro, 'and its badge stays while the group waits' );
 	}
 
@@ -172,7 +177,7 @@ class ProPreviewTest extends IntegrationTestCase {
 		$shape = $this->draw( 'diluxone_users_ui_pro_shape', self::ARGS + array( 'art' => 'login-split' ) );
 
 		$this->assertStringContainsString( 'class="diluxone-users-templates__one du-pro du-pro--shape"', $shape, 'one more card of the grid' );
-		$this->assertStringContainsString( '<input type="radio" disabled>', $shape );
+		$this->assertMarkupContains( '<input type="radio" disabled>', $shape );
 		$this->assertStringContainsString( 'diluxone-users-templates__art--login-split', $shape );
 	}
 
@@ -259,8 +264,25 @@ class ProPreviewTest extends IntegrationTestCase {
 			'account/handle/locked'   => array( 'diluxone_users_screen_account_handle', 'Once chosen, it cannot be changed' ),
 			'fields/missing/ask'      => array( 'diluxone_users_screen_fields_missing', 'ask for the required fields the account has no answer for' ),
 			'fields/missing/skip'     => array( 'diluxone_users_screen_fields_missing', 'Let them skip it' ),
-			'design/brand/theme'      => array( 'diluxone_users_screen_design_brand', 'From your theme' ),
 		);
+	}
+
+	/**
+	 * #255: "From your theme" came back to the plugin. It is a real answer of
+	 * Design › Your brand, with or without the previews, and never a Users+
+	 * Pro preview.
+	 */
+	public function test_from_your_theme_is_the_plugins_own_answer_and_no_preview(): void {
+		$this->the_admin();
+
+		foreach ( array( 1, 0 ) as $previews ) {
+			diluxone_users_update_option( 'diluxone_users_pro_previews', $previews );
+
+			$html = $this->draw( 'diluxone_users_screen_design_brand' );
+
+			$this->assertMatchesRegularExpression( '#name="diluxone_users_look"\s+value="theme"#', $html, "previews $previews: the answer" );
+			$this->assertStringNotContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html, "previews $previews: no preview" );
+		}
 	}
 
 	public function test_each_setting_that_became_users_pros_is_a_disabled_preview_where_it_was(): void {

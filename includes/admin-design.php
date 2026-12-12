@@ -34,20 +34,24 @@ function diluxone_users_design_brand_save(): void {
 	diluxone_users_panel_allowed();
 
 	/*
-	 * One question on the screen, one setting underneath it: whether the
-	 * stylesheet is loaded. The colours are the plugin's own; the theme's
-	 * are Users+ Pro's, drawn as a preview that sends nothing, or as Pro's
-	 * own radio once it is active: a posted `theme` is the plugin's own
-	 * stylesheet for what is saved here, and Pro saves its part on
-	 * `diluxone_users_panel_saved`.
+	 * One question on the screen, two settings underneath it: whether the
+	 * stylesheet is loaded, and where its colours come from. `theme` and
+	 * `own` both load it, with the theme's colours or the plugin's own;
+	 * `site` leaves it off and the colour answer as it was, so a site that
+	 * tries "the site writes it" and comes back finds its colours kept.
 	 */
 	$look   = sanitize_key( wp_unslash( $_POST['diluxone_users_look'] ?? '' ) );
 	$accent = isset( $_POST['diluxone_users_style_accent'] ) && is_string( $_POST['diluxone_users_style_accent'] ) ? sanitize_text_field( wp_unslash( $_POST['diluxone_users_style_accent'] ) ) : '';
+	$colors = array();
+
+	if ( 'theme' === $look || 'own' === $look ) {
+		$colors['diluxone_users_colors_theme'] = 'theme' === $look ? 1 : 0;
+	}
 
 	diluxone_users_save_options(
 		diluxone_users_panel_drawn(
 			DILUXONE_USERS_DESIGN,
-			array(
+			$colors + array(
 				'diluxone_users_styles'        => 'site' === $look ? 0 : 1,
 				// One of the palette's, the colour already stored coming back as
 				// it went out, or any colour while any colour is an answer.
@@ -62,7 +66,8 @@ function diluxone_users_design_brand_save(): void {
 				'diluxone_users_login_logo'    => ( isset( $_POST['diluxone_users_login_logo'] ) && is_scalar( $_POST['diluxone_users_login_logo'] ) ? absint( wp_unslash( $_POST['diluxone_users_login_logo'] ) ) : 0 ),
 			),
 			array(
-				'diluxone_users_styles' => 'diluxone_users_look',
+				'diluxone_users_styles'       => 'diluxone_users_look',
+				'diluxone_users_colors_theme' => 'diluxone_users_look',
 			)
 		)
 	);

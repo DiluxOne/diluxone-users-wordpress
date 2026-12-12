@@ -149,8 +149,9 @@ class ProSeamsFixedTest extends IntegrationTestCase {
 		);
 		$this->hook( 'diluxone_users_theme_palette', $palette );
 		diluxone_users_update_option( 'diluxone_users_style_accent', '#15803d' );
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 
-		$this->assertSame( '', diluxone_users_theme_colors_css(), 'the plugin alone: nothing of the theme’s' );
+		$this->assertSame( '', diluxone_users_theme_colors_css(), 'the plugin’s own colours chosen: nothing of the theme’s' );
 		$this->assertStringContainsString( '--diluxone-users-accent:#15803d;', diluxone_users_style_tokens(), 'its own accent' );
 
 		$this->hook( 'diluxone_users_colors_from_theme', '__return_true' );

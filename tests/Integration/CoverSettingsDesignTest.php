@@ -526,6 +526,7 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 			),
 		);
 		add_filter( 'diluxone_users_theme_palette', array( $this, 'the_palette' ) );
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 
 		$this->assertSame( array(), diluxone_users_color_measured_roles(), 'nothing is measured while the colours are the plugin’s' );
 
@@ -543,11 +544,13 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 	/* ── Measuring what the palette does not name ──────────────────── */
 
 	/**
-	 * #188 C6: the plugin alone paints with its own palette and the accent,
-	 * light and dark, even on a site that had "the theme's" saved: nothing of
-	 * the theme's palette, no measuring, no dark signal read from the theme.
-	 * Design › Your brand draws "From your theme" as a disabled Users+ Pro
-	 * preview, and its save writes no colour source.
+	 * With "The plugin's own colours" chosen (#255), the plugin paints with
+	 * its own palette and the accent, light and dark, even on a site that
+	 * still holds the key of before #188 (`diluxone_users_colors` = theme),
+	 * which is not read: nothing of the theme's palette, no measuring, no
+	 * dark signal read from the theme. Design › Your brand draws "From your
+	 * theme" as a real answer, with no Users+ Pro preview, and posting it
+	 * stores the plugin's own setting and nothing under the old key.
 	 */
 	public function test_the_plugin_alone_paints_with_the_palette_accent(): void {
 		$this->palette = array(
@@ -559,11 +562,12 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 		add_filter( 'diluxone_users_theme_palette', array( $this, 'the_palette' ) );
 		update_option( 'diluxone_users_colors', 'theme' );
 		update_site_option( 'diluxone_users_colors', 'theme' );
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 		diluxone_users_update_option( 'diluxone_users_style_accent', '#15803d' );
 		diluxone_users_update_option( 'diluxone_users_dark_follows', 'site' );
 		diluxone_users_update_option( 'diluxone_users_dark_signal', 'html .is-dark' );
 
-		$this->assertArrayNotHasKey( 'diluxone_users_colors', diluxone_users_option_defaults(), 'no setting' );
+		$this->assertArrayNotHasKey( 'diluxone_users_colors', diluxone_users_option_defaults(), 'the key of before #188 is no setting' );
 		$this->assertFalse( diluxone_users_colors_from_theme() );
 		$this->assertSame( '', diluxone_users_theme_colors_css(), 'nothing of the theme’s palette' );
 		$this->assertStringContainsString( '--diluxone-users-accent:#15803d;', diluxone_users_style_tokens(), 'the accent chosen here' );
@@ -583,16 +587,17 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 		$this->the_admin();
 		$html = $this->draw( 'diluxone_users_screen_design_brand' );
 		$this->assertMatchesRegularExpression( '#value="own"[^>]*checked#', $html, 'the plugin’s own colours are the answer' );
-		$this->assertDoesNotMatchRegularExpression( '#name="diluxone_users_look"\s+value="theme"#', $html );
-		$this->assertStringContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html );
+		$this->assertMatchesRegularExpression( '#name="diluxone_users_look"\s+value="theme"#', $html, '"From your theme" is a real answer' );
+		$this->assertStringNotContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html, 'not a Users+ Pro preview' );
 
 		delete_option( 'diluxone_users_colors' );
 		delete_site_option( 'diluxone_users_colors' );
 		$this->send_panel( DILUXONE_USERS_DESIGN, array( 'diluxone_users_look' => 'theme' ) );
 		diluxone_users_design_brand_save();
-		$this->assertFalse( get_option( 'diluxone_users_colors' ), 'a forged "theme" writes nothing' );
+		$this->assertFalse( get_option( 'diluxone_users_colors' ), 'nothing under the key of before #188' );
 		$this->assertFalse( get_site_option( 'diluxone_users_colors' ) );
-		$this->assertFalse( diluxone_users_colors_from_theme() );
+		$this->assertSame( 1, (int) diluxone_users_option( 'diluxone_users_colors_theme' ) );
+		$this->assertTrue( diluxone_users_colors_from_theme(), 'the theme’s colours, chosen' );
 	}
 
 	public function test_the_measured_colours_are_kept_per_theme_and_version(): void {
@@ -602,6 +607,7 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 	}
 
 	public function test_nothing_is_measured_while_the_colours_are_the_plugins(): void {
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 		$this->as_front_end();
 
 		diluxone_users_measure_early();
@@ -617,16 +623,19 @@ class CoverSettingsDesignTest extends IntegrationTestCase {
 		$this->theme_colors( true );
 		$this->as_front_end();
 
+		// A page without the plugin's stylesheet has nothing of it to paint:
+		// neither script, so it stays as WordPress has it.
+		diluxone_users_measure_early();
+		diluxone_users_measure();
+		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors-early', 'enqueued' ), 'no early script where nothing of the plugin is drawn' );
+		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );
+
+		wp_enqueue_style( 'diluxone-users', DILUXONE_USERS_URL . 'assets/diluxone-users.css', array(), DILUXONE_USERS_VERSION );
 		diluxone_users_measure_early();
 
 		$this->assertTrue( wp_script_is( 'diluxone-users-theme-colors-early', 'enqueued' ), 'the colours kept from an earlier page, before the first paint' );
 		$this->assertStringContainsString( wp_json_encode( diluxone_users_measure_key() ), implode( '', (array) wp_scripts()->get_data( 'diluxone-users-theme-colors-early', 'after' ) ) );
 
-		// A page without the plugin's stylesheet has nothing of it to paint.
-		diluxone_users_measure();
-		$this->assertFalse( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );
-
-		wp_enqueue_style( 'diluxone-users', DILUXONE_USERS_URL . 'assets/diluxone-users.css', array(), DILUXONE_USERS_VERSION );
 		diluxone_users_measure();
 
 		$this->assertTrue( wp_script_is( 'diluxone-users-theme-colors', 'enqueued' ) );

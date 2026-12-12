@@ -398,9 +398,12 @@ class CoverAdminChromeTest extends IntegrationTestCase {
 		$own = $this->draw( 'diluxone_users_brand_own_colour' );
 		$this->assertMatchesRegularExpression( '#name="diluxone_users_style_accent" value="\#15803d"\s+checked#', $own, 'the colour picked goes with the form while the answer is the theme’s' );
 
-		// "From your theme" is Users+ Pro's: its preview, with no palette to map under it.
+		// "From your theme" is the plugin's own answer (#255), chosen, saying
+		// what it measures, with no palette to map after it.
 		$html = $this->draw( 'diluxone_users_screen_design_brand' );
-		$this->assertStringContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html );
+		$this->assertMatchesRegularExpression( '#value="theme"\s+id="diluxone_users_look_theme"\s+checked#', $html );
+		$this->assertStringContainsString( 'measured on the site itself', $html );
+		$this->assertStringNotContainsString( 'data-diluxone-users-pro="design/brand/theme"', $html );
 		$this->assertStringNotContainsString( 'data-diluxone-users-pro="design/brand/color-map"', $html );
 	}
 

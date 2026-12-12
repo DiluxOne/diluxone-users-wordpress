@@ -14,6 +14,7 @@ test.use({ storageState: ADMIN_STATE });
 
 const BRAND_KEYS = [
 	'diluxone_users_styles',
+	'diluxone_users_colors_theme',
 	'diluxone_e2e_colors_from_theme',
 	'diluxone_users_pro_previews',
 	'diluxone_users_style_accent',
@@ -29,7 +30,7 @@ const BRAND_KEYS = [
 	'diluxone_users_light_signal',
 ];
 
-const look = (page: Page, answer: 'own' | 'site') => page.locator(`input[name="diluxone_users_look"][value="${answer}"]`);
+const look = (page: Page, answer: 'theme' | 'own' | 'site') => page.locator(`input[name="diluxone_users_look"][value="${answer}"]`);
 
 /** The sign-in form's own button, the one the brand paints. */
 const linkButton = (page: Page) => linkForm(page).locator('button[type="submit"]');
@@ -38,7 +39,10 @@ test.beforeEach(async ({ options }) => {
 	await options.keep(BRAND_KEYS);
 	await options.set({
 		diluxone_users_styles: 1,
-		diluxone_e2e_colors_from_theme: 0,
+		// The plugin's own colours, as the answer chosen on the tab: most of
+		// these are about what "own" draws.
+		diluxone_users_colors_theme: 0,
+		diluxone_e2e_colors_from_theme: null,
 		diluxone_users_style_accent: '',
 		diluxone_users_style_radius: '',
 		diluxone_users_style_control: '',
@@ -311,14 +315,14 @@ test.describe('Design › Your brand', () => {
 		}
 	});
 
-	test('the theme’s palette is Users+ Pro’s: “from your theme” and which colour does what are disabled previews; with an add-on’s theme colours the accent is the colour its names say', async ({ page, guest, pages, options }) => {
+	test('“from your theme” is the plugin’s own answer and which colour does what a disabled Users+ Pro preview; chosen, the accent is the colour the palette’s names say', async ({ page, guest, pages, options }) => {
 		await page.goto(adminUrl('diluxone-users-design', 'brand'));
 
 		const theme = page.locator('[data-diluxone-users-pro="design/brand/theme"]');
 
-		await expect(theme.locator('input[type="radio"]')).toBeDisabled();
-		await expect(theme.locator('[name]'), 'nothing in it sends').toHaveCount(0);
-		await expect(theme.locator('.diluxone-users-state--pro'), 'the badge').toHaveCount(1);
+		await expect(theme, 'no preview of it').toHaveCount(0);
+		await expect(look(page, 'theme')).toBeEnabled();
+		await expect(look(page, 'theme')).not.toBeChecked();
 
 		const picture = page.locator('[data-diluxone-users-pro="design/brand/color-map"]');
 
@@ -332,11 +336,12 @@ test.describe('Design › Your brand', () => {
 		await expect(page.locator('select[name^="diluxone_users_color_map"]')).toHaveCount(0);
 
 		// The chip of the accent in the rows is the palette colour its names
-		// gave it, and the page's accent once an add-on turns the theme's
-		// colours on, as Users+ Pro does.
+		// gave it, and the page's accent once "from your theme" is saved.
 		const chip = await picture.locator('.diluxone-users-palette__chip').first().evaluate((one) => getComputedStyle(one).backgroundColor);
 
-		await options.set({ diluxone_e2e_colors_from_theme: 1 });
+		await setChoice(look(page, 'theme'));
+		await savePanel(page);
+		await expect(look(page, 'theme')).toBeChecked();
 		await guest.goto(pages.login.url);
 		expect(await resolvedColour(guest, '--diluxone-users-accent'), 'the accent on the page is the palette colour guessed').toBe(chip);
 

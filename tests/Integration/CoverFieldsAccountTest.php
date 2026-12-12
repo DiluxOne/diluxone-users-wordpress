@@ -15,9 +15,12 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
 use Tests\Integration\Support\MockProvider;
 
 class CoverFieldsAccountTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	/** @var array<int, array{0: string, 1: callable, 2: int}> The hooks a test added. */
 	private array $hooks = array();
@@ -196,13 +199,15 @@ class CoverFieldsAccountTest extends IntegrationTestCase {
 			return (string) ob_get_clean();
 		};
 
-		$this->assertSame( '<p>OWN</p>alert(1)<p>CODE</p>', $draw( $section ) );
+		// The script is gone; its text stays as inert text up to WordPress 7.1 and is dropped from 7.2.
+		$this->assertSameMarkupAsOneOf( array( '<p>OWN</p>alert(1)<p>CODE</p>', '<p>OWN</p><p>CODE</p>' ), $draw( $section ) );
+		$this->assertNoElement( $draw( $section ), 'script' );
 
 		$section['placement'] = 'after';
-		$this->assertSame( '<p>CODE</p><p>OWN</p>alert(1)', $draw( $section ) );
+		$this->assertSameMarkupAsOneOf( array( '<p>CODE</p><p>OWN</p>alert(1)', '<p>CODE</p><p>OWN</p>' ), $draw( $section ) );
 
 		$section['placement'] = 'replace';
-		$this->assertSame( '<p>OWN</p>alert(1)', $draw( $section ) );
+		$this->assertSameMarkupAsOneOf( array( '<p>OWN</p>alert(1)', '<p>OWN</p>' ), $draw( $section ) );
 
 		$section['content'] = '';
 		$this->assertSame( '<p>CODE</p>', $draw( $section ), 'Nothing to replace it with' );

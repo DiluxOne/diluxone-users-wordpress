@@ -12,7 +12,9 @@
  * ask. Which colour of that palette plays which part is the one thing nobody
  * can know for certain — `primary` means the brand in most themes and
  * something else in some — so it is guessed where the slug says so; choosing
- * it by hand is Users+ Pro's (`diluxone_users_color_map`).
+ * it by hand is Users+ Pro's (`diluxone_users_color_map`). Whether the
+ * colours are the theme's at all is the answer on Design › Your brand,
+ * diluxone_users_colors_from_theme().
  *
  * Several themes, Astra among them, publish values that are themselves custom
  * properties: `var(--ast-global-color-0)`. Those are kept as they are rather
@@ -269,11 +271,10 @@ function diluxone_users_color_map(): array {
 /**
  * Is the plugin taking its colours from the theme?
  *
- * Not, as the plugin has it: it paints itself with its own palette and the
- * accent chosen on Design › Your brand, light and dark. The theme's colours
- * are Users+ Pro's "From your theme", through
- * `diluxone_users_colors_from_theme`, and everything below that reads or
- * measures them is reached only through this answer.
+ * The answer chosen on Design › Your brand, `diluxone_users_colors_theme`:
+ * "From your theme", which a new install starts with, or the plugin's own
+ * palette with the accent chosen there. Everything below that reads or
+ * measures the theme's colours is reached only through this answer.
  *
  * A theme with no palette to read, or one whose colours are not named in a
  * way that says which does what, still has colours: the ones it paints. What
@@ -284,14 +285,49 @@ function diluxone_users_colors_from_theme(): bool {
 	/**
 	 * Filters whether the plugin takes its colours from the theme.
 	 *
-	 * False, as the plugin has it: its own palette and accent.
+	 * The answer stored on Design › Your brand; an add-on or a site can
+	 * force it either way.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param bool $theme Whether the colours are the theme's.
 	 */
-	return (bool) apply_filters( 'diluxone_users_colors_from_theme', false );
+	return (bool) apply_filters( 'diluxone_users_colors_from_theme', (bool) diluxone_users_option( 'diluxone_users_colors_theme' ) );
 }
+
+/**
+ * Carries Users+ Pro's "From your theme" over to the plugin's own setting,
+ * once.
+ *
+ * The answer used to be Pro's, kept in `diluxone_users_pro_colors_theme`. A
+ * site that stored it keeps what it had: while the plugin's own key has
+ * never been written, Pro's stored value (1 or 0) becomes it. Read from the
+ * hub on a network, where Pro kept it, and from the site's own table on a
+ * single site, whether or not Pro is still active. Pro's option is only
+ * read, never written or deleted. A site that never stored it gets the
+ * default, and once the plugin's key exists this is one autoloaded read.
+ *
+ * On `init` and not earlier: on a site of a network that is not the hub,
+ * the hub's settings are read through a memo that needs the network loaded.
+ */
+function diluxone_users_colors_theme_carry_over(): void {
+	if ( null !== diluxone_users_raw_get( 'diluxone_users_colors_theme', null ) ) {
+		return;
+	}
+
+	$pro = diluxone_users_on_hub(
+		static function () {
+			return get_option( 'diluxone_users_pro_colors_theme', null );
+		}
+	);
+
+	if ( null === $pro || ! is_scalar( $pro ) ) {
+		return;
+	}
+
+	diluxone_users_update_option( 'diluxone_users_colors_theme', (int) (bool) $pro );
+}
+add_action( 'init', 'diluxone_users_colors_theme_carry_over', 1 );
 
 /**
  * The parts the palette did not answer, which the visitor's browser measures

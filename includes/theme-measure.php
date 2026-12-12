@@ -43,9 +43,17 @@ function diluxone_users_measure_key(): string {
  * front of the first paint, which is the moment this exists for. It is a
  * script of its own in the queue all the same, so it prints where WordPress
  * prints scripts and a site's content-security policy can reach it.
+ *
+ * Only on pages that already carry the plugin's stylesheet when the head is
+ * queued, which is every screen the plugin draws
+ * (diluxone_users_screen_drawn()): a page with nothing of the plugin stays
+ * exactly as WordPress has it. So it runs after the stylesheet is queued
+ * (priority 5, and 6 on the page of its own). A page that draws a
+ * shortcode from its template only gets the measurer in the footer, which
+ * paints the same colours once the page is drawn.
  */
 function diluxone_users_measure_early(): void {
-	if ( is_admin() ) {
+	if ( is_admin() || ! wp_style_is( 'diluxone-users', 'enqueued' ) ) {
 		return;
 	}
 
@@ -73,7 +81,7 @@ function diluxone_users_measure_early(): void {
 		diluxone_users_measure_early_signal() . '(' . wp_json_encode( diluxone_users_measure_key() ) . ',' . wp_json_encode( $signal ) . ',' . ( $door ? '1' : '0' ) . ');'
 	);
 }
-add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 1 );
+add_action( 'wp_enqueue_scripts', 'diluxone_users_measure_early', 7 );
 
 /**
  * The same, for a site that says it is dark with a switch of its own
