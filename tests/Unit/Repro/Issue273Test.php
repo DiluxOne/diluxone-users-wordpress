@@ -149,4 +149,18 @@ class Issue273Test extends TestCase {
 			'make i18n changed the committed .pot though no string changed.'
 		);
 	}
+
+	/** C2: `make i18n-check` writes nothing under languages/, and every locale is complete. */
+	public function test_make_i18n_check_leaves_languages_untouched(): void {
+		if ( ! $this->can_run() ) {
+			$out = $this->assert_recipe_forms_the_template( 'i18n-check' );
+			$this->assertStringNotContainsString( self::POT, $out, 'make i18n-check writes the committed .pot.' );
+			return;
+		}
+		$before         = $this->languages();
+		[ $code, $out ] = $this->make( 'i18n-check', $this->raw_template() );
+		$this->assertSame( 0, $code, $out );
+		$this->assertStringContainsString( 'every locale complete', $out );
+		$this->assertSame( $before, $this->languages(), 'make i18n-check changed a file under languages/.' );
+	}
 }
