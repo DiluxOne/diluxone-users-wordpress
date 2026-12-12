@@ -203,6 +203,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | "Sign in" in the site's own colours: those colours, hover, 4.5:1, light and dark; pickers only with "Your own", the preview | `site-menu` › in the site’s own colours; Account area › the colour pickers |
 | Set apart at the far end with its room on a wide screen; left alone on a phone; defaults right after the site's last item | `site-menu` › Where the plugin’s items sit in the menu |
 | The room between "Join" and the person, with an add-on's way to join (`diluxone_e2e_join`) | `network/site-menu-network` › The room between two of the plugin’s items |
+| The person's drop-down, with a classic theme's drop-down (`THEME_DROPDOWN`): last in a full-width header it opens inside the window on hover and keyboard focus at 1440 and 1024 px, and on RTL at the left edge; mid-bar it opens under the item, touching it; at 390 px it stays in a mobile panel, where it was. Integration: the rule is in the signed-in CSS only, open states only, logical insets | `site-menu` › The person’s drop-down opens inside the window · `network/site-menu-network` › The person’s drop-down on a site of the network. Integration: `SiteMenuLookTest` |
 | The sign-in fields follow the theme's light/dark switch after load, autofill rule from the live tokens | `signin-dark-fields` |
 | wp-login.php branding (Design › WordPress's screens) | `admin-effects` › Design › WordPress's own screens |
 | Toolbar hidden, profile.php sent to the account area | `admin-effects` › Account area › The WordPress dashboard |
@@ -378,7 +379,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | A site on a domain of its own: named on the network's Overview, warned on its own dashboard, its wp-login.php its own | `network-admin` › A site on a domain of its own |
 | Uninstall | not covered in a browser: deleting the plugin removes the code the suite runs against. Integration: `UninstallNetworkTest` (network: ticked and not), `UninstallSiteTest` (single site, ticked and not) |
 | The hub's Access: every tab renders; refused on /alpha/ and /beta/; Ways in draws the network's doors locked with the notice; Registration › Who can register shows WordPress's form as the network has it | `admin-access` › The hub’s Access |
-| Registration on a network: on the hub right above Access with its three tabs, in neither Network Admin nor another site; the old address asked for in Network Admin lands on the hub's | `network-admin` › Registration is on the hub, right above Access…. Integration: `CoverAdminNetworkTest`; unit: `NetworkPlacesTest` |
+| Registration on a network: on the hub right above Access with its three tabs, in neither Network Admin nor another site; the old address asked for in Network Admin lands on the hub's | `network-admin` › Registration is on the hub, right above Access…. Integration: `CoverAdminNetworkTest`, `RegistrationScreenTest` (asked on 7.2's `wp_admin_page_not_found` too); unit: `NetworkPlacesTest` |
 | "Nobody can register" saved on the hub shuts the doors /alpha/ and /beta/ lead to | `admin-access` › “nobody can register”, saved on the hub… |
 | The sign-in page and the wp-login.php answers chosen on the hub are what /beta/ gets | `admin-access` › the sign-in page chosen on the hub… |
 | Create the page on the hub; refused on another site | `admin-access` › Create the page, on a network |
@@ -521,7 +522,7 @@ In the browser, case by case:
 | A site's menu and dashboard rules stay that site's | `hub-scopes` › the menu and the dashboard rules saved on /alpha/ |
 | A site's settings file exports and restores only that site's settings | `hub-scopes` › /alpha/’s settings file carries /alpha/’s settings only |
 | Tools close pressed by a super admin on a site closes a session on another site | `hub-scopes` › the people tools pressed by a super admin on /alpha/ |
-| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → 403 | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
+| Access, Notices, Fields on /alpha/; Fields, Security, Membership on the hub → refused by WordPress (403 up to 7.1, 404 since 7.2) | `hub-scopes` › A screen asked for by its address where it does not belong is refused |
 | A plain site administrator's Overview has no link into Network Admin | `hub-scopes` › a site’s plain administrator sees where the network’s screens are |
 | Network Admin overview: hub card + its link, addressing and site count, rail links | `hub-admin` › names the hub with the way to its dashboard |
 | Uninstall rail follows the box | `hub-admin` › the uninstall tab’s rail follows the box |

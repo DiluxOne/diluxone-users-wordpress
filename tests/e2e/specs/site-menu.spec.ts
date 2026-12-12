@@ -1,7 +1,7 @@
 import { test, expect, expectSignedIn } from '../support/fixtures';
 import { freshEmail } from '../support/api';
 import { adminUrl, savePanel, signInWithPassword } from '../support/ui';
-import { buttonPaint, contrast, FLEX_MENU, menuBoxes } from '../support/menu';
+import { buttonPaint, contrast, dropDownBox, FLEX_MENU, HEADER_BAR, menuBoxes, THEME_DROPDOWN } from '../support/menu';
 import { DARK_SITE, themeSwitch } from '../support/dark-mode';
 import { ADMIN_STATE } from '../../../playwright.config';
 
@@ -299,6 +299,156 @@ test.describe('Where the plugin’s items sit in the menu', () => {
 
 		expect(mine.margin, 'not pushed below 600px').toBe('0px');
 		expect(mine.link.left - items[items.length - 2].li.right, 'no room of its own').toBeCloseTo(0, 0);
+	});
+});
+
+test.describe('The person’s drop-down opens inside the window', () => {
+	let menuUrl = '';
+
+	test.beforeEach(async ({ page, site, pages, options }) => {
+		const email = freshEmail('menu-drop');
+
+		menuUrl = (await site.menu()).url;
+		await options.set({ diluxone_users_menu_location: 'diluxone-e2e', diluxone_users_menu_style: 'avatar-name', diluxone_users_menu_position: 'end' });
+		await site.makeUser({ email, password: PASSWORD, name: 'Drop Person' });
+		await page.goto(pages.login.url);
+		await signInWithPassword(page, email, PASSWORD);
+		await expectSignedIn(page, email);
+	});
+
+	/** Every edge of the drop-down inside the window. */
+	const expectInside = (box: Awaited<ReturnType<typeof dropDownBox>>, how: string) => {
+		expect(box.dropDown.left, `${how}: its left edge`).toBeGreaterThanOrEqual(0);
+		expect(box.dropDown.top, `${how}: its top edge`).toBeGreaterThanOrEqual(0);
+		expect(box.dropDown.right, `${how}: its right edge`).toBeLessThanOrEqual(box.window.width);
+		expect(box.dropDown.bottom, `${how}: its bottom edge`).toBeLessThanOrEqual(box.window.height);
+	};
+
+	for (const size of [
+		{ width: 1440, height: 900 },
+		{ width: 1024, height: 768 },
+	]) {
+		test(`last in a header that reaches the window’s right edge, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ page }) => {
+			await page.setViewportSize(size);
+			await page.goto(menuUrl);
+			await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+			const person = item(page, 'person');
+			const { items } = await menuBoxes(page);
+
+			expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
+			expect(items[items.length - 1].li.right, 'at the window’s right edge').toBeCloseTo(size.width, 0);
+
+			await person.locator('> a').hover();
+			expectInside(await dropDownBox(person), 'on hover');
+
+			await page.mouse.move(size.width / 2, size.height - 1);
+			await person.locator('> a').focus();
+			expectInside(await dropDownBox(person), 'on keyboard focus');
+		});
+	}
+
+	test('on RTL, last in the header and so at the window’s left edge, it opens inside the window on hover and on keyboard focus', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(menuUrl);
+		// The theme's RTL rule (in THEME_DROPDOWN) is what a site in an RTL
+		// language gets: `dir="rtl"` on <html>.
+		await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR });
+
+		const person = item(page, 'person');
+		const { items } = await menuBoxes(page);
+
+		expect(items[items.length - 1].classes, 'the person is last').toMatch(/diluxone-users-menu--person/);
+		expect(items[items.length - 1].li.left, 'at the window’s left edge').toBeCloseTo(0, 0);
+
+		await person.locator('> a').hover();
+		expectInside(await dropDownBox(person), 'on hover');
+
+		await page.mouse.move(720, 899);
+		await person.locator('> a').focus();
+		expectInside(await dropDownBox(person), 'on keyboard focus');
+	});
+
+	test('in the middle of the header, with room on both sides, it opens directly under the item, touching it', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(menuUrl);
+		// An item of the site's own after the person, and the bar's items
+		// centred: the person sits mid-bar.
+		await page.locator('nav.diluxone-e2e-menu > ul').evaluate((bar) => {
+			const theirs = document.createElement('li');
+			theirs.className = 'menu-item';
+			theirs.innerHTML = '<a href="#after">After the person</a>';
+			bar.appendChild(theirs);
+		});
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR + 'nav.diluxone-e2e-menu > ul{justify-content:center}' });
+
+		const person = item(page, 'person');
+		const { items } = await menuBoxes(page);
+		const mine = items.findIndex((one) => /diluxone-users-menu--person/.test(one.classes));
+
+		expect(mine, 'not last: the site’s own item follows it').toBe(items.length - 2);
+
+		for (const how of ['on hover', 'on keyboard focus']) {
+			if ('on hover' === how) {
+				await person.locator('> a').hover();
+			} else {
+				await page.mouse.move(720, 899);
+				await person.locator('> a').focus();
+			}
+
+			const box = await dropDownBox(person);
+
+			expect(box.item.left, `${how}: room before it`).toBeGreaterThan(240);
+			expect(box.window.width - box.item.right, `${how}: room after it`).toBeGreaterThan(240);
+			expect(Math.abs(box.dropDown.top - box.item.bottom), `${how}: touching the item`).toBeLessThanOrEqual(1);
+			expect(box.dropDown.left, `${how}: under the item`).toBeLessThan(box.item.right);
+			expect(box.dropDown.right, `${how}: under the item`).toBeGreaterThan(box.item.left);
+			expectInside(box, how);
+		}
+	});
+
+	test('at 390px, in a mobile menu’s panel, it stays inside the panel as it did', async ({ page }) => {
+		// A stand-in for a theme's mobile panel: the menu stacked, its
+		// sub-menus static blocks shown when their item is open.
+		const PANEL =
+			'#wpadminbar{display:none}' +
+			'nav.diluxone-e2e-menu{width:auto;max-width:none!important;margin:0 16px!important}' +
+			'nav.diluxone-e2e-menu > ul{display:block}' +
+			'nav.diluxone-e2e-menu .sub-menu{position:static;display:none;width:auto;padding-inline-start:1em}' +
+			'nav.diluxone-e2e-menu li:hover > .sub-menu,nav.diluxone-e2e-menu li:focus-within > .sub-menu{display:block}';
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(menuUrl);
+		await page.addStyleTag({ content: FLEX_MENU + THEME_DROPDOWN + PANEL });
+
+		const person = item(page, 'person');
+		const panelBox = () =>
+			page.locator('nav.diluxone-e2e-menu > ul').evaluate((ul) => {
+				const r = ul.getBoundingClientRect();
+				return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+			});
+
+		await person.locator('> a').focus();
+
+		const withRule = await dropDownBox(person);
+		const panel = await panelBox();
+
+		expect(withRule.dropDown.bottom - withRule.dropDown.top, 'it is open').toBeGreaterThan(0);
+		expect(withRule.dropDown.left, 'inside the panel’s left edge').toBeGreaterThanOrEqual(panel.left);
+		expect(withRule.dropDown.right, 'inside the panel’s right edge').toBeLessThanOrEqual(panel.right);
+		expect(withRule.dropDown.top, 'inside the panel’s top').toBeGreaterThanOrEqual(panel.top);
+		expect(withRule.dropDown.bottom, 'inside the panel’s bottom').toBeLessThanOrEqual(panel.bottom);
+
+		// The same place as with the plugin's CSS taken away: the rule
+		// leaves a static drop-down alone.
+		await expect(page.locator('#diluxone-users-menu-inline-css')).toHaveCount(1);
+		await page.locator('#diluxone-users-menu-inline-css').evaluate((style) => style.remove());
+
+		const without = await dropDownBox(person);
+
+		expect(withRule.dropDown.left, 'its left as without the rule').toBeCloseTo(without.dropDown.left, 1);
+		expect(withRule.dropDown.right, 'its right as without the rule').toBeCloseTo(without.dropDown.right, 1);
 	});
 });
 

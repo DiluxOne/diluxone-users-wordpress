@@ -1089,6 +1089,13 @@ drawn as a button adds `diluxone-users-menu--button` and `--filled` or
 `diluxone-users-menu--own` on the item with the site's own. With a position or
 a spacing chosen, the first of the plugin's top-level items carries
 `diluxone-users-menu--first` and each after it `diluxone-users-menu--next`.
+While it is open (hover, keyboard focus, `.focus` or a toggle's
+`aria-expanded="true"`), the person's own `> .sub-menu` is aligned to the
+item's inline end (`inset-inline-start:auto;inset-inline-end:0`, with
+`!important`), so it opens toward the inside of the page and mirrors on RTL; a
+theme that wants it elsewhere sets both insets with `!important` on a more
+specific selector, such as `.site-header li.diluxone-users-menu--person:hover >
+.sub-menu`.
 
 The last two are also asked from the admin — Design → Your brand — so a site
 that is not writing CSS at all still gets them. Everything on this page can be

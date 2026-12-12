@@ -17,10 +17,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverAdminSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class ProPreviewTest extends IntegrationTestCase {
 
 	use CoverAdminSupport;
+	use MarkupAssertions;
 
 	private const ARGS = array(
 		'where'  => 'design/login/shapes',
@@ -74,15 +76,18 @@ class ProPreviewTest extends IntegrationTestCase {
 		$this->the_admin();
 
 		// Printed through wp_kses() in some shapes, which writes the ampersand
-		// its own way; the address is the same.
-		$link = '/href="https:\/\/diluxone\.com\/wordpress-plugins\/users\/\?utm_source=diluxone-users(&#038;|&amp;)utm_medium=diluxone-users-design(&#038;|&amp;)utm_campaign=free"/';
+		// and orders the attributes its own way; the link is the same.
+		$link = array(
+			'href'   => 'https://diluxone.com/wordpress-plugins/users/?utm_source=diluxone-users&utm_medium=diluxone-users-design&utm_campaign=free',
+			'target' => '_blank',
+			'rel'    => 'noopener noreferrer',
+		);
 
 		foreach ( $this->shapes() as $shape => $html ) {
 			$this->assertStringContainsString( 'data-diluxone-users-pro="design/login/shapes"', $html, "$shape: marked for the filter" );
 			$this->assertStringContainsString( 'diluxone-users-state--pro', $html, "$shape: the badge" );
 			$this->assertSame( 1, substr_count( $html, 'Learn about Users+ Pro' ), "$shape: one way out" );
-			$this->assertMatchesRegularExpression( $link, $html, "$shape: the escaped link, with the screen as its medium" );
-			$this->assertStringContainsString( 'target="_blank" rel="noopener noreferrer"', $html, "$shape: leaves the dashboard and says so" );
+			$this->assertHasElement( $html, 'a', $link, null, "$shape: the escaped link, with the screen as its medium, leaves the dashboard and says so" );
 			$this->assertStringContainsString( '(opens in a new tab)', $html, "$shape: for a screen reader too" );
 			$this->assertStringContainsString( 'A picture beside the form, or behind it.', $html, "$shape: what Pro adds" );
 			$this->assertStringNotContainsString( 'inert', $html, "$shape: nothing is a picture" );
@@ -155,7 +160,7 @@ class ProPreviewTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'data-diluxone-users-waited', $real, 'the real box waits: disabled, unticked, marked for the script to let go' );
 		$this->assertStringNotContainsString( 'checked', $real );
 		$this->assertStringNotContainsString( 'data-diluxone-users-waited', $pro, 'the wait never reaches the Pro box' );
-		$this->assertMatchesRegularExpression( '/<input\s+type="checkbox"[^>]*\sdisabled/', $pro, 'disabled for a reason of its own' );
+		$this->assertHasElement( $pro, 'input', array( 'type' => 'checkbox', 'disabled' => true ), null, 'disabled for a reason of its own' );
 		$this->assertStringContainsString( 'diluxone-users-state--pro', $pro, 'and its badge stays while the group waits' );
 	}
 
@@ -172,7 +177,7 @@ class ProPreviewTest extends IntegrationTestCase {
 		$shape = $this->draw( 'diluxone_users_ui_pro_shape', self::ARGS + array( 'art' => 'login-split' ) );
 
 		$this->assertStringContainsString( 'class="diluxone-users-templates__one du-pro du-pro--shape"', $shape, 'one more card of the grid' );
-		$this->assertStringContainsString( '<input type="radio" disabled>', $shape );
+		$this->assertMarkupContains( '<input type="radio" disabled>', $shape );
 		$this->assertStringContainsString( 'diluxone-users-templates__art--login-split', $shape );
 	}
 
