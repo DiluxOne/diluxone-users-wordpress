@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { APIRequestContext, Browser, BrowserContext, expect } from '@playwright/test';
 import { E2E_HEADER, E2E_NS } from './api';
+import { absentScreenStatus } from './cli';
 import { fillCredentials } from './ui';
 
 /**
@@ -38,6 +39,9 @@ export interface Answer {
  *   nonce      403 — check_admin_referer() / check_ajax_referer() failed
  *   forbidden  403 — "You are not allowed to do this.", or WordPress's own
  *                    refusal of a screen the role may not open
+ *   absent     403 before WordPress 7.2, 404 since — a screen this site does
+ *                    not have (another site's or the network's), refused by
+ *                    WordPress before the plugin is asked
  *   signin     401 — "You have to sign in first."
  *   bad        400 — admin-post.php / admin-ajax.php with nothing hooked for
  *                    this caller (a guest, or an action this site does not have)
@@ -52,6 +56,7 @@ export interface Answer {
 export type Outcome =
 	| 'nonce'
 	| 'forbidden'
+	| 'absent'
 	| 'signin'
 	| 'bad'
 	| 'to-login'
@@ -104,6 +109,12 @@ export function expectRefused(answer: Answer, outcome: Outcome, label: string): 
 
 	if (outcome === 'nonce' || outcome === 'forbidden') {
 		expect(answer.status, said).toBe(403);
+		expect(answer.location, said).toBe('');
+		return;
+	}
+
+	if (outcome === 'absent') {
+		expect(answer.status, said).toBe(absentScreenStatus());
 		expect(answer.location, said).toBe('');
 		return;
 	}
