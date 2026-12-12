@@ -31,12 +31,13 @@ test.describe('A site made after the plugin was switched on for the network', ()
 
 		// While `wp site create` builds the site, core asks WordPress.org for
 		// translations and, on a machine with no way out to it (the runner the
-		// "Test first" check uses), logs that it could not. That one line is
-		// core's, and only that one, only from the creation, is let through;
-		// everything else the creation wrote, and everything after it, still
-		// fails the test.
+		// "Test first" check uses), logs that it could not; core asks again
+		// while the newborn site's pages are opened. That one line is core's,
+		// and only that one is let through, from the creation and after it;
+		// every other line still fails the test.
 		const created = debugLogLines();
-		const creation = debugLogSince(before).filter((line) => !CORE_OFFLINE_TRANSLATIONS.test(line));
+		const ours = (lines: string[]) => lines.filter((line) => !CORE_OFFLINE_TRANSLATIONS.test(line));
+		const creation = ours(debugLogSince(before));
 
 		try {
 			const url = `${NETWORK_URL}/${slug}/`;
@@ -71,7 +72,7 @@ test.describe('A site made after the plugin was switched on for the network', ()
 			await expect(page.locator('form').filter({ has: page.locator('input[name="action"][value="diluxone_users_fields_save"]') })).toBeVisible();
 
 			expect(creation, 'creating the newborn site wrote to debug.log').toEqual([]);
-			expect(debugLogSince(created), 'the newborn site wrote to debug.log').toEqual([]);
+			expect(ours(debugLogSince(created)), 'the newborn site wrote to debug.log').toEqual([]);
 		} finally {
 			wp(['site', 'delete', `--slug=${slug}`, '--yes']);
 		}
