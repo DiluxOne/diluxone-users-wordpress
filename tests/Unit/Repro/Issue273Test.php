@@ -163,4 +163,18 @@ class Issue273Test extends TestCase {
 		$this->assertStringContainsString( 'every locale complete', $out );
 		$this->assertSame( $before, $this->languages(), 'make i18n-check changed a file under languages/.' );
 	}
+
+	/** C3: a new string reaches the .pot, which stays in the form plugin-i18n.sh check accepts. */
+	public function test_make_i18n_adds_a_new_string_in_the_form_that_merges(): void {
+		if ( ! $this->can_run() ) {
+			$this->assert_recipe_forms_the_template( 'i18n' );
+			return;
+		}
+		$extra          = "\n#: includes/new.php:1\nmsgid \"A string issue 273 adds\"\nmsgstr \"\"\n";
+		[ $code, $out ] = $this->make( 'i18n', $this->raw_template( $extra ) );
+		$this->assertSame( 0, $code, $out );
+		$this->assertStringContainsString( 'msgid "A string issue 273 adds"', (string) file_get_contents( $this->dir . '/' . self::POT ) );
+		exec( 'bash ' . escapeshellarg( $this->central . '/scripts/plugin-i18n.sh' ) . ' check ' . escapeshellarg( $this->dir ) . ' 2>&1', $check, $check_code );
+		$this->assertSame( 0, $check_code, implode( "\n", $check ) );
+	}
 }
