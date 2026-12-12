@@ -94,12 +94,29 @@ stan: ## PHPStan level 8 (no baseline).
 psalm: ## Psalm taint analysis (XSS / SQLi / RCE).
 	$(PSALM_CMD) --taint-analysis --no-cache --no-progress
 
-.PHONY: i18n
-i18n: ## Refresh languages/diluxone-users.pot from the source strings.
-	$(WP_CLI) i18n make-pot . languages/diluxone-users.pot \
+# The template is made in one place, i18n-pot, and written to $(I18N_POT) in
+# the form two pull requests merge (DiluxOne/.github#452): WP-CLI writes a raw
+# one under build/i18n/ (with source references, today's date and its own
+# name), and the organisation's plugin-i18n.sh form, the same function its
+# check compares against, turns it into the committed form. Needs gettext
+# (msgcat) on the host.
+I18N_POT       ?= languages/diluxone-users.pot
+I18N_RAW       := build/i18n/raw.pot
+I18N_CHECK_POT := build/i18n/diluxone-users.pot
+
+.PHONY: i18n i18n-pot
+i18n: ## Refresh languages/diluxone-users.pot from the source strings, in the form that merges.
+	$(MAKE) i18n-pot I18N_POT=languages/diluxone-users.pot
+
+i18n-pot:
+	@[ -d "$(DX_CENTRAL)/kinds" ] || git clone -q --depth 1 --branch $(DX_CENTRAL_REF) https://github.com/DiluxOne/.github.git "$(DX_CENTRAL)"
+	@mkdir -p build/i18n
+	$(WP_CLI) i18n make-pot . $(I18N_RAW) \
 	    --slug=diluxone-users \
 	    --domain=diluxone-users \
 	    --exclude=tests,vendor,node_modules,.wordpress-org,assets,docs,build
+	bash "$(DX_CENTRAL)/scripts/plugin-i18n.sh" form < $(I18N_RAW) > $(I18N_POT).tmp
+	@mv $(I18N_POT).tmp $(I18N_POT)
 
 .PHONY: i18n-update
 i18n-update: i18n ## Merge the refreshed .pot into every shipped .po (keeps existing translations).
