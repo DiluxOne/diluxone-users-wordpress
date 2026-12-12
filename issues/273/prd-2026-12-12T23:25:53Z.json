@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 273,
+  "prd_sha256": "3ec0af9790e5a8b4ff4d7450b7189e4ca2acdc412e051b405bfce0a701d32a3e",
+  "prd": "### Problem\n\n`make i18n` writes `languages/diluxone-users.pot` straight from `wp i18n make-pot`, with source references (`#:` lines), today's `POT-Creation-Date` and `X-Generator: WP-CLI \u2026`. That is not the form the organisation's translations check accepts (DiluxOne/.github#452, `plugin-i18n.sh check`). `make i18n-check` depends on `make i18n`, and `make pre-pr` runs `i18n-check`, so every `make pre-pr` dirties the `.pot`; the autopilot then commits it and the pull request fails `checks / Translations complete (languages/*.po)`. It happened on #262 (commit 9db7062).\n\n### Scope\n\n- `make i18n` leaves `languages/diluxone-users.pot` in the form that merges: what `plugin-i18n.sh normalise` produces (`msgcat --no-location --sort-output --no-wrap`, both dates `1970-01-01 00:00+0000`, no `X-Generator`).\n- `make i18n-check` checks against today's code without leaving the committed `.pot` changed when no string changed.\n\n### Out of scope\n\n- The `.po` files' content and the translations themselves.\n- Anything in DiluxOne/.github.\n\n### Acceptance criteria\n\nC1: Given a clean checkout of `main`, when someone runs `make i18n`, then `git status` shows no change.\nC2: Given a clean checkout of `main`, when someone runs `make i18n-check` (or `make pre-pr`, which runs it), then `git status` shows no change in `languages/`.\nC3: Given a new translatable string added to the plugin's code, when someone runs `make i18n`, then `languages/diluxone-users.pot` holds the string and `plugin-i18n.sh check` from DiluxOne/.github passes on `languages/`.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-12T23:25:53Z",
+  "policy": "DiluxOne/.github@b8df96878ef0"
+}
