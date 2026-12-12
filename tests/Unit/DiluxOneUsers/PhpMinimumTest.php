@@ -41,6 +41,20 @@ class PhpMinimumTest extends TestCase {
 		);
 	}
 
+	/**
+	 * `make pre-pr` runs the unit suite on the minimum through
+	 * `test-unit-min`, which resolves the tools for that PHP and runs them in
+	 * its official image; the rest of pre-pr runs on the tools' PHP.
+	 */
+	public function test_pre_pr_runs_the_unit_suite_on_the_minimum(): void {
+		$makefile = $this->read( 'Makefile' );
+
+		$this->assertMatchesRegularExpression( '/^\t\$\(MAKE\) [^\n]*\btest-unit-min\b/m', $makefile, 'pre-pr no longer runs test-unit-min.' );
+		$this->assertMatchesRegularExpression( '/^test-unit-min:.*\(' . preg_quote( self::MINIMUM, '/' ) . '\)/m', $makefile );
+		$this->assertStringContainsString( 'config platform.php $(UNIT_MIN_PHP).0', $makefile );
+		$this->assertStringContainsString( 'php:$(UNIT_MIN_PHP)-cli', $makefile );
+	}
+
 	public function test_the_readme_requires_the_minimum(): void {
 		$this->assertMatchesRegularExpression(
 			'/^Requires PHP:\s*' . preg_quote( self::MINIMUM, '/' ) . '\s*$/m',
