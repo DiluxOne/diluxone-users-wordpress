@@ -61,6 +61,9 @@ test.describe('A site made after the plugin was switched on for the network', ()
 	});
 });
 
+/** Core's own warning when its update check cannot reach WordPress.org. */
+const OFFLINE_UPDATE_CHECK = /PHP Warning:\s+wp_update_(plugins|themes)\(\): An unexpected error occurred\./;
+
 test.describe('Switching the plugin off and on', () => {
 	test.use({ storageState: NETWORK_ADMIN_STATE });
 
@@ -131,8 +134,10 @@ test.describe('Switching the plugin off and on', () => {
 
 			// WP-CLI, which this test uses to write /alpha/'s list, writes its
 			// own deprecations to the same log; those are the tool's, not the
-			// plugin's.
-			const plugin = debugLogSince(before).filter((line) => !line.includes('phar:///usr/local/bin/wp'));
+			// plugin's. So is core's warning that the network's Plugins screen
+			// could not ask WordPress.org for updates, on a machine with no way
+			// out to it (the sandbox the "Test first" check runs in).
+			const plugin = debugLogSince(before).filter((line) => !line.includes('phar:///usr/local/bin/wp') && !OFFLINE_UPDATE_CHECK.test(line));
 
 			expect(plugin, 'switching the plugin off and on wrote to debug.log').toEqual([]);
 		} finally {
