@@ -17,6 +17,7 @@ class PhpMinimumTest extends TestCase {
 	private const MINIMUM = '8.3';
 
 	private function read( string $path ): string {
+		$this->assertFileExists( DILUXONE_USERS_DIR . $path );
 		$contents = file_get_contents( DILUXONE_USERS_DIR . $path );
 		$this->assertIsString( $contents, "{$path} could not be read." );
 		return $contents;
@@ -52,6 +53,16 @@ class PhpMinimumTest extends TestCase {
 			'/^\s*\*\s*Requires PHP:\s*' . preg_quote( self::MINIMUM, '/' ) . '\s*$/m',
 			$this->read( 'diluxone-users.php' )
 		);
+	}
+
+	/**
+	 * The plugin has released no version (readme.txt's 1.0.0 still opens with
+	 * `Unreleased.`), so nobody's site breaks and the fragment carries no
+	 * `Breaking changes:` line; it tells users the new minimum.
+	 */
+	public function test_the_changelog_names_the_minimum(): void {
+		$fragment = $this->read( 'changelog.d/274.md' );
+		$this->assertMatchesRegularExpression( '/^\* .*PHP ' . preg_quote( self::MINIMUM, '/' ) . '\b/', $fragment );
 	}
 
 	public function test_composer_resolves_for_the_minimum(): void {
