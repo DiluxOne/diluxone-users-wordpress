@@ -585,22 +585,51 @@ function diluxone_users_styles(): void {
 		wp_add_inline_style( 'diluxone-users', $css );
 	}
 
-	// And if the page being requested already carries one of our shortcodes, it
-	// is enqueued here. Enqueueing it only when the shortcode draws arrives too
-	// late in block themes, which assemble the template at another moment: in
-	// Twenty Twenty-Five the sheet did not come out and everything looked raw.
-	if ( diluxone_users_page_has_shortcode() ) {
+	// And if the page being requested is one the plugin draws, it is enqueued
+	// here. Enqueueing it only when the shortcode draws arrives too late in
+	// block themes, which assemble the template at another moment: in Twenty
+	// Twenty-Five the sheet did not come out and everything looked raw. And
+	// in the head, the early colour script (priority 7) finds it there.
+	if ( diluxone_users_screen_drawn() ) {
 		diluxone_users_enqueue_styles();
 	}
 }
 add_action( 'wp_enqueue_scripts', 'diluxone_users_styles', 5 );
 
-/** Does what is about to be drawn carry any of the plugin's shortcodes? */
+/**
+ * Is the request one of the screens the plugin draws, known before the head?
+ *
+ * The one answer the head asks: a page carrying the plugin (a shortcode in
+ * its content, a page chosen for one of its roles, a template that says so),
+ * the page of its own, or the "Join this site" box at the top of the page.
+ * Each gets the stylesheet and the colours kept from an earlier page before
+ * the first paint; a screen missing here starts in the plugin's own colours
+ * and turns to the theme's only once the footer's measurer runs.
+ */
+function diluxone_users_screen_drawn(): bool {
+	return diluxone_users_page_has_shortcode() || diluxone_users_door_drawn() || diluxone_users_join_arriving();
+}
+
+/**
+ * Does what is about to be drawn carry any of the plugin's shortcodes?
+ *
+ * A page chosen for one of the plugin's roles does, typed in it or not: it
+ * draws its part by itself (diluxone_users_page_draws_itself()), which is
+ * only once its content is drawn, after the head.
+ */
 function diluxone_users_page_has_shortcode(): bool {
 	$post = get_post();
 
 	if ( ! $post instanceof WP_Post ) {
 		return false;
+	}
+
+	if ( is_singular( 'page' ) && $post->ID === (int) get_queried_object_id() ) {
+		foreach ( array_keys( diluxone_users_page_roles() ) as $option ) {
+			if ( $post->ID === diluxone_users_page_here( $option ) ) {
+				return true;
+			}
+		}
 	}
 
 	foreach ( array( 'diluxone_users_account', 'diluxone_users_account_nav', 'diluxone_users_login', 'diluxone_users_register', 'diluxone_users_fields', 'diluxone_users_accounts', 'diluxone_users_sessions', 'diluxone_users_handle', 'diluxone_users_avatar', 'diluxone_users_notifications', 'diluxone_users_join' ) as $shortcode ) {

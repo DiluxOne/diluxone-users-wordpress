@@ -71,8 +71,9 @@ test.describe('Templates and defaults', () => {
 	});
 
 	test('“back to the default” empties its field, redraws the preview, and saves the empty answer', async ({ page, site, options }) => {
-		await options.keep(['diluxone_users_style_radius']);
-		await options.set({ diluxone_users_style_radius: 12 });
+		await options.keep(['diluxone_users_style_radius', 'diluxone_users_colors_theme']);
+		// The corners hang under "The plugin's own colours".
+		await options.set({ diluxone_users_style_radius: 12, diluxone_users_colors_theme: 0 });
 
 		await page.goto(adminUrl('diluxone-users-design', 'brand'));
 
@@ -94,8 +95,9 @@ test.describe('Templates and defaults', () => {
 
 test.describe('A colour from a short palette', () => {
 	test('the swatches are one group of radios: the arrows move along the row, and saved it paints the area', async ({ page, guest, site, pages, options }) => {
-		await options.keep(['diluxone_users_account_ground']);
-		await options.set({ diluxone_users_account_ground: '' });
+		await options.keep(['diluxone_users_account_ground', 'diluxone_users_colors_theme']);
+		// The plugin's own colours: the shade is printed as chosen.
+		await options.set({ diluxone_users_account_ground: '', diluxone_users_colors_theme: 0 });
 
 		await page.goto(adminUrl('diluxone-users-design', 'account'));
 

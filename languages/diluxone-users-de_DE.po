@@ -1863,9 +1863,6 @@ msgstr "Ungarn"
 msgid "I already created the app"
 msgstr "Ich habe die App schon angelegt"
 
-msgid "I choose it here"
-msgstr "Ich wähle es hier"
-
 msgid "I forgot my password"
 msgstr "Ich habe mein Passwort vergessen"
 
@@ -4520,6 +4517,12 @@ msgstr "Das Foto ist zu schwer: höchstens %s."
 msgid "The photo is too large: at most %d pixels a side."
 msgstr "Das Foto ist zu groß: höchstens %d Pixel pro Seite."
 
+msgid "The plugin paints itself with the palette your theme publishes, and goes on following it — into the theme’s own dark mode as well, where it hands over a variable rather than a colour. Any part the palette does not name is taken from what your theme paints on the site. There is nothing else to choose."
+msgstr "Das Plugin malt sich mit der Palette, die dein Theme veröffentlicht, und folgt ihr weiter — auch in den Dunkelmodus des Themes, wo es eine Variable statt einer Farbe übergibt. Was die Palette nicht benennt, wird aus dem genommen, was dein Theme auf der Website malt. Mehr gibt es nicht zu wählen."
+
+msgid "The plugin’s own colours"
+msgstr "Die eigenen Farben des Plugins"
+
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "Das Stylesheet des Plugins wird nicht geladen und das Plugin gestaltet nichts: Seine Bereiche, Felder und Schaltflächen erscheinen ungestaltet, und das Stylesheet der Website kleidet sie ein. Der meiste Aufwand, und der einzige Weg, ein Design exakt zu treffen."
 
@@ -5362,9 +5365,6 @@ msgstr "Mit Users+ Pro wählst du, welche Farbe der Palette deines Themes welche
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro auf diesen Bildschirmen"
 
-msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
-msgstr "Users+ Pro färbt das Plugin mit der Palette, die dein Theme veröffentlicht, oder mit den Farben, die es auf der Website malt, und folgt dem Theme in seinen eigenen Dunkelmodus."
-
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "Users+ Pro legt die Tage zwischen einer Änderung und der nächsten fest: Ein Name, der sich jeden Tag ändert, identifiziert niemanden, und die alte Adresse funktioniert jedes Mal nicht mehr."
 
@@ -6038,6 +6038,9 @@ msgstr ""
 #, php-format
 msgid "Your sign-in link for %s"
 msgstr "Dein Anmeldelink für %s"
+
+msgid "Your theme publishes no palette, so the plugin takes the colours your theme paints: the colour of its links and buttons, of its text, its page ground and the edge of its fields, measured on the site itself. There is nothing else to choose."
+msgstr "Dein Theme veröffentlicht keine Palette, also übernimmt das Plugin die Farben, die dein Theme malt: die Farbe seiner Links und Buttons, seines Textes, den Seitenhintergrund und den Rand seiner Felder, direkt auf der Website gemessen. Mehr gibt es nicht zu wählen."
 
 msgid "Zambia"
 msgstr "Sambia"

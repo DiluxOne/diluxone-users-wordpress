@@ -399,17 +399,22 @@ function diluxone_e2e_switches(): void {
 	}
 
 	// Two answers of an add-on, as Users+ Pro gives them: asking for the
-	// required fields an account has no answer for, and the theme's colours.
-	// The plugin alone does neither. Read from the main site, the network's
-	// hub, so every site of a network gets the same answer.
-	$switch = static fn( string $key ): bool => (bool) ( is_multisite() ? get_blog_option( get_main_site_id(), $key ) : get_option( $key ) );
+	// required fields an account has no answer for, which the plugin alone
+	// never does, and the theme's colours, forced either way over what is
+	// stored (1 the theme's, 0 the plugin's own, absent the stored answer).
+	// Read from the main site, the network's hub, so every site of a network
+	// gets the same answer.
+	$read   = static fn( string $key ) => is_multisite() ? get_blog_option( get_main_site_id(), $key, null ) : get_option( $key, null );
+	$switch = static fn( string $key ): bool => (bool) $read( $key );
 
 	if ( $switch( 'diluxone_e2e_ask_missing' ) ) {
 		add_filter( 'diluxone_users_ask_missing', '__return_true' );
 	}
 
-	if ( $switch( 'diluxone_e2e_colors_from_theme' ) ) {
-		add_filter( 'diluxone_users_colors_from_theme', '__return_true' );
+	$colors = $read( 'diluxone_e2e_colors_from_theme' );
+
+	if ( null !== $colors ) {
+		add_filter( 'diluxone_users_colors_from_theme', $colors ? '__return_true' : '__return_false' );
 	}
 }
 add_action( 'plugins_loaded', 'diluxone_e2e_switches' );
@@ -478,6 +483,80 @@ function diluxone_e2e_dark_mode(): void {
 	);
 }
 add_action( 'plugins_loaded', 'diluxone_e2e_dark_mode' );
+
+/**
+ * Another theme for a spec, without WP-CLI (`diluxone_e2e_theme`, the slug
+ * of an installed theme that is its own parent, as Astra is).
+ *
+ * The suite's check runs where `npx wp-env run cli` cannot reach the
+ * containers, so a spec cannot activate a theme; it names one here instead,
+ * through the options route, and the site answers with it as the active
+ * theme for as long as the option is there. The option comes off with the
+ * test, and the theme that was active is the site's again. Added as soon as
+ * this file loads, before anything asks which theme is the site's.
+ *
+ * `diluxone_e2e_astra_dark` paints Astra with its own "Dark" palette over
+ * what `astra-settings` holds, as choosing it in the Customizer does.
+ */
+function diluxone_e2e_theme(): void {
+	$slug = get_option( 'diluxone_e2e_theme' );
+
+	if ( is_string( $slug ) && '' !== $slug && is_dir( WP_CONTENT_DIR . '/themes/' . basename( $slug ) ) ) {
+		$theme = static fn() => basename( $slug );
+
+		add_filter( 'pre_option_stylesheet', $theme, 100 );
+		add_filter( 'pre_option_template', $theme, 100 );
+	}
+
+	if ( ! get_option( 'diluxone_e2e_astra_dark' ) ) {
+		return;
+	}
+
+	$dark = static function ( $settings ): array {
+		$settings                         = is_array( $settings ) ? $settings : array();
+		$settings['global-color-palette'] = array(
+			'palette' => array( '#0085FF', '#0177E3', '#FFFFFF', '#E7F6FF', '#212A37', '#0F172A', '#4F5B62', '#070614', '#222222' ),
+		);
+
+		return $settings;
+	};
+
+	add_filter( 'option_astra-settings', $dark, 100 );
+	add_filter( 'default_option_astra-settings', $dark, 100 );
+
+	/*
+	 * Painted over what is read and never written: Astra saves the whole
+	 * option back on load (its version, its queue), and with the palette in
+	 * it the dark one stayed on the site after the test, so every later spec
+	 * on Astra "light" found it dark. What is saved keeps the stored palette.
+	 */
+	add_filter(
+		'pre_update_option_astra-settings',
+		static function ( $value ) use ( $dark ) {
+			remove_filter( 'option_astra-settings', $dark, 100 );
+			remove_filter( 'default_option_astra-settings', $dark, 100 );
+
+			$stored = get_option( 'astra-settings' );
+
+			add_filter( 'option_astra-settings', $dark, 100 );
+			add_filter( 'default_option_astra-settings', $dark, 100 );
+
+			if ( ! is_array( $value ) ) {
+				return $value;
+			}
+
+			if ( is_array( $stored ) && isset( $stored['global-color-palette'] ) ) {
+				$value['global-color-palette'] = $stored['global-color-palette'];
+			} else {
+				unset( $value['global-color-palette'] );
+			}
+
+			return $value;
+		},
+		100
+	);
+}
+diluxone_e2e_theme();
 
 /**
  * A theme with a light and a dark switch of its own, switched on from a spec

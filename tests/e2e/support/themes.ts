@@ -241,6 +241,16 @@ export function wearLook(cli: Cli, look: Look, network = false): () => void {
 	};
 }
 
+/**
+ * The settings that put a theme on the site through the e2e mu-plugin
+ * (`diluxone_e2e_theme`, and `diluxone_e2e_astra_dark` for Astra's dark
+ * palette), for `options.set()`: no WP-CLI, so it runs where `npx wp-env run`
+ * cannot, and the theme goes back with the options when the test ends.
+ */
+export function themeOptions(theme: string, dark = false): Record<string, unknown> {
+	return { diluxone_e2e_theme: theme, diluxone_e2e_astra_dark: theme === ASTRA && dark ? 1 : null };
+}
+
 /** The settings a look needs on top of the card's: the default theme's dark stand-in. */
 export function lookOptions(look: Look): Record<string, unknown> {
 	return look.theme === DEFAULT_THEME && look.dark ? { diluxone_e2e_dark: 1 } : {};
