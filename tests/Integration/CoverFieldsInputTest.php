@@ -15,7 +15,11 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
+
 class CoverFieldsInputTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	/** @var callable|null The input filter a test added. */
 	private $own_input = null;
@@ -87,31 +91,37 @@ class CoverFieldsInputTest extends IntegrationTestCase {
 	public function test_a_long_text_is_a_textarea(): void {
 		$html = $this->input( $this->field( 'f_bio', 'textarea', array( 'required' => 1 ) ), "a\n</textarea><b>" );
 
-		$this->assertStringStartsWith( '<textarea id="f_bio" name="f_bio" rows="4" required', $html );
+		$textarea = $this->assertHasElement( $html, 'textarea', array( 'id' => 'f_bio', 'name' => 'f_bio', 'rows' => '4', 'required' => true ) );
+		$this->assertSame( "a\n</textarea><b>", $textarea->textContent, 'what was typed, as text' );
+		$this->assertStringStartsWith( '<textarea', $html );
 		$this->assertStringContainsString( '&lt;/textarea&gt;&lt;b&gt;</textarea>', $html );
 	}
 
 	public function test_a_fixed_list_marks_the_stored_option(): void {
 		$html = $this->input( $this->field( 'f_color', 'select', array( 'options' => array( 'Red', 'Blue' ) ) ), 'Blue' );
 
-		$this->assertStringContainsString( '<select id="f_color" name="f_color">', $html );
+		$select = $this->assertHasElement( $html, 'select', array( 'id' => 'f_color', 'name' => 'f_color' ) );
+		$this->assertSame( array( 'id', 'name' ), array_map( static fn( \DOMAttr $attribute ): string => $attribute->name, array_values( iterator_to_array( $select->attributes ?? array() ) ) ), 'nothing else on the list' );
 		$this->assertStringContainsString( '— Choose —', $html );
-		$this->assertStringContainsString( '<option value="Red">Red</option>', $html );
-		$this->assertStringContainsString( "<option value=\"Blue\" selected='selected'>Blue</option>", $html );
+		$this->assertMarkupContains( '<option value="Red">Red</option>', $html );
+		$this->assertMarkupContains( '<option value="Blue" selected>Blue</option>', $html );
 	}
 
 	public function test_a_tick_carries_its_own_label_and_is_checked_when_stored(): void {
 		$html = $this->input( $this->field( 'f_news', 'checkbox' ), '1' );
 
-		$this->assertStringContainsString( 'type="checkbox" id="f_news" name="f_news" value="1"', $html );
-		$this->assertStringContainsString( "checked='checked'", $html );
-		$this->assertStringContainsString( 'Label of f_news</label>', $html );
+		$this->assertHasElement( $html, 'input', array( 'type' => 'checkbox', 'id' => 'f_news', 'name' => 'f_news', 'value' => '1', 'checked' => true ) );
+		$this->assertHasElement( $html, 'label', array(), 'Label of f_news' );
 
 		$this->assertStringNotContainsString( 'checked', $this->input( $this->field( 'f_news', 'checkbox' ), '' ) );
 
 		// Unticked it sends nothing, so an empty value goes first under the
 		// same name: the save reads it, and empties what was ticked before.
-		$this->assertStringStartsWith( '<input type="hidden" name="f_news" value=""><label><input type="checkbox" id="f_news"', $html );
+		$first = self::markup_elements( $html, '*' );
+		$this->assertSameMarkup( '<input type="hidden" name="f_news" value="">', (string) $first[0]->ownerDocument?->saveHTML( $first[0] ) );
+		$this->assertSame( 'label', $first[1]->nodeName );
+		$this->assertSame( 'f_news', $first[2]->getAttribute( 'id' ), 'then the box, in its label' );
+		$this->assertSame( 'checkbox', $first[2]->getAttribute( 'type' ) );
 	}
 
 	public function test_a_tick_unticked_in_the_form_empties_what_was_stored(): void {
@@ -129,60 +139,76 @@ class CoverFieldsInputTest extends IntegrationTestCase {
 	public function test_the_countries_put_the_preferred_ones_first_and_apart(): void {
 		$html = $this->input( $this->field( 'f_country', 'country', array( 'options' => array( 'UY', 'AR' ) ) ), 'AR' );
 
-		$uy  = strpos( $html, 'value="UY"' );
-		$ar  = strpos( $html, 'value="AR"' );
-		$cut = strpos( $html, '<option value="" disabled>' );
-		$af  = strpos( $html, 'value="AF"' );
+		// The options in the order they are drawn, the line as "|".
+		$order = array_map(
+			static fn( \DOMElement $option ): string => $option->hasAttribute( 'disabled' ) && '' === $option->getAttribute( 'value' ) ? '|' : $option->getAttribute( 'value' ),
+			self::markup_elements( $html, 'option' )
+		);
 
-		$this->assertNotFalse( $cut );
-		$this->assertTrue( $uy < $ar && $ar < $cut && $cut < $af, 'Uruguay, Argentina, the line, then the rest' );
-		$this->assertStringContainsString( "value=\"AR\" selected='selected'>Argentina", $html );
+		$this->assertSame( array( 'UY', 'AR', '|' ), array_slice( array_values( array_filter( $order, static fn( string $value ): bool => '' !== $value ) ), 0, 3 ), 'Uruguay, Argentina, the line' );
+		$this->assertGreaterThan( array_search( '|', $order, true ), array_search( 'AF', $order, true ), 'then the rest' );
+		$this->assertHasElement( $html, 'option', array( 'value' => 'AR', 'selected' => true ), 'Argentina' );
 
 		// With no preferred ones there is no line.
-		$this->assertStringNotContainsString( 'disabled>──', $this->input( $this->field( 'f_country', 'country' ) ) );
+		$this->assertNoElement( $this->input( $this->field( 'f_country', 'country' ) ), 'option', array( 'value' => '', 'disabled' => true ) );
 	}
 
 	public function test_a_phone_is_split_back_into_its_code_and_its_number_longest_code_first(): void {
 		$empty = $this->input( $this->field( 'f_mobile', 'phone', array( 'options' => array( 'ar' ) ) ) );
 
-		$this->assertStringContainsString( '<select id="f_mobile-dial" name="f_mobile_dial"', $empty );
-		$this->assertMatchesRegularExpression( "/<option value=\"AR\"[^>]* selected='selected'>Argentina \\+54</", $empty, 'The first preferred one by default' );
-		$this->assertStringContainsString( 'type="tel" id="f_mobile" name="f_mobile" value=""', $empty );
+		$this->assertHasElement( $empty, 'select', array( 'id' => 'f_mobile-dial', 'name' => 'f_mobile_dial' ) );
+		$this->assertHasElement( $empty, 'option', array( 'value' => 'AR', 'selected' => true ), 'Argentina +54', 'The first preferred one by default' );
+		$this->assertHasElement( $empty, 'input', array( 'type' => 'tel', 'id' => 'f_mobile', 'name' => 'f_mobile', 'value' => '' ) );
 
 		// +1242 is the Bahamas, not the United States with 242 in front.
 		$bahamas = $this->input( $this->field( 'f_mobile', 'phone' ), '+12425551234' );
 
-		$this->assertMatchesRegularExpression( "/<option value=\"BS\"[^>]* selected='selected'>Bahamas \\+1242</", $bahamas );
+		$this->assertHasElement( $bahamas, 'option', array( 'value' => 'BS', 'selected' => true ), 'Bahamas +1242' );
 		$this->assertStringContainsString( 'value="555 1234"', $bahamas, 'written as the country writes it' );
 	}
 
 	public function test_every_country_of_a_phone_carries_its_rule_for_the_picker(): void {
 		$html = $this->input( $this->field( 'f_mobile', 'phone', array( 'options' => array( 'AR' ) ) ) );
 
-		$this->assertSame( 1, preg_match_all( '/<select [^>]*name="f_mobile_dial"[^>]*>(.*?)<\/select>/s', $html, $select ) );
+		$selects = self::markup_elements( $html, 'select', array( 'name' => 'f_mobile_dial' ) );
+		$this->assertCount( 1, $selects );
 		$this->assertSame( 1, substr_count( $html, 'data-diluxone-users-phone' ), 'the box the script looks for' );
 
-		preg_match_all( '/<option value="([A-Z]{2})" data-dial="(\d+)" data-min="(\d+)" data-max="(\d+)" data-group="([\d |:,]*)" data-trunk="(\d*)" data-mobile="([\d:]*)"/', $select[1][0], $rows, PREG_SET_ORDER );
+		$keys    = array( 'data-dial', 'data-min', 'data-max', 'data-group', 'data-trunk', 'data-mobile' );
+		$options = array_values( array_filter( iterator_to_array( $selects[0]->getElementsByTagName( 'option' ) ), static fn( \DOMElement $option ): bool => $option->hasAttributes() ) );
+		$rows    = array();
 
-		$this->assertCount( count( diluxone_users_countries() ), $rows, 'every country, each with its rule' );
-		$this->assertSame( substr_count( $select[1][0], '<option ' ), count( $rows ), 'no option without one' );
+		foreach ( $options as $option ) {
+			$this->assertMatchesRegularExpression( '/^[A-Z]{2}$/', $option->getAttribute( 'value' ), 'an option is a country' );
 
-		foreach ( $rows as $row ) {
-			$rule = diluxone_users_phone_rule( $row[1] );
+			foreach ( $keys as $key ) {
+				$this->assertTrue( $option->hasAttribute( $key ), $option->getAttribute( 'value' ) . ": its {$key}" );
+			}
 
-			$this->assertSame( diluxone_users_country_dial( $row[1] ), $row[2], "{$row[1]}: its dialling code" );
-			$this->assertSame( array( $rule['min'], $rule['max'], $rule['group'], $rule['trunk'], $rule['mobile'] ), array( (int) $row[3], (int) $row[4], $row[5], $row[6], $row[7] ), "{$row[1]}: the server's own rule" );
+			$rows[ $option->getAttribute( 'value' ) ] = array_map( static fn( string $key ): string => $option->getAttribute( $key ), $keys );
 		}
 
-		$this->assertMatchesRegularExpression( '/value="AR" data-dial="54" data-min="10" data-max="11" data-group="11:2 4 4\|220,221,[\d,]+:3 3 4\|4 2 4\|[^"]*" data-trunk="0" data-mobile="15:9"/', $html );
+		$this->assertCount( count( diluxone_users_countries() ), $rows, 'every country, each with its rule' );
+		$this->assertCount( count( $rows ), $options, 'each once' );
+
+		foreach ( $rows as $country => $row ) {
+			$rule = diluxone_users_phone_rule( $country );
+
+			$this->assertSame( diluxone_users_country_dial( $country ), $row[0], "{$country}: its dialling code" );
+			$this->assertSame( array( $rule['min'], $rule['max'], $rule['group'], $rule['trunk'], $rule['mobile'] ), array( (int) $row[1], (int) $row[2], $row[3], $row[4], $row[5] ), "{$country}: the server's own rule" );
+		}
+
+		$this->assertSame( array( '54', '10', '11' ), array_slice( $rows['AR'], 0, 3 ) );
+		$this->assertMatchesRegularExpression( '/^11:2 4 4\|220,221,[\d,]+:3 3 4\|4 2 4\|/', $rows['AR'][3] );
+		$this->assertSame( array( '0', '15:9' ), array_slice( $rows['AR'], 4 ) );
 		$this->assertTrue( wp_script_is( 'diluxone-users-phone', 'enqueued' ), 'the picker is loaded where a phone is drawn' );
 	}
 
 	public function test_text_with_suggestions_carries_its_list(): void {
 		$html = $this->input( $this->field( 'f_gender', 'datalist', array( 'options' => array( 'Woman', 'Man' ) ) ), 'Other' );
 
-		$this->assertStringContainsString( 'value="Other" list="diluxone-users-list-f_gender"', $html );
-		$this->assertStringContainsString( '<datalist id="diluxone-users-list-f_gender"><option value="Woman"></option><option value="Man"></option></datalist>', $html );
+		$this->assertHasElement( $html, 'input', array( 'value' => 'Other', 'list' => 'diluxone-users-list-f_gender' ) );
+		$this->assertMarkupContains( '<datalist id="diluxone-users-list-f_gender"><option value="Woman"></option><option value="Man"></option></datalist>', $html );
 	}
 
 	public function test_a_field_the_person_cannot_change_is_shown_read_only_or_disabled(): void {
@@ -237,8 +263,8 @@ class CoverFieldsInputTest extends IntegrationTestCase {
 
 		$html = $this->input( $this->field( 'f_own' ), '7' );
 
-		$this->assertStringContainsString( '<input type="range" id="f_own" name="f_own" value="7" data-step="2">', $html );
-		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertMarkupContains( '<input type="range" id="f_own" name="f_own" value="7" data-step="2">', $html );
+		$this->assertNoElement( $html, 'script' );
 
 		// Anything else is still the plugin's.
 		$this->assertStringContainsString( 'type="text"', $this->input( $this->field( 'f_other' ) ) );
@@ -266,14 +292,14 @@ class CoverFieldsInputTest extends IntegrationTestCase {
 		$html = $this->printed( fn() => diluxone_users_profile_fields( get_userdata( $user ) ) );
 
 		$this->assertStringContainsString( 'Additional details', $html );
-		$this->assertStringContainsString( 'id="diluxone-users-diluxone_test_city" name="diluxone_test_city" value="Rosario"', $html );
+		$this->assertHasElement( $html, 'input', array( 'id' => 'diluxone-users-diluxone_test_city', 'name' => 'diluxone_test_city', 'value' => 'Rosario' ) );
 		$this->assertStringContainsString( 'Where you live', $html );
 		$this->assertStringNotContainsString( 'name="first_name"', $html, 'WordPress already draws it' );
 
 		// Users > Add New: the same block, empty.
 		$this->assertSame( '', $this->printed( fn() => diluxone_users_new_user_fields( 'add-existing-user' ) ) );
 		$new = $this->printed( fn() => diluxone_users_new_user_fields( 'add-new-user' ) );
-		$this->assertStringContainsString( 'name="diluxone_test_city" value=""', $new );
+		$this->assertHasElement( $new, 'input', array( 'name' => 'diluxone_test_city', 'value' => '' ) );
 	}
 
 	public function test_no_fields_draw_nothing_on_any_screen(): void {
