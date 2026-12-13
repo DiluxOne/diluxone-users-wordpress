@@ -709,6 +709,12 @@ its row, and its spec, in the same pull request.
 | template | `templates/fields-list.php` | `specs/account-area` › Your details; `specs/account-pieces` › the fields alone… |
 | template | `templates/sessions.php` | `specs/account-pieces` › the sessions alone… |
 
+## The suites themselves
+
+| Feature / state | Covered by |
+|---|---|
+| Offline on every machine: an outside request refused in the `page` fixture's context and in one a spec opens, the site still loading; a refused outside load written to the test's output, not failed | `offline` · `network/offline` |
+
 ## Not coverable in a browser
 
 - **Cron clean-up of the activity log** after `diluxone_users_log_days`: time
