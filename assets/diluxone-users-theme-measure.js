@@ -278,7 +278,11 @@
 		}
 
 		try {
-			localStorage.setItem( key + ':' + now, JSON.stringify( kept ) );
+			// With every part answered by the palette there is nothing to
+			// keep, and nothing kept by another page is wiped with an empty set.
+			if ( roles.length ) {
+				localStorage.setItem( key + ':' + now, JSON.stringify( kept ) );
+			}
 			if ( signal ) {
 				localStorage.setItem( key + ':scheme', now );
 			}
@@ -296,6 +300,10 @@
 			watcher.disconnect();
 		}
 		try {
+			// The scheme the page is in, for what is styled by it (the
+			// Google and Microsoft buttons' dark variants): said here, the one
+			// place that decides it, and written even when no colour changes.
+			root.setAttribute( 'data-diluxone-users-scheme', scheme() );
 			write( borrowed() ? keptHere() : measured() );
 		} finally {
 			if ( watcher ) {

@@ -348,9 +348,42 @@ class SiteMenuLookTest extends IntegrationTestCase {
 
 		$this->assertSame(
 			'.diluxone-users-menu--person > a{align-items:center}'
-			. '.diluxone-users-menu .diluxone-users-menu__avatar{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-inline-end:.55em;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px currentColor;flex:none}',
+			. '.diluxone-users-menu .diluxone-users-menu__avatar{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-inline-end:.55em;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px currentColor;flex:none}'
+			. 'li.diluxone-users-menu--person:hover > .sub-menu,li.diluxone-users-menu--person:focus-within > .sub-menu,li.diluxone-users-menu--person.focus > .sub-menu,li.diluxone-users-menu--person > [aria-expanded="true"] ~ .sub-menu{inset-inline-start:auto!important;inset-inline-end:0!important}',
 			$this->menu_css()
 		);
+	}
+
+	/* ── The person's drop-down opens toward the inside (#256) ────── */
+
+	public function test_the_persons_open_drop_down_hangs_from_the_items_inline_end(): void {
+		$this->chosen_menu();
+		wp_set_current_user( $this->make_user() );
+
+		$css = $this->menu_css();
+
+		// Only while open, and only the person's own, direct sub-menu.
+		foreach ( array( ':hover', ':focus-within', '.focus' ) as $open ) {
+			$this->assertStringContainsString( 'li.diluxone-users-menu--person' . $open . ' > .sub-menu', $css );
+		}
+		$this->assertStringContainsString( 'li.diluxone-users-menu--person > [aria-expanded="true"] ~ .sub-menu', $css );
+		$this->assertStringNotContainsString( 'li.diluxone-users-menu--person > .sub-menu{', $css, 'a closed drop-down is the theme’s' );
+		$this->assertStringContainsString( '{inset-inline-start:auto!important;inset-inline-end:0!important}', $css );
+
+		// Logical insets only, so RTL mirrors it; the top is the theme's.
+		$this->assertDoesNotMatchRegularExpression( '/(?<![-\w])(left|right|top):/', $css );
+	}
+
+	public function test_a_visitor_gets_no_drop_down_rule(): void {
+		$this->chosen_menu();
+		wp_set_current_user( 0 );
+		diluxone_users_update_option( 'diluxone_users_menu_signin_style', 'filled' );
+
+		$css = $this->menu_css();
+
+		$this->assertNotSame( '', $css );
+		$this->assertStringNotContainsString( 'diluxone-users-menu--person', $css );
+		$this->assertStringNotContainsString( 'inset-inline', $css );
 	}
 
 	/* ── A spacing out of range, or not a length (C9) ─────────────── */

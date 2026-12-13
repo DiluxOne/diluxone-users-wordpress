@@ -466,6 +466,17 @@ function diluxone_users_menu_style(): void {
 		// all — the name ran over the photo.
 		'.diluxone-users-menu--person > a{align-items:center}'
 		. '.diluxone-users-menu .diluxone-users-menu__avatar{display:inline-block;vertical-align:middle;width:32px;height:32px;margin-inline-end:.55em;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px currentColor;flex:none}'
+		// The person's drop-down hangs from the item's inline end, so it opens
+		// toward the inside of the page: the item usually sits last in the
+		// header, against the window's edge, where a drop-down hung from its
+		// start runs out of the window. Logical insets mirror it on RTL. Only
+		// while open (hover, keyboard focus, Underscores' `.focus`, a toggle
+		// button's `aria-expanded`): a theme that hides a closed drop-down off
+		// screen (`left:-999em`) keeps it hidden. `!important` because the
+		// theme's own open rule has a specificity nobody can predict. Insets
+		// move only a positioned box, so a mobile menu's static drop-down is
+		// left as it is.
+		. 'li.diluxone-users-menu--person:hover > .sub-menu,li.diluxone-users-menu--person:focus-within > .sub-menu,li.diluxone-users-menu--person.focus > .sub-menu,li.diluxone-users-menu--person > [aria-expanded="true"] ~ .sub-menu{inset-inline-start:auto!important;inset-inline-end:0!important}'
 		. diluxone_users_menu_layout_css()
 	);
 }

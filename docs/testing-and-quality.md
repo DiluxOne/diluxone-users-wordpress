@@ -141,11 +141,13 @@ If Psalm flags a path you believe is safe, the fix is almost always the right Wo
 ## i18n
 
 ```bash
-make i18n          # refresh languages/diluxone-users.pot
+make i18n          # refresh languages/diluxone-users.pot, in the form that merges
 make i18n-update   # merge it into every .po
 make i18n-mo       # compile the .mo files
 make i18n-check    # fail on an incomplete, fuzzy or malformed locale
 ```
+
+`make i18n` passes what `wp i18n make-pot` writes through DiluxOne/.github's `plugin-i18n.sh form` (no source references, sorted, fixed dates, no `X-Generator`), the same form the pull request's translations check compares against, so a run with no new string leaves the `.pot` as it was. `make i18n-check` makes its template under `build/i18n/` and never writes under `languages/`. Both need gettext (`msgcat`, `msgmerge`, `msgfmt`) on the host.
 
 CI extracts the strings and fails on any `Warning:` or `Error:` line (WP-CLI prints them but exits 0), then checks that the eight shipped locales are complete. The classes of bug it catches:
 
@@ -154,7 +156,7 @@ CI extracts the strings and fails on any `Warning:` or `Error:` line (WP-CLI pri
 - **Concatenated strings**, **dynamic text domains** and other untranslatable patterns.
 - **A locale that reads as English**: an untranslated or fuzzy entry. WordPress does not show fuzzy entries at all.
 
-A pull request that adds or changes a string updates the `.pot`, the eight `.po` and their `.mo` in the same pull request.
+A pull request that adds or changes a string updates the `.pot` and the eight `.po` in the same pull request; the `.mo` are built when the plugin is packaged and never committed (DiluxOne/.github#452).
 
 ## Plugin Check
 
