@@ -11,7 +11,11 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
+
 class HooksTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	protected function tearDown(): void {
 		// A way registered for a test stays registered: the registry is static.
@@ -75,7 +79,13 @@ class HooksTest extends IntegrationTestCase {
 	public function test_an_element_added_to_the_allowed_markup_is_kept(): void {
 		$this->hook( 'diluxone_users_allowed_html', static fn( array $allowed ): array => $allowed + array( 'mark' => array() ) );
 
-		$this->assertSame( '<mark>x</mark>alert(1)', wp_kses( '<mark>x</mark><script>alert(1)</script>', diluxone_users_allowed_html() ) );
+		$html = wp_kses( '<mark>x</mark><script>alert(1)</script>', diluxone_users_allowed_html() );
+
+		// Whether the script's text stays as inert text (up to WordPress 7.1)
+		// or goes with it (from 7.2), no script and no handler is left.
+		$this->assertMarkupContains( '<mark>x</mark>', $html );
+		$this->assertNoElement( $html, 'script' );
+		$this->assertNoHandler( $html );
 	}
 
 	/** `diluxone_users_field_types`: an added type is kept on save and its answers cleaned as text. */
