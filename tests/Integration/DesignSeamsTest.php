@@ -12,10 +12,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverAdminSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class DesignSeamsTest extends IntegrationTestCase {
 
 	use CoverAdminSupport;
+	use MarkupAssertions;
 
 	private const KEYS = array(
 		'diluxone_users_login_template',
@@ -97,11 +99,24 @@ class DesignSeamsTest extends IntegrationTestCase {
 
 		$html = $this->frame();
 
-		$this->assertStringContainsString( 'class="diluxone-users-login-frame diluxone-users-login-frame--neon diluxone-users-login-frame--glow badclass"', $html );
-		$this->assertStringContainsString( 'style="--diluxone-users-login-image:url(https://example.test/a.jpg);--neon-hue:200;"', $html, 'properties only, and only values that cannot break out' );
-		$this->assertStringContainsString( '<div class="neon-panel" aria-hidden="true">Glow', $html );
-		$this->assertStringNotContainsString( '<script', $html, 'what it holds goes through the allow-list' );
-		$this->assertMatchesRegularExpression( '#neon-panel.*</div><div class="diluxone-users-login-frame__box">FORM</div></div></div>$#s', $html, 'before the box, inside the frame' );
+		$frame = $this->assertHasElement( $html, 'div', array( 'class' => 'diluxone-users-login-frame diluxone-users-login-frame--neon diluxone-users-login-frame--glow badclass' ) );
+		$this->assertHasElement( $html, '*', array( 'style' => '--diluxone-users-login-image:url(https://example.test/a.jpg);--neon-hue:200;' ), null, 'properties only, and only values that cannot break out' );
+
+		// The script is gone; its text stays as inert text up to WordPress 7.1 and is dropped from 7.2.
+		$this->assertHasElement( $html, 'div', array( 'class' => 'neon-panel', 'aria-hidden' => 'true' ) );
+		$this->assertNoElement( $html, 'script', array(), 'what it holds goes through the allow-list' );
+
+		// Inside the frame: the panel, then the box, the frame's last.
+		$inside = array_values( array_filter( iterator_to_array( $frame->childNodes ), static fn( \DOMNode $node ): bool => $node instanceof \DOMElement ) );
+		$last   = array_slice( $inside, -2 );
+		$this->assertCount( 2, $last );
+		$this->assertSameMarkupAsOneOf(
+			array( '<div class="neon-panel" aria-hidden="true">Glowalert(1)</div>', '<div class="neon-panel" aria-hidden="true">Glow</div>' ),
+			(string) $frame->ownerDocument?->saveHTML( $last[0] ),
+			'before the box, inside the frame'
+		);
+		$this->assertSameMarkup( '<div class="diluxone-users-login-frame__box">FORM</div>', (string) $frame->ownerDocument?->saveHTML( $last[1] ) );
+		$this->assertNull( $last[1]->nextSibling, 'the box is the frame\'s last' );
 	}
 
 	public function test_the_design_tab_draws_an_addons_shape_and_hands_it_the_shape_chosen(): void {

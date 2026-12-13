@@ -16,10 +16,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverAdminSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class CoverAdminToolsTest extends IntegrationTestCase {
 
 	use CoverAdminSupport;
+	use MarkupAssertions;
 
 	/** @var array<int, array{0: string, 1: callable, 2: int}> */
 	private array $filters = array();
@@ -256,14 +258,18 @@ class CoverAdminToolsTest extends IntegrationTestCase {
 					'label'      => 'Me',
 					'slug'       => 'my-page',
 					'intro'      => 'hi',
-					'content'    => 'x<p>ok</p>',
 					'placement'  => 'sidebar',
 					'visibility' => 'roles',
 					'roles'      => array( 'editor', '3' ),
 				),
 			),
-			$clean
+			array( 'profile' => array_diff_key( $clean['profile'] ?? array(), array( 'content' => true ) ) )
 		);
+		$this->assertSame( array( 'profile' ), array_keys( $clean ) );
+
+		// The script is gone; its text stays as inert text up to WordPress 7.1 and is dropped from 7.2.
+		$this->assertSameMarkupAsOneOf( array( 'x<p>ok</p>', '<p>ok</p>' ), (string) ( $clean['profile']['content'] ?? '' ) );
+		$this->assertNoElement( (string) ( $clean['profile']['content'] ?? '' ), 'script' );
 	}
 
 	/* ── The test message ─────────────────────────────────────────── */

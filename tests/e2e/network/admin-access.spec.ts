@@ -2,7 +2,7 @@ import { test, expect, hubDoor, toTheHub, whoOn } from './support';
 import { freshEmail } from '../support/api';
 import { askForLink, registerForm, savePanel } from '../support/ui';
 import { SCREENS } from '../support/screens';
-import { wp } from '../support/cli';
+import { absentScreenStatus, wp } from '../support/cli';
 import { PLAIN_FIELDS, card, control, expectPill } from '../support/admin-access';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
@@ -49,7 +49,7 @@ test.describe('The hub’s Access', () => {
 		for (const one of [alpha, beta]) {
 			const response = await page.goto(one.admin('admin.php?page=diluxone-users-login&tab=ways'));
 
-			expect(response?.status(), `/${one.slug}/`).toBe(403);
+			expect(response?.status(), `/${one.slug}/`).toBe(absentScreenStatus());
 		}
 	});
 
