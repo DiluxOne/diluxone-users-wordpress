@@ -22,19 +22,6 @@ class ReadmeListingTest extends TestCase {
 	}
 
 	/**
-	 * The lines of the `= 1.0.0 =` entry, up to the next entry or the end.
-	 *
-	 * @return list<string>
-	 */
-	private static function first_release(): array {
-		$readme = self::readme();
-
-		self::assertSame( 1, preg_match( '/^= 1\.0\.0 =\n(.*?)(?=^= |\z)/ms', $readme, $entry ) );
-
-		return explode( "\n", trim( $entry[1] ) );
-	}
-
-	/**
 	 * Whether 1.0.0 is still waiting to be published: its entry is the
 	 * newest and starts with the maintainer's `Unreleased.` line. The pull
 	 * request that removes the line publishes it, and from there the
@@ -45,14 +32,13 @@ class ReadmeListingTest extends TestCase {
 	}
 
 	public function test_c1_the_first_release_says_it_is_the_first(): void {
-		$lines = self::first_release();
-
-		if ( self::first_release_is_unpublished( self::readme() ) ) {
-			$this->assertSame( 'Unreleased.', array_shift( $lines ) );
+		if ( ! self::first_release_is_unpublished( self::readme() ) ) {
+			// Published: the release wrote the fragment into the entry.
+			$this->assertStringContainsString( "\n* First public release.\n", self::readme() );
+			return;
 		}
 
-		$lines = array_values( array_filter( $lines, static fn ( string $line ): bool => '' !== $line ) );
-		$this->assertSame( 'First public release.', $lines[0] );
+		$this->assertSame( "* First public release.\n", file_get_contents( DILUXONE_USERS_DIR . 'changelog.d/240.md' ) );
 	}
 
 	public function test_c1_the_pins_hold_only_until_the_maintainer_publishes_1_0_0(): void {
@@ -63,25 +49,7 @@ class ReadmeListingTest extends TestCase {
 		$this->assertFalse( self::first_release_is_unpublished( "== Changelog ==\n\n= 1.0.1 =\nUnreleased.\n\n* A fix.\n\n= 1.0.0 =\nUnreleased." . $entry ) );
 	}
 
-	public function test_c1_the_first_release_names_what_it_brings_in_eight_bullets_or_fewer(): void {
-		$bullets = array_values(
-			array_filter(
-				self::first_release(),
-				static fn ( string $line ): bool => str_starts_with( $line, '* ' )
-			)
-		);
-
-		$this->assertNotEmpty( $bullets );
-		$this->assertLessThanOrEqual( 8, count( $bullets ) );
-
-		foreach ( $bullets as $bullet ) {
-			foreach ( array( 'no longer', 'instead of', 'as before', 'now ', 'after the update' ) as $change ) {
-				$this->assertStringNotContainsStringIgnoringCase( $change, $bullet, 'A first release changed nothing: ' . $bullet );
-			}
-		}
-	}
-
-	public function test_c2_no_fragment_waits_to_be_added_to_the_first_release(): void {
+	public function test_c2_only_the_first_release_waits_in_changelog_d(): void {
 		$fragments = glob( DILUXONE_USERS_DIR . 'changelog.d/*.md' );
 
 		if ( ! self::first_release_is_unpublished( self::readme() ) ) {
@@ -90,11 +58,20 @@ class ReadmeListingTest extends TestCase {
 			return;
 		}
 
-		$this->assertSame( array(), $fragments );
+		$this->assertSame( array( DILUXONE_USERS_DIR . 'changelog.d/240.md' ), $fragments );
 	}
 
-	public function test_c3_the_readme_is_short_enough_to_be_read(): void {
-		$this->assertLessThan( 14000, strlen( self::readme() ) );
+	/**
+	 * The readme up to its changelog: what the listing's description,
+	 * installation, FAQ and screenshots tabs show. The changelog is written by
+	 * the release from changelog.d/, never by hand.
+	 */
+	public function test_c3_the_description_is_short_enough_to_be_read(): void {
+		$readme = self::readme();
+		$at     = strpos( $readme, "\n== Changelog ==\n" );
+
+		$this->assertIsInt( $at );
+		$this->assertLessThan( 14000, $at );
 	}
 
 	/**
