@@ -14,7 +14,7 @@ Changes to sign-in, two-step, social login, sessions, privacy, the templates and
 
 ## Coding rules the linters cannot express
 
-- **PHP 8.0 and WordPress 6.2** are the minimums. No syntax or function from later versions without a fallback.
+- **PHP 8.3 and WordPress 6.2** are the minimums. No syntax or function from later versions without a fallback.
 - **No Composer dependencies at runtime.** `composer install` brings dev tooling only; `vendor/` never ships.
 - **The plugin depends on no other plugin.** What belongs to another domain enters through a filter or a shortcode ([`docs/extending.md`](docs/extending.md)).
 - **Every user-facing string** goes through a translation function with the text domain `diluxone-users`, with a `/* translators: */` comment on the line right before any `sprintf()` placeholder.

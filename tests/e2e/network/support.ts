@@ -1,4 +1,5 @@
-import { test as base, expect, Page, request as playwrightRequest } from '@playwright/test';
+import { expect, Page, request as playwrightRequest } from '@playwright/test';
+import { offlineTest as base } from '../support/offline';
 import { readFileSync } from 'node:fs';
 import { OptionBag, SeedPages, Site } from '../support/api';
 import { signInWithPassword } from '../support/ui';

@@ -9,9 +9,9 @@ The checks run from the shared workflows in [`DiluxOne/.github`](https://github.
 | Layer | Tool | Catches | Make target |
 | --- | --- | --- | --- |
 | Conventions | the organisation's pipeline, lychee | An accepted issue the pull request closes, with a Type that fits; branch name, PR title and commit headers; the description's What changes and Why, and no "Generated with …" footer; broken relative doc links; retired product names. | (runs on PR) |
-| Syntax | `php -l` on PHP 8.0 to 8.5 | Syntax the minimum PHP can't parse. | (runs on PR) |
+| Syntax | `php -l` on PHP 8.3 to 8.5 | Syntax the minimum PHP can't parse. | (runs on PR) |
 | Unit tests | PHPUnit + brain/monkey + mockery, same PHP matrix | Logic regressions in pure-PHP units: social identity, the two-step policy, the client's address. | `make test`, `make test-unit-min` |
-| Coding style | PHP_CodeSniffer + WordPress Coding Standards + PHPCompatibilityWP | Style, naming, prefixes, escaping, sanitisation, prepared statements, syntax above PHP 8.0. | `make lint` |
+| Coding style | PHP_CodeSniffer + WordPress Coding Standards + PHPCompatibilityWP | Style, naming, prefixes, escaping, sanitisation, prepared statements, syntax above PHP 8.3. | `make lint` |
 | Static analysis | PHPStan 2, level 8 + szepeviktor/phpstan-wordpress | Type safety, unreachable code, undefined functions, missing return types. **No baseline.** | `make stan` |
 | Security taint analysis | Psalm 6 + humanmade/psalm-plugin-wordpress (taint-only mode) | XSS, SQL injection, command injection, file-system traversal: user input flowing into dangerous sinks. | `make psalm` |
 | i18n | `wp i18n make-pot` + `msgfmt` | Missing translator comments, dynamic text domains, conflicting translator hints, concatenated strings; and whether the eight shipped locales are complete. | `make i18n`, `make i18n-check` |
@@ -29,7 +29,7 @@ The checks run from the shared workflows in [`DiluxOne/.github`](https://github.
 | JS supply chain | CodeQL (JS) | Common JS vulnerability patterns in the admin and front-end scripts. | (runs on PR) |
 | Claude review | the organisation's pipeline (`org-pull-request.yml`) | Everything in [`architecture.md`](architecture.md) and the organisation's WordPress review profile; rates risk and complexity. | (runs on PR) |
 
-**The tools and their PHP.** Every development dependency is on its latest version, majors included (`npx npm-check-updates` and `composer outdated --direct` report nothing). The analysis tools (PHPStan 2, Psalm 6, PHPCS) run on the newest PHP and analyse for the plugin's minimum (`phpVersion` in `phpstan.neon`, `testVersion` in `phpcs.xml.dist`), so `composer.json` has no `config.platform.php` holding them back, and `make psalm` runs on `PHP_IMAGE`, the newest. The unit suite runs on every PHP from the minimum to the newest; on the older ones the analysis tools cannot even install (Psalm 6 needs PHP 8.1), so CI leaves out the pack's `analysis-only` packages and resolves the rest for that PHP (DiluxOne/.github#85). `make test-unit-min` does the same for PHP 8.0, in a vendor of its own under `build/unit-min/`, which `tests/bootstrap.php` loads when `COMPOSER_VENDOR_DIR` names it. What the unit tests execute stays on the latest version that runs on the minimum: PHPUnit 9.6 (10 needs PHP 8.1) and `phpunit/phpcov` 8, the one for PHPUnit 9. On the npm side, `package.json` carries `overrides` for the vulnerable packages `@wordpress/env` pulls in and has not updated itself (`qs`, `http-cache-semantics`); `js-yaml` stays on 3 because wp-env 12 still calls `yaml.safeLoad()`, which 4 removed, and `sprintf-js` (under it, through `argparse`) has an advisory GitHub withdrew and no fixed version. wp-env 12 needs Node.js 22.13 or later, which the organisation's test workflow runs (Node 24).
+**The tools and their PHP.** Dependabot proposes the development dependencies' new versions, majors included, resolved for the minimum PHP; `npx npm-check-updates` and `composer outdated --direct` list what is behind. The analysis tools (PHPStan 2, Psalm 6, PHPCS) run on the newest PHP and analyse for the plugin's minimum, PHP 8.3 (`phpVersion` in `phpstan.neon`, `testVersion` in `phpcs.xml.dist`), and `make psalm` runs on `PHP_IMAGE`, the newest. `composer.json` sets `config.platform.php` to 8.3.16, the lowest 8.3 Psalm 6 installs on, so Composer and Dependabot resolve every development tool for the minimum and never propose a major that cannot run on it; all of them still install and run on the newest PHP. The unit suite runs on every PHP from the minimum to the newest; CI leaves out the pack's `analysis-only` packages there and resolves the rest for that PHP (DiluxOne/.github#85). `make test-unit-min` does the same for PHP 8.3, in a vendor of its own under `build/unit-min/`, which `tests/bootstrap.php` loads when `COMPOSER_VENDOR_DIR` names it. What the unit tests execute is still PHPUnit 9.6 and `phpunit/phpcov` 8, the one for PHPUnit 9: PHPUnit 12 now installs on the minimum, and the move to it, which rewrites the tests, is pending (PHPUnit 13 needs PHP 8.4). On the npm side, `package.json` carries `overrides` for the vulnerable packages `@wordpress/env` pulls in and has not updated itself (`qs`, `http-cache-semantics`, `ws` under wp-playground's `@php-wasm/*`, and `rimraf`, which wp-env still asks for on 5 and has no fixed 5, so 6, with a `glob` and `minimatch` free of advisories); `DevDependencyAdvisoriesTest` fails when the lock installs a version an advisory names for these or for `isomorphic-git`, `cross-spawn` and `fast-xml-parser`; `js-yaml` stays on 3 because wp-env 12 still calls `yaml.safeLoad()`, which 4 removed, and `sprintf-js` (under it, through `argparse`) has an advisory GitHub withdrew and no fixed version. wp-env 12 needs Node.js 22.13 or later, which the organisation's test workflow runs (Node 24).
 
 ## The rule: tests at every layer a change touches
 
@@ -53,7 +53,7 @@ Located in [`tests/Unit/DiluxOneUsers/`](../tests/Unit/DiluxOneUsers/). They run
 
 ```bash
 make test            # unit tests, on the newest PHP
-make test-unit-min   # the same on PHP 8.0, the minimum, without the analysis tools, as CI; CI runs every version in between
+make test-unit-min   # the same on PHP 8.3, the minimum, without the analysis tools, as CI; CI runs every version in between
 ```
 
 When you add one:
@@ -106,7 +106,7 @@ make lint           # report violations
 make lint-fix       # auto-fix what can be auto-fixed (PHPCBF)
 ```
 
-The full WordPress ruleset (Core, Extra, Docs), the `diluxone_users` / `DILUXONE_USERS` prefixes and PHP 8.0 compatibility. One relaxation, explained in the file: typed signatures replace `@param` lines. `make lint` runs with `--no-cache` on purpose: a cached result for a file that went back to earlier content is green locally while a clean CI run is red.
+The full WordPress ruleset (Core, Extra, Docs), the `diluxone_users` / `DILUXONE_USERS` prefixes and PHP 8.3 compatibility. One relaxation, explained in the file: typed signatures replace `@param` lines. `make lint` runs with `--no-cache` on purpose: a cached result for a file that went back to earlier content is green locally while a clean CI run is red.
 
 When PHPCS reports a violation, the rule code is in the right column. Look it up before suppressing: most warnings are real bugs (missing escaping, missing nonce, missing prepare).
 

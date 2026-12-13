@@ -4,6 +4,7 @@ import { freshEmail, linkIn, waitForMail } from '../support/api';
 import { adminError, adminSaved, adminUrl, challengeScreen, linkForm, loginWay, navigated, needsOne, openWay, passwordForm, registerScreen, saveButton, savePanel, setChoice, signInWithPassword, ssoButton, submitPanelWithoutScript } from '../support/ui';
 import { adminTabs } from '../support/screens';
 import { ADMIN_STATE } from '../../../playwright.config';
+import { noteOutsideLoad, outsideLoadFailure } from '../support/offline';
 
 /**
  * What the dashboard saves, and what the site does about it.
@@ -25,14 +26,31 @@ import { ADMIN_STATE } from '../../../playwright.config';
 
 test.use({ storageState: ADMIN_STATE });
 
+const UNLOAD_POLICY = /^Permissions policy violation: unload is not allowed in this document\.$/;
+
 test.describe('Every settings screen renders', () => {
 	for (const { name, url } of adminTabs()) {
-		test(name, async ({ page }) => {
+		test(name, async ({ page }, testInfo) => {
 			const problems: string[] = [];
 
 			page.on('pageerror', (error) => problems.push(`JS: ${error.message}`));
 			page.on('console', (message) => {
-				if (message.type() === 'error') {
+				// The suite runs offline (support/offline.ts): a preview
+				// that asks Gravatar or s.w.org for something is refused
+				// on every machine. That is written down, not failed; a
+				// failed load from the site itself still fails.
+				const outside = outsideLoadFailure(message);
+
+				if (outside) {
+					noteOutsideLoad(testInfo, outside);
+					return;
+				}
+
+				// WordPress's own TinyMCE (wp_editor(), on the account
+				// area's sections tab) adds an `unload` listener, and
+				// Chromium now refuses it by default and says so. The
+				// editor works without it; anything else still fails.
+				if (message.type() === 'error' && !UNLOAD_POLICY.test(message.text())) {
 					problems.push(`console: ${message.text()}`);
 				}
 			});

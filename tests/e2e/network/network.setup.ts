@@ -1,4 +1,5 @@
-import { test as setup, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { offlineTest as setup } from '../support/offline';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Site } from '../support/api';
 import { BASELINE } from '../support/baseline';
