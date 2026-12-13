@@ -465,16 +465,15 @@ class IntegrationTestCase extends TestCase {
 	}
 
 	/**
-	 * The theme's colours on or off, as an add-on answers
-	 * `diluxone_users_colors_from_theme` (Users+ Pro's "From your theme"),
-	 * for this test only.
+	 * The theme's colours on or off, forced through
+	 * `diluxone_users_colors_from_theme` over the stored answer, for this
+	 * test only.
 	 */
 	protected function theme_colors( bool $on ): void {
 		remove_filter( 'diluxone_users_colors_from_theme', '__return_true' );
+		remove_filter( 'diluxone_users_colors_from_theme', '__return_false' );
 
-		if ( $on ) {
-			$this->hook( 'diluxone_users_colors_from_theme', '__return_true' );
-		}
+		$this->hook( 'diluxone_users_colors_from_theme', $on ? '__return_true' : '__return_false' );
 	}
 
 	/**

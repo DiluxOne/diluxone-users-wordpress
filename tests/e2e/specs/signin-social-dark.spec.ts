@@ -68,7 +68,8 @@ test.describe('The Google and Microsoft buttons on a dark page', () => {
 	});
 
 	test('C3: with the plugin’s own colours there is one light palette: the buttons stay white on a dark device', async ({ options, guest, pages }) => {
-		await options.set({ ...BRAND_BUTTONS, diluxone_users_dark_follows: 'device' });
+		// Design › Your brand › "The plugin's own colours": the theme's are the default.
+		await options.set({ ...BRAND_BUTTONS, diluxone_users_colors_theme: 0, diluxone_users_dark_follows: 'device' });
 		await guest.emulateMedia({ colorScheme: 'dark' });
 		await guest.goto(pages.login.url);
 		await expect(guest.locator(BUTTON('google'))).toBeVisible();

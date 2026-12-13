@@ -2,10 +2,11 @@ import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
 import { adminUrl, savePanel } from '../support/ui';
 import { resolvedColour, rgb } from '../support/admin-content';
+import { ASTRA, themeOptions } from '../support/themes';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
- * Your brand: one question, two answers and Users+ Pro's third, and what
+ * Your brand: one question, three answers, and what
  * hangs off each of them.
  *
  * The screen used to be six blocks in a column and it was read as six
@@ -28,8 +29,8 @@ test.use({ storageState: ADMIN_STATE });
 
 const BRAND = adminUrl('diluxone-users-design', 'brand');
 
-/** The two answers, by the value each one posts. */
-type Look = 'own' | 'site';
+/** The three answers, by the value each one posts. */
+type Look = 'theme' | 'own' | 'site';
 
 function look(page: Page, answer: Look): Locator {
 	return page.locator(`input[name="diluxone_users_look"][value="${answer}"]`);
@@ -45,7 +46,7 @@ function accent(page: Page): Locator {
 	return page.locator('[data-diluxone-users-swatches="diluxone_users_style_accent"]');
 }
 
-/** "From your theme": Users+ Pro's, the radio it would be, switched off. */
+/** "From your theme" as Users+ Pro's preview, which it no longer is (#255). */
 function fromTheme(page: Page): Locator {
 	return page.locator('[data-diluxone-users-pro="design/brand/theme"]');
 }
@@ -61,11 +62,11 @@ function properties(page: Page): Locator {
 }
 
 test.describe('Your brand › one question, and what hangs off the answer', () => {
-	test('each answer shows its own and hides the other, and “from your theme” is a disabled Users+ Pro preview', async ({ page, options }) => {
+	test('each answer shows its own and hides the others, and “from your theme” is a real answer', async ({ page, options }) => {
 		// From a known answer rather than from whatever the last run left: the
-		// assertion is about what changes when the answer changes. A site
-		// that had the theme's colours saved gets the plugin's own.
-		await options.set({ diluxone_users_styles: 1, diluxone_users_colors: 'theme', diluxone_users_pro_previews: 1 });
+		// assertion is about what changes when the answer changes. The key of
+		// before #188 is not read: the stored answer is the plugin's own.
+		await options.set({ diluxone_users_styles: 1, diluxone_users_colors: 'theme', diluxone_users_colors_theme: 0, diluxone_e2e_colors_from_theme: null, diluxone_users_pro_previews: 1 });
 
 		await page.goto(BRAND);
 
@@ -73,15 +74,17 @@ test.describe('Your brand › one question, and what hangs off the answer', () =
 		await expect(accent(page)).toBeVisible();
 		await expect(properties(page)).toBeHidden();
 
-		await expect(page.locator('input[name="diluxone_users_look"][value="theme"]'), 'no answer to post').toHaveCount(0);
-		await expect(fromTheme(page).locator('input[type="radio"]')).toBeDisabled();
-		await expect(fromTheme(page).locator('[name]'), 'nothing in it posts').toHaveCount(0);
-		await expect(fromTheme(page).locator('.diluxone-users-state--pro'), 'the badge').toHaveCount(1);
-		await expect(fromTheme(page).locator('a')).toHaveAttribute('href', /diluxone\.com\/wordpress-plugins\/users\/.*utm_medium=design/);
+		await expect(look(page, 'theme'), 'an answer to post').toBeEnabled();
+		await expect(fromTheme(page), 'no Users+ Pro preview of it').toHaveCount(0);
 
 		await look(page, 'site').check();
 
 		await expect(properties(page)).toBeVisible();
+		await expect(accent(page)).toBeHidden();
+
+		await look(page, 'theme').check();
+
+		await expect(properties(page)).toBeHidden();
 		await expect(accent(page)).toBeHidden();
 	});
 
@@ -119,23 +122,26 @@ test.describe('Your brand › one question, and what hangs off the answer', () =
 });
 
 test.describe('Your brand › what the one question is kept as', () => {
-	const KEYS = ['diluxone_users_styles', 'diluxone_users_colors'];
+	const KEYS = ['diluxone_users_styles', 'diluxone_users_colors_theme', 'diluxone_users_colors'];
 
 	/**
-	 * One question on the screen, one setting underneath it: whether the
-	 * stylesheet is loaded. The colours are the plugin's own, and no answer
-	 * writes a source for them.
+	 * One question on the screen, two settings underneath it: whether the
+	 * stylesheet is loaded, and whether its colours are the theme's. "The
+	 * site writes it" leaves the colour answer as it was, and nothing is
+	 * written under the key of before #188.
 	 */
-	test('each answer writes the setting that is actually read, and no colour source', async ({ page, site, options }) => {
+	test('each answer writes the settings that are actually read', async ({ page, site, options }) => {
 		await options.keep(KEYS);
-		await options.set({ diluxone_users_colors: null });
+		await options.set({ diluxone_users_colors: null, diluxone_e2e_colors_from_theme: null });
 
-		const expected: Array<[Look, string]> = [
-			['site', '0'],
-			['own', '1'],
+		const expected: Array<[Look, string, string]> = [
+			['own', '1', '0'],
+			['site', '0', '0'],
+			['theme', '1', '1'],
+			['site', '0', '1'],
 		];
 
-		for (const [answer, styles] of expected) {
+		for (const [answer, styles, colours] of expected) {
 			await page.goto(BRAND);
 			await look(page, answer).check();
 			await savePanel(page);
@@ -143,6 +149,7 @@ test.describe('Your brand › what the one question is kept as', () => {
 			const got = await site.getOptions(KEYS);
 
 			expect(String(got.diluxone_users_styles), answer).toBe(styles);
+			expect(String(got.diluxone_users_colors_theme), answer).toBe(colours);
 			expect(got.diluxone_users_colors ?? null, answer).toBeNull();
 		}
 	});
@@ -179,15 +186,17 @@ test.describe('Your brand › what the one question is kept as', () => {
 
 test.describe('Your brand › the plugin’s own colours on the front end', () => {
 	/**
-	 * #188 C6: the plugin alone paints with its palette and the accent chosen
-	 * here, light and dark, even on a site that had the theme's colours saved;
-	 * the theme is not measured.
+	 * With "The plugin's own colours" chosen, the plugin paints with its
+	 * palette and the accent chosen here, light and dark, even on a site that
+	 * still holds the key of before #188; the theme is not measured.
 	 */
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`the sign-in page is drawn with the palette accent, ${scheme}`, async ({ guest, pages, options }) => {
 			await options.set({
 				diluxone_users_styles: 1,
 				diluxone_users_colors: 'theme',
+				diluxone_users_colors_theme: 0,
+				diluxone_e2e_colors_from_theme: null,
 				diluxone_users_style_accent: '#6d28d9',
 			});
 
@@ -199,4 +208,51 @@ test.describe('Your brand › the plugin’s own colours on the front end', () =
 			await expect(guest.locator('script#diluxone-users-theme-colors-js'), 'the theme is not measured').toHaveCount(0);
 		});
 	}
+});
+
+test.describe('Your brand › the theme’s colours, as a new install has them', () => {
+	test.describe.configure({ mode: 'serial' });
+
+	/** Astra's palette, as the page resolves its own `--ast-global-color-*`. */
+	async function astraPalette(page: Page): Promise<string[]> {
+		const colours: string[] = [];
+
+		for (let i = 0; i < 9; i++) {
+			colours.push(await resolvedColour(page, `--ast-global-color-${i}`));
+		}
+
+		return colours;
+	}
+
+	/**
+	 * #255 C1: with only the free plugin on Astra and nothing written, the
+	 * sign-in card is painted with the theme's palette, and Your brand says
+	 * so, with no Users+ Pro badge on the answer.
+	 */
+	test('a fresh install takes the theme’s palette and Your brand shows “From your theme”', async ({ page, guest, pages, options }) => {
+		await options.set({
+			...themeOptions(ASTRA),
+			diluxone_users_styles: 1,
+			diluxone_users_colors_theme: null,
+			diluxone_e2e_colors_from_theme: null,
+			diluxone_users_login_template: 'card',
+			diluxone_users_pro_previews: 1,
+		});
+
+		await guest.emulateMedia({ colorScheme: 'light' });
+		await guest.goto(pages.login.url);
+		await expect(guest.locator('.diluxone-users-login')).toBeVisible();
+
+		const palette = await astraPalette(guest);
+
+		for (const token of ['--diluxone-users-surface', '--diluxone-users-text', '--diluxone-users-accent']) {
+			await expect.poll(async () => palette.includes(await resolvedColour(guest, token)), { message: `${token} is one of Astra's colours (${palette.join(' ')})` }).toBe(true);
+		}
+
+		await page.goto(BRAND);
+
+		await expect(page.locator('input[name="diluxone_users_look"][value="theme"]')).toBeChecked();
+		await expect(fromTheme(page), 'no Users+ Pro preview of it').toHaveCount(0);
+		await expect(page.locator('.du-choice-group').filter({ has: page.locator('input[name="diluxone_users_look"][value="theme"]') }).locator('.diluxone-users-state--pro'), 'no badge').toHaveCount(0);
+	});
 });
