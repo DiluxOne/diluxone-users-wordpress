@@ -230,11 +230,13 @@ Unreleased.
 
 First public release.
 
+It needs PHP 8.3 and WordPress 6.2 or later.
+
 * User fields defined from the dashboard: type, whether it is required, where it shows and who can change it, with a country, a date of birth, a gender and a phone one tick away.
 * An account area on the front end, with Home, Your details, Linked accounts, Security, Notifications and Your data, as tabs or a side menu.
 * Ways in: a sign-in link sent by e-mail, a password, or both, on a sign-in page inside the site or on a page of its own, with the plugin's own registration form.
-* Social login with Google and Microsoft, with a guide for each console and a live test.
+* Social login with Google and Microsoft, with a guide for each console and a live test, and each brand's official dark button on a dark page.
 * Two-step verification by e-mail code and backup codes, optional or required.
 * Sessions: how long they last, and every open session, for administrators and, once shown, for each person on their account, with a button to close them.
-* Design: the sign-in page and the account area in a short palette that reads in light and dark, or with no stylesheet at all.
+* Design: the sign-in page and the account area in your theme's colours, following it into its dark mode, or in a short palette that reads in light and dark, or with no stylesheet at all; and the person in the site's own menu, with their account a drop-down away.
 * An activity log, off until you choose what to record; WordPress's export and erasure requests for everything the plugin stores; and multisite, one set of rules for the whole network.
