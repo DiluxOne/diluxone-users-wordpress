@@ -80,4 +80,11 @@ class ReleaseWorkflowTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^\s*\*\s*Version:\s*1\.0\.0\s*$/m', $main );
 		$this->assertMatchesRegularExpression( "/define\\(\\s*'DILUXONE_USERS_VERSION',\\s*'1\\.0\\.0'\\s*\\);/", $main );
 	}
+
+	public function test_the_release_doc_describes_no_rehearsal(): void {
+		$doc = $this->read( 'docs/release.md' );
+
+		$this->assertDoesNotMatchRegularExpression( '/dry-run:\s*true/', $doc );
+		$this->assertStringNotContainsStringIgnoringCase( 'starts as a rehearsal', $doc );
+	}
 }
