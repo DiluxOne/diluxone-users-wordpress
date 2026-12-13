@@ -11,11 +11,13 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 use Tests\Integration\Support\MockProvider;
 
 class CoverSignInRegisterTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var array<int, array<string, mixed>> */
 	private const FIELDS = array(
@@ -145,8 +147,8 @@ class CoverSignInRegisterTest extends IntegrationTestCase {
 		);
 		$html = $this->draw( 'diluxone_users_screen_registration' );
 
-		$this->assertMatchesRegularExpression( '#name="diluxone_users_register_open"\s+value="open"[^>]*checked#', $html );
-		$this->assertMatchesRegularExpression( '#name="diluxone_users_register_form"\s+value="1"[^>]*checked#', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_register_open', 'value' => 'open', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_register_form', 'value' => '1', 'checked' => true ) );
 		$this->assertStringContainsString( wp_create_nonce( 'diluxone_users_panel_diluxone-users-register' ), $html, 'the form carries the screen’s own nonce' );
 	}
 

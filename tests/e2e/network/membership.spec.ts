@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { test, expect, whoOn, signInFrom, SiteHandle } from './support';
 import { Site, freshEmail } from '../support/api';
-import { wp } from '../support/cli';
+import { absentScreenStatus, wp } from '../support/cli';
 import { navigated, savePanel } from '../support/ui';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
@@ -97,7 +97,7 @@ test.describe('Network Admin › Membership', () => {
 		await expect(page.locator('#adminmenu a[href*="page=diluxone-users-membership"]')).toHaveCount(0);
 
 		const refused = await page.goto(alpha.admin('admin.php?page=diluxone-users-membership'));
-		expect(refused?.status(), 'refused by address on a site, by WordPress, and not by a fatal error').toBe(403);
+		expect(refused?.status(), 'refused by address on a site, by WordPress, and not by a fatal error').toBe(absentScreenStatus());
 	});
 });
 

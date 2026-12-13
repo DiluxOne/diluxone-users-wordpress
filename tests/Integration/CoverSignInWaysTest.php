@@ -8,7 +8,11 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
+
 class CoverSignInWaysTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	/** @var array<string, array<string, mixed>> Ways the test adds, through the `diluxone_users_ways` filter. */
 	private array $extra = array();
@@ -174,7 +178,10 @@ class CoverSignInWaysTest extends IntegrationTestCase {
 		$this->assertStringContainsString( '<p class="diluxone-users-divider"><span>' . esc_html( (string) $first['over'] ) . '</span></p>', $html );
 		$this->assertStringContainsString( 'data-diluxone-users-ways-mode="stack"', $html );
 		// With icons on, a button drawn with the plugin's icon carries it.
-		$this->assertMatchesRegularExpression( '#data-cover-key><svg class="diluxone-users-icon diluxone-users-icon--key"#', $html );
+		$button = $this->assertHasElement( $html, '*', array( 'data-cover-key' => true ) );
+		$this->assertInstanceOf( \DOMElement::class, $button->firstChild, 'the icon comes first in the button' );
+		$this->assertSame( 'svg', $button->firstChild->nodeName );
+		$this->assertSame( 'diluxone-users-icon diluxone-users-icon--key', $button->firstChild->getAttribute( 'class' ) );
 	}
 
 	public function test_two_ways_outside_the_tabs_have_their_own_line_between_them(): void {

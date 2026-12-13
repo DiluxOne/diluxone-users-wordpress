@@ -90,9 +90,11 @@ function diluxone_users_register_old_address(): void {
 	exit;
 }
 add_action( 'admin_init', 'diluxone_users_register_old_address' );
-// Network Admin has no Access screen, so WordPress refuses the old address
-// before admin_init runs; the redirect is asked there too.
+// Network Admin has no Access screen, so WordPress stops the old address
+// before admin_init runs; the redirect is asked there too: as a page refused
+// up to 7.1, and as a page that does not exist since 7.2.
 add_action( 'admin_page_access_denied', 'diluxone_users_register_old_address' );
+add_action( 'wp_admin_page_not_found', 'diluxone_users_register_old_address' );
 
 /**
  * The doors into an account that are open right now, named.
