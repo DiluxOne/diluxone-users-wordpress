@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 279,
+  "prd_sha256": "b79aed2eae5a429ef99776684e049170c387d2915748975ba15afb8b2fb50e7e",
+  "prd": "### Problem\n\nThe release workflow (`.github/workflows/release.yml`) still calls the shared workflow with `dry-run: true`. In that mode the job \"Development build\" builds and stamps the zip (`1.0.0-dev.199` on the last push to `main`) but skips \"Publish the pre-release on the moving tag\": there is no `dev` tag, no pre-release and no artifact. So the 1.0.0 cannot be installed in the local copies of conosurtech.com and pablodiloreto.com, which is the step the maintainer needs before accepting the release, #278.\n\n### Scope\n\n- `.github/workflows/release.yml`: `dry-run: false` and its header comment.\n- `docs/release.md`, where it describes the rehearsal, if it says the workflow still runs as one.\n\n### Out of scope\n\n- Removing `Unreleased.` from `readme.txt` (that is #278).\n- The version markers, tags, releases and the wordpress.org SVN.\n- Any change in DiluxOne/.github.\n\n### Acceptance criteria\n\nC1: Given `.github/workflows/release.yml`, when the `release` job calls the shared release workflow, then it passes `dry-run: false` and the file's header no longer says it runs as a rehearsal.\nC2: Given `readme.txt` and `diluxone-users.php` after the change, when they are read, then the newest changelog entry `= 1.0.0 =` still starts with `Unreleased.` and the three version markers still say `1.0.0`.\nC3: Given `docs/release.md`, when it is read after the change, then it describes no rehearsal that the workflow no longer runs.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-13T19:10:18Z",
+  "policy": "DiluxOne/.github@0b5af979774e"
+}
