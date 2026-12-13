@@ -97,4 +97,52 @@ class ClientIpTest extends IntegrationTestCase {
 		$this->assertTrue( diluxone_users_ip_burst( 't', 2, 60 ), 'a window that ran out starts over' );
 		$this->assertSame( 1, (int) get_site_transient( $key )['n'] );
 	}
+
+	/**
+	 * A session made before `init` is stamped without loading translations.
+	 *
+	 * WP-CLI in its admin context signs in as an administrator on
+	 * `plugins_loaded`, and the session it makes runs
+	 * `attach_session_information`. Reading which header to believe there
+	 * must not ask for the plugin's strings: before `after_setup_theme`
+	 * WordPress writes "translation loading was triggered too early" to
+	 * debug.log, a notice on every such command.
+	 */
+	public function test_a_session_made_before_init_loads_no_translations(): void {
+		global $wp_actions, $l10n;
+
+		diluxone_users_update_option( 'diluxone_users_ip_header', 'HTTP_X_FORWARDED_FOR' );
+		$_SERVER['REMOTE_ADDR']          = '10.0.0.1';
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.7';
+
+		$too_early = array();
+		$this->hook(
+			'doing_it_wrong_run',
+			static function ( string $called ) use ( &$too_early ): void {
+				$too_early[] = $called;
+			}
+		);
+
+		// As WordPress is before `after_setup_theme`, with the plugin's
+		// strings not loaded yet.
+		$theme_was = $wp_actions['after_setup_theme'] ?? null;
+		$l10n_was  = $l10n['diluxone-users'] ?? null;
+		unset( $wp_actions['after_setup_theme'], $l10n['diluxone-users'] );
+
+		try {
+			$info   = apply_filters( 'attach_session_information', array(), 1 );
+			$header = diluxone_users_ip_header();
+		} finally {
+			if ( null !== $theme_was ) {
+				$wp_actions['after_setup_theme'] = $theme_was;
+			}
+			if ( null !== $l10n_was ) {
+				$l10n['diluxone-users'] = $l10n_was;
+			}
+		}
+
+		$this->assertSame( '198.51.100.7', $info['diluxone_users_ip'] ?? '', 'the session still carries the client' );
+		$this->assertSame( 'HTTP_X_FORWARDED_FOR', $header );
+		$this->assertSame( array(), $too_early, 'nothing was called too early' );
+	}
 }

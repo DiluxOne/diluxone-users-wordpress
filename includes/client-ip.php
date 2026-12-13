@@ -32,8 +32,18 @@ defined( 'ABSPATH' ) || exit;
  * @return array<string, string>
  */
 function diluxone_users_ip_headers(): array {
+	return array( '' => __( 'None — read the connection', 'diluxone-users' ) ) + diluxone_users_ip_header_names();
+}
+
+/**
+ * The headers alone, without the choice of none: what reading the address
+ * needs. It translates nothing, because it runs wherever a session is made,
+ * and WP-CLI makes one on `plugins_loaded`, before translations may load.
+ *
+ * @return array<string, string>
+ */
+function diluxone_users_ip_header_names(): array {
 	return array(
-		''                      => __( 'None — read the connection', 'diluxone-users' ),
 		'HTTP_X_FORWARDED_FOR'  => 'X-Forwarded-For',  // The de facto standard: nginx, Traefik, most load balancers, Azure.
 		'HTTP_X_REAL_IP'        => 'X-Real-IP',        // nginx, when set up that way.
 		'HTTP_CF_CONNECTING_IP' => 'CF-Connecting-IP', // Cloudflare.
@@ -71,7 +81,7 @@ function diluxone_users_ip_header(): string {
 	 */
 	$header = (string) apply_filters( 'diluxone_users_ip_header', $header );
 
-	return isset( diluxone_users_ip_headers()[ $header ] ) && 0 === strpos( $header, 'HTTP_' ) ? $header : '';
+	return isset( diluxone_users_ip_header_names()[ $header ] ) ? $header : '';
 }
 
 /**
