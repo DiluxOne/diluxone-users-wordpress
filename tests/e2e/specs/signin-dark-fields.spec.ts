@@ -94,11 +94,16 @@ test.describe('The sign-in form’s fields when the theme switches the scheme', 
 		const email = 'input[name="diluxone_users_email"]';
 		const pass = 'input[name="pwd"]';
 		const light = await paintOf(guest, email);
+		// The theme's own light ground, read before the switch: it is the
+		// theme's, not the plugin's, and core's default theme changes it
+		// between versions (white on 7.1, #fcfcfc on 7.2).
+		const lightGround = await guest.evaluate(() => getComputedStyle(document.body).backgroundColor);
+		expect(lightGround, 'the page starts light').not.toBe(DARK_GROUND);
 
 		for (const dark of [true, false]) {
 			await themeSwitch(guest, dark);
 			await expect.poll(() => guest.evaluate(() => getComputedStyle(document.body).backgroundColor), { message: 'the page took the switch' }).toBe(
-				dark ? DARK_GROUND : 'rgb(255, 255, 255)'
+				dark ? DARK_GROUND : lightGround
 			);
 
 			// The tokens are measured again on the switch; wait for the field to
