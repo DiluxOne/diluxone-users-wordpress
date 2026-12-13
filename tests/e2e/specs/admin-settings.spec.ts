@@ -25,6 +25,8 @@ import { ADMIN_STATE } from '../../../playwright.config';
 
 test.use({ storageState: ADMIN_STATE });
 
+const UNLOAD_POLICY = /^Permissions policy violation: unload is not allowed in this document\.$/;
+
 test.describe('Every settings screen renders', () => {
 	for (const { name, url } of adminTabs()) {
 		test(name, async ({ page }) => {
@@ -32,7 +34,11 @@ test.describe('Every settings screen renders', () => {
 
 			page.on('pageerror', (error) => problems.push(`JS: ${error.message}`));
 			page.on('console', (message) => {
-				if (message.type() === 'error') {
+				// WordPress's own TinyMCE (wp_editor(), on the account
+				// area's sections tab) adds an `unload` listener, and
+				// Chromium now refuses it by default and says so. The
+				// editor works without it; anything else still fails.
+				if (message.type() === 'error' && !UNLOAD_POLICY.test(message.text())) {
 					problems.push(`console: ${message.text()}`);
 				}
 			});
