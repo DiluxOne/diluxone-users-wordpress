@@ -11,7 +11,7 @@ For contribution rules (branch naming, commit conventions, PR workflow), see [`C
 | **Docker** (Docker Desktop on macOS/Windows or Docker Engine on Linux) | Runs `wp-env` (the local WordPress stack) and the PHP toolchain (PHPCS, PHPStan, Psalm, PHPUnit, WP-CLI) without installing matching PHP extensions on the host. |
 | **Node.js 22.13+** and **npm** | `wp-env` and Playwright (`npm install`, then `npx playwright install chromium` once for the end-to-end suites). |
 | **`make`** | Wraps every common task behind a short target. `make help` lists them. |
-| **`msgfmt`** (gettext) | Only for `make i18n-check`. |
+| **gettext** (`msgcat`, `msgmerge`, `msgfmt`) | For `make i18n` and `make i18n-check`, which pass the template through the organisation's `plugin-i18n.sh form`. |
 | **`gh`** (GitHub CLI) | Optional, for issues, pull requests and CI logs. |
 
 You do **not** need PHP installed on the host. Every PHP-based command runs inside an official Docker image, mounted as your host UID so `vendor/` doesn't end up root-owned. With a full PHP CLI locally (`dom`, `mbstring`, `xml`, `xmlwriter`, `libxml`, `openssl`, `json`, `fileinfo`, `tokenizer`), `make DOCKER=0 …` skips the images.
@@ -55,10 +55,10 @@ When `make env` finishes, open <http://localhost:8892> and log in with `admin` /
 | `make test-visual-network` / `make test-visual-network-update` | The same for Network Admin's screens and the network's differences on a site, on the tests site as a network. |
 | `make screenshots` | Retake the listing screenshots in `.wordpress-org/`. |
 | `make test-all` | Unit, integration (network and single site) and single-site end-to-end in one go. |
-| `make i18n` | `wp i18n make-pot`: refresh `languages/diluxone-users.pot`. |
+| `make i18n` | `wp i18n make-pot`, then `plugin-i18n.sh form` from DiluxOne/.github (cloned into `build/dx-central` when absent): refresh `languages/diluxone-users.pot` in the form that merges, so a run with no new string changes nothing. |
 | `make i18n-update` | Merge the refreshed `.pot` into every `.po`, keeping the translations. |
 | `make i18n-mo` | Compile every `languages/*.po` into its `.mo`. |
-| `make i18n-check` | Fail if any `.po` is malformed, has untranslated strings or fuzzy ones. |
+| `make i18n-check` | Fail if any `.po` is malformed, has untranslated strings or fuzzy ones, against a template made from today's code under `build/i18n/`; it writes nothing under `languages/`. |
 | `make dist` | Build `build/diluxone-users/`: the tree wordpress.org receives, under the slug, with `.distignore` applied. |
 | `make zip` | Package `build/diluxone-users.zip`, the file uploaded to wordpress.org for the first review. It refuses a dist with a file git does not track. |
 | `make plugin-check` / `make plugin-check-all` | wordpress.org's Plugin Check on the built dist, in a throwaway `wp-env` on ports 8894/8895 (errors only / with warnings). `make plugin-check-down` stops it. |
@@ -92,7 +92,7 @@ from the repository name:
 | Where | What |
 |---|---|
 | `Makefile` (`dist`, `zip`, `plugin-check`) | Builds `build/diluxone-users/`: WordPress and Plugin Check compare the text domain with the folder name. |
-| `Makefile` (`i18n`) | `--slug=diluxone-users --domain=diluxone-users`. |
+| `Makefile` (`i18n-pot`) | `--slug=diluxone-users --domain=diluxone-users`. |
 | `Makefile` (`deploy-test`) | Copies into `wp-content/plugins/diluxone-users/`, and the `.mo` files into `wp-content/languages/plugins/`. |
 | `.github/workflows/release.yml` | `slug: diluxone-users`, or the release targets an SVN path that does not exist. |
 | `.github/workflows/plugin-checks.yml` | `slug: diluxone-users` for the plugin checks, which build the shipped tree under that name before Plugin Check and i18n read it. |

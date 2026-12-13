@@ -1,5 +1,5 @@
 import { test, expect } from './support';
-import { buttonPaint, FLEX_MENU, menuBoxes } from '../support/menu';
+import { buttonPaint, dropDownBox, FLEX_MENU, HEADER_BAR, menuBoxes, THEME_DROPDOWN } from '../support/menu';
 import { freshEmail } from '../support/api';
 import { signedInContext } from '../support/refusals';
 import { NETWORK_URL } from '../../../playwright.network.config';
@@ -87,4 +87,98 @@ test.describe('The room between two of the plugin’s items on a site of the net
 			await hub.site.deleteUser(email);
 		}
 	});
+});
+
+test.describe('The person’s drop-down on a site of the network opens inside the window', () => {
+	for (const size of [
+		{ width: 1440, height: 900, dir: 'ltr' },
+		{ width: 1024, height: 768, dir: 'ltr' },
+		{ width: 1440, height: 900, dir: 'rtl' },
+	]) {
+		const where = 'rtl' === size.dir ? 'on RTL, at the window’s left edge' : 'at the window’s right edge';
+
+		test(`last in /alpha/’s header, ${where}, at ${size.width}px, it opens inside the window on hover and on keyboard focus`, async ({ browser, hub, alpha }) => {
+			const menu = await alpha.site.menu();
+			const email = freshEmail('net-menu-drop');
+			const password = 'e2e-Menu-Drop-1!';
+
+			// Photo only: the item is narrower than the drop-down, as it usually is.
+			await alpha.set({ diluxone_users_menu_location: menu.location, diluxone_users_menu_position: 'end', diluxone_users_menu_style: 'avatar' });
+			await hub.site.makeUser({ email, password });
+
+			const context = await signedInContext(browser, NETWORK_URL, email, password);
+
+			try {
+				const page = await context.newPage();
+
+				await page.setViewportSize({ width: size.width, height: size.height });
+				await page.goto(menu.url);
+
+				// The direction and the stand-in theme, put on the page, and put
+				// back if the page was replaced under the test (a network site's
+				// first visit can still be settling once `goto` returns): a run
+				// once measured the bar in neither, the person at 913px on RTL.
+				const dress = () =>
+					page.evaluate(
+						({ rtl, css }) => {
+							if (rtl) {
+								document.documentElement.setAttribute('dir', 'rtl');
+							}
+							if (!document.getElementById('diluxone-e2e-drop-down')) {
+								const style = document.createElement('style');
+								style.id = 'diluxone-e2e-drop-down';
+								style.textContent = css;
+								document.head.appendChild(style);
+							}
+						},
+						{ rtl: 'rtl' === size.dir, css: FLEX_MENU + THEME_DROPDOWN + HEADER_BAR }
+					);
+
+				const person = page.locator('nav.diluxone-e2e-menu li.diluxone-users-menu--person');
+
+				await expect
+					.poll(
+						async () => {
+							await dress();
+							const { items } = await menuBoxes(page);
+							const last = items[items.length - 1];
+
+							return { personLast: /diluxone-users-menu--person/.test(last.classes), edge: Math.round('rtl' === size.dir ? last.li.left : last.li.right) };
+						},
+						{ message: 'rtl' === size.dir ? 'the person last, at the window’s left edge' : 'the person last, at the window’s right edge' }
+					)
+					.toEqual({ personLast: true, edge: 'rtl' === size.dir ? 0 : size.width });
+
+				for (const how of ['on hover', 'on keyboard focus']) {
+					if ('on hover' === how) {
+						await person.locator('> a').hover();
+					} else {
+						await page.mouse.move(size.width / 2, size.height - 1);
+						await person.locator('> a').focus();
+					}
+
+					// Every edge inside the window, read until the drop-down has
+					// settled where the open state puts it.
+					await expect
+						.poll(
+							async () => {
+								const box = await dropDownBox(person);
+
+								return {
+									left: box.dropDown.left >= 0 ? 'inside' : box.dropDown.left,
+									top: box.dropDown.top >= 0 ? 'inside' : box.dropDown.top,
+									right: box.dropDown.right <= box.window.width ? 'inside' : box.dropDown.right,
+									bottom: box.dropDown.bottom <= box.window.height ? 'inside' : box.dropDown.bottom,
+								};
+							},
+							{ message: `${how}: every edge of the drop-down inside the window` }
+						)
+						.toEqual({ left: 'inside', top: 'inside', right: 'inside', bottom: 'inside' });
+				}
+			} finally {
+				await context.close();
+				await hub.site.deleteUser(email);
+			}
+		});
+	}
 });
