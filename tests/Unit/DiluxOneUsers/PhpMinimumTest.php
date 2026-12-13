@@ -71,12 +71,13 @@ class PhpMinimumTest extends TestCase {
 
 	/**
 	 * The plugin has released no version (readme.txt's 1.0.0 still opens with
-	 * `Unreleased.`), so nobody's site breaks and the fragment carries no
-	 * `Breaking changes:` line; it tells users the new minimum.
+	 * `Unreleased.`), so nobody's site breaks and the entry carries no
+	 * `Breaking changes:` line; the first release, written by hand with no
+	 * fragment left in `changelog.d/` (#240), tells users the minimum.
 	 */
 	public function test_the_changelog_names_the_minimum(): void {
-		$fragment = $this->read( 'changelog.d/274.md' );
-		$this->assertMatchesRegularExpression( '/^\* .*PHP ' . preg_quote( self::MINIMUM, '/' ) . '\b/', $fragment );
+		$this->assertSame( 1, preg_match( '/^= 1\.0\.0 =\n(.*?)(?=^= |\z)/ms', $this->read( 'readme.txt' ), $entry ) );
+		$this->assertMatchesRegularExpression( '/\bPHP ' . preg_quote( self::MINIMUM, '/' ) . '\b/', $entry[1] );
 	}
 
 	public function test_composer_resolves_for_the_minimum(): void {
