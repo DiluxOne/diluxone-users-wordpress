@@ -49,9 +49,18 @@ class ThemeMeasureSchemeTest extends IntegrationTestCase {
 		}
 	}
 
-	/** What the early script prints, inline, in the head; '' when it is not queued. */
-	private function early(): string {
+	/**
+	 * What the early script prints, inline, in the head; '' when it is not
+	 * queued. On a screen the plugin draws, so with its stylesheet queued.
+	 */
+	private function early( bool $drawn = true ): string {
 		$this->as_front_end();
+
+		if ( $drawn ) {
+			wp_register_style( 'diluxone-users', false, array(), '1' );
+			wp_enqueue_style( 'diluxone-users' );
+		}
+
 		diluxone_users_measure_early();
 
 		if ( ! wp_script_is( 'diluxone-users-theme-colors-early', 'enqueued' ) ) {
@@ -120,6 +129,12 @@ class ThemeMeasureSchemeTest extends IntegrationTestCase {
 
 		$this->assertSame( '', $this->early(), 'no early script' );
 		$this->assertFalse( $this->measurer(), 'no measurer' );
+	}
+
+	public function test_a_page_with_nothing_of_the_plugin_says_no_scheme(): void {
+		$this->theme_colors( true );
+
+		$this->assertSame( '', $this->early( false ), 'no early script where the plugin draws nothing' );
 	}
 
 	public function test_the_admin_says_no_scheme(): void {
