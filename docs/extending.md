@@ -1173,6 +1173,24 @@ what the site's pages measured for that scheme. A signal the site's own
 `wp_head` script sets wins. Only with Colours → the theme's: with the plugin's
 own colours there is no dark scheme to follow.
 
+### The page's scheme on `<html>`
+
+Wherever the colours are the theme's, the plugin says the scheme it decided by
+that rule on `<html>`, as `data-diluxone-users-scheme="dark"` or `"light"`:
+the early script in the head writes it before the first paint, and the
+measurer writes it again each time it measures (the device's scheme changing,
+the site's switch flipped on the page). A theme or an add-on can style against
+it:
+
+```css
+[data-diluxone-users-scheme="dark"] .my-addon-badge { background: #1f2229; }
+```
+
+The plugin's own use is the Google and Microsoft buttons with the style "Each
+brand's colour", which take each brand's official dark variant on a dark page.
+With the plugin's own colours the attribute is not there: there is one light
+palette, and the buttons stay white.
+
 ### Headings are the theme's
 
 There is no property here for the size of a heading, and there will not be
