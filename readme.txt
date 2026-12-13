@@ -3,7 +3,7 @@ Contributors: pablodiloreto
 Tags: users, login, passwordless, two-factor, account
 Requires at least: 6.2
 Tested up to: 7.2
-Requires PHP: 8.0
+Requires PHP: 8.3
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -44,9 +44,11 @@ Only the plugin's own screens appear, in the dashboard.
   close them, and, once you show it, each person's own list on their
   account's Security tab.
 * **Design**: the sign-in page left in your page, in a centred card or on a
-  screen of its own at an address you choose, and the colours from a short
-  palette that reads in light and dark (DiluxOne Users+ Pro adds the colours
-  from your theme), or no stylesheet at all, for a site that styles
+  screen of its own at an address you choose; the colours from your theme,
+  following it into its dark mode (the Google and Microsoft buttons turn to
+  their official dark ones), or from a short palette that reads in light and
+  dark, with the sizes and spacing; the person in the site's own menu, their
+  account a drop-down away; or no stylesheet at all, for a site that styles
   everything itself.
 * **An activity log** of its own, off until you tick what to record: who
   signed in, who was refused and what changed. It records IP addresses; see

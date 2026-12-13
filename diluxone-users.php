@@ -10,7 +10,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       diluxone-users
  * Requires at least: 6.2
- * Requires PHP:      8.0
+ * Requires PHP:      8.3
  * Network:           true
  *
  * @package DiluxOneUsers

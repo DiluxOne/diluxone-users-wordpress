@@ -326,6 +326,10 @@ function diluxone_users_option_defaults_own(): array {
 		// ── Appearance ────────────────────────────────────────────────
 		// The plugin stylesheet. Off, the site styles the diluxone-users-* classes.
 		'diluxone_users_styles'                => 1,
+		// Where the colours come from while the stylesheet is on: 1, the
+		// theme's palette (and what the theme paints, measured where the
+		// palette is silent), or 0, the plugin's own with the accent below.
+		'diluxone_users_colors_theme'          => 1,
 		// How the site says it is dark: 'device', the visitor's system
 		// (`prefers-color-scheme`), or 'site', its own switch, written in the
 		// two below as where it goes and what it is: `html .is-dark`,

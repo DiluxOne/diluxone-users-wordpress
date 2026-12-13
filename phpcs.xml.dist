@@ -3,7 +3,7 @@
     <description>
         WordPress Coding Standards configuration for the DiluxOne Users+ plugin.
         Strict mode — runs the full WordPress ruleset (Core + Docs + Extra) plus
-        PHP 8.0+ compatibility checks. No baseline.
+        PHP 8.3+ compatibility checks. No baseline.
     </description>
 
     <!-- Files / paths to scan -->
@@ -48,7 +48,7 @@
 
          WPCS pide un @param por cada parámetro. La regla viene de cuando PHP
          no tenía tipos: el docblock era el único lugar donde decir que algo
-         era un `int`. Este plugin declara PHP 8.0 como mínimo y tipa las
+         era un `int`. Este plugin declara PHP 8.3 como mínimo y tipa las
          firmas de verdad —`function diluxone_users_field_editable( array $field, int
          $user_id ): bool`— así que el @param repetiría lo que el intérprete
          ya verifica, y con la desventaja de que un docblock puede quedar
@@ -152,7 +152,7 @@
     <!-- Plugin minimum WordPress version -->
     <config name="minimum_supported_wp_version" value="6.0"/>
 
-    <!-- PHP compatibility: must run cleanly on PHP 8.0 and up -->
-    <config name="testVersion" value="8.0-"/>
+    <!-- PHP compatibility: must run cleanly on PHP 8.3 and up -->
+    <config name="testVersion" value="8.3-"/>
     <rule ref="PHPCompatibilityWP"/>
 </ruleset>

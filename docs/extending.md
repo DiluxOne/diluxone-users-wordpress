@@ -1089,6 +1089,13 @@ drawn as a button adds `diluxone-users-menu--button` and `--filled` or
 `diluxone-users-menu--own` on the item with the site's own. With a position or
 a spacing chosen, the first of the plugin's top-level items carries
 `diluxone-users-menu--first` and each after it `diluxone-users-menu--next`.
+While it is open (hover, keyboard focus, `.focus` or a toggle's
+`aria-expanded="true"`), the person's own `> .sub-menu` is aligned to the
+item's inline end (`inset-inline-start:auto;inset-inline-end:0`, with
+`!important`), so it opens toward the inside of the page and mirrors on RTL; a
+theme that wants it elsewhere sets both insets with `!important` on a more
+specific selector, such as `.site-header li.diluxone-users-menu--person:hover >
+.sub-menu`.
 
 The last two are also asked from the admin — Design → Your brand — so a site
 that is not writing CSS at all still gets them. Everything on this page can be
@@ -1110,14 +1117,18 @@ Set them wherever you like — `:root`, the page, the block:
 
 ### The theme's colours
 
-The plugin alone paints itself with its own palette and the accent chosen on
-Design → Your brand, light and dark. Taking the palette from the active theme
-instead is Users+ Pro's "From your theme", drawn there as a disabled preview
-(`design/brand/theme`); an add-on turns it on through the filter
-`diluxone_users_colors_from_theme` (below), and everything this section
-describes, the measuring and the dark signal included, runs only then. It
-reads what the theme publishes in its `theme.json`, through `wp_get_global_settings()`, and maps it
-onto `--diluxone-users-accent` and the rest.
+Taking the palette from the active theme is the free plugin's own: "From your
+theme" on Design → Your brand, the answer a new install starts with, stored as
+`diluxone_users_colors_theme` (1, or 0 for "The plugin's own colours", its
+own palette and the accent chosen there, light and dark; a hub setting on a
+network). A site that had Users+ Pro's `diluxone_users_pro_colors_theme`
+keeps its answer: it is carried over once, on `init`, while the free key has
+never been written. The filter `diluxone_users_colors_from_theme` (below) is
+given the stored answer and can force it either way, and everything this
+section describes, the measuring and the dark signal included, runs only
+while it is true. It reads what the theme publishes in its `theme.json`,
+through `wp_get_global_settings()`, and maps it onto `--diluxone-users-accent`
+and the rest.
 
 Which colour plays which part is asked and not assumed. A theme whose slugs
 follow the names WordPress suggests — `base`, `contrast`, `primary`, `accent`
@@ -1172,6 +1183,24 @@ attribute set), so the theme's own CSS keyed on it applies, and paints it with
 what the site's pages measured for that scheme. A signal the site's own
 `wp_head` script sets wins. Only with Colours → the theme's: with the plugin's
 own colours there is no dark scheme to follow.
+
+### The page's scheme on `<html>`
+
+Wherever the colours are the theme's, the plugin says the scheme it decided by
+that rule on `<html>`, as `data-diluxone-users-scheme="dark"` or `"light"`:
+the early script in the head writes it before the first paint, and the
+measurer writes it again each time it measures (the device's scheme changing,
+the site's switch flipped on the page). A theme or an add-on can style against
+it:
+
+```css
+[data-diluxone-users-scheme="dark"] .my-addon-badge { background: #1f2229; }
+```
+
+The plugin's own use is the Google and Microsoft buttons with the style "Each
+brand's colour", which take each brand's official dark variant on a dark page.
+With the plugin's own colours the attribute is not there: there is one light
+palette, and the buttons stay white.
 
 ### Headings are the theme's
 
@@ -1497,8 +1526,7 @@ where the add-on saves what it drew.
 | `fields/missing/ask` | A disabled tick box on User fields › After sign-in: asking an account for the required fields it has no answer for, right after it signs in. |
 | `fields/missing/skip` | A disabled tick box after it on User fields › After sign-in: letting them skip that step. |
 | `account/sections/more` | A disabled "Add a section" button beside the heading on Account › Sections, where `diluxone_users_account_sections_head` draws Pro's real one. |
-| `design/brand/theme` | A disabled radio after the two answers to where the look comes from on Design › Your brand: "From your theme", the plugin painted with the theme's colours. |
-| `design/brand/color-map` | The rows right after "From your theme" on Design › Your brand, while the theme publishes a palette, their selects disabled: which colour of the theme's palette does what. `diluxone_users_design_theme_colors` ( `$palette` ) fires after them, whether they are drawn or not. |
+| `design/brand/color-map` | The rows right after the answers to where the look comes from on Design › Your brand, while the theme publishes a palette, their selects disabled: which colour of the theme's palette does what. `diluxone_users_design_theme_colors` ( `$palette` ) fires after them, whether they are drawn or not. |
 
 ### The behaviours Users+ Pro brings back
 
@@ -1515,7 +1543,7 @@ gets, and the plugin stores nothing for it and names no setting of Pro's.
 | `diluxone_users_handle_locked` | `( bool $locked, int $user_id )` | false: a public name can always change. True, once a name is chosen, disables the box, refuses a change sent anyway and says "Your public name cannot be changed."; somebody with no name yet can still choose one. |
 | `diluxone_users_ask_missing` | `( bool $ask )` | false: a sign-in sends an account missing a required field straight to where it was going; true sends it first to the step on the account page (see Required fields missing after a sign-in). |
 | `diluxone_users_ask_missing_skippable` | `( bool $skip, int $user_id )` | true: the step ends in a "Skip for now" link to where they were going. False draws a "Sign out" link in its place, so the step always has a way out; keeping the person on the step until it is done is the add-on's. |
-| `diluxone_users_colors_from_theme` | `( bool $theme )` | false: the plugin paints itself with its own palette and the accent chosen on Design › Your brand, light and dark; true takes the theme's colours, measured where the palette cannot say them (see The theme's colours). |
+| `diluxone_users_colors_from_theme` | `( bool $theme )` | The answer stored on Design › Your brand (`diluxone_users_colors_theme`, true on a new install): true takes the theme's colours, measured where the palette cannot say them (see The theme's colours); false paints the plugin with its own palette and the accent chosen there, light and dark. An add-on or a site forces it either way. |
 | `diluxone_users_sso_role_allowed` | `( bool $allowed, int $user_id, string $context )` | true: every role may sign in with a social account. `$context` is `account` for an existing account, or `register` (with `$user_id` 0) for one about to be created with `diluxone_users_register_role()`; false there creates no account and logs `register_role`. |
 
 ## The emergency switch

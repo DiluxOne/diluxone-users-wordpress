@@ -87,13 +87,32 @@ class ProSeamsSaveTest extends IntegrationTestCase {
 		$this->assertSame( array_keys( $before ), array_keys( wp_load_alloptions() ), 'the plugin stored nothing' );
 	}
 
-	public function test_the_theme_answer_an_add_on_posts_is_the_plugins_own_stylesheet(): void {
+	public function test_the_theme_answer_is_the_plugins_own_stylesheet_and_its_colour_setting(): void {
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
 		$this->postPanel( DILUXONE_USERS_DESIGN, array( 'diluxone_users_look' => 'theme' ) );
 		ob_start();
 		diluxone_users_design_brand_save();
 		ob_end_clean();
 
 		$this->assertSame( 1, (int) diluxone_users_option( 'diluxone_users_styles' ), 'the stylesheet stays on' );
-		$this->assertFalse( get_option( 'diluxone_users_colors' ), 'and nothing of the add-on’s is stored by the plugin' );
+		$this->assertSame( 1, (int) diluxone_users_option( 'diluxone_users_colors_theme' ), 'the theme’s colours, the plugin’s own setting (#255)' );
+		$this->assertFalse( get_option( 'diluxone_users_colors' ), 'and nothing under the key of before #188' );
+	}
+
+	public function test_the_site_writes_it_keeps_the_colour_answer(): void {
+		diluxone_users_update_option( 'diluxone_users_colors_theme', 0 );
+		$this->postPanel( DILUXONE_USERS_DESIGN, array( 'diluxone_users_look' => 'site' ) );
+		ob_start();
+		diluxone_users_design_brand_save();
+		ob_end_clean();
+
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_styles' ), 'the stylesheet off' );
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_colors_theme' ), 'the colours as they were' );
+
+		$this->postPanel( DILUXONE_USERS_DESIGN, array( 'diluxone_users_look' => 'nonsense' ) );
+		ob_start();
+		diluxone_users_design_brand_save();
+		ob_end_clean();
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_colors_theme' ), 'an answer that is none of the three writes no colour' );
 	}
 }

@@ -11,7 +11,7 @@ For contribution rules (branch naming, commit conventions, PR workflow), see [`C
 | **Docker** (Docker Desktop on macOS/Windows or Docker Engine on Linux) | Runs `wp-env` (the local WordPress stack) and the PHP toolchain (PHPCS, PHPStan, Psalm, PHPUnit, WP-CLI) without installing matching PHP extensions on the host. |
 | **Node.js 22.13+** and **npm** | `wp-env` and Playwright (`npm install`, then `npx playwright install chromium` once for the end-to-end suites). |
 | **`make`** | Wraps every common task behind a short target. `make help` lists them. |
-| **`msgfmt`** (gettext) | Only for `make i18n-check`. |
+| **gettext** (`msgcat`, `msgmerge`, `msgfmt`) | For `make i18n` and `make i18n-check`, which pass the template through the organisation's `plugin-i18n.sh form`. |
 | **`gh`** (GitHub CLI) | Optional, for issues, pull requests and CI logs. |
 
 You do **not** need PHP installed on the host. Every PHP-based command runs inside an official Docker image, mounted as your host UID so `vendor/` doesn't end up root-owned. With a full PHP CLI locally (`dom`, `mbstring`, `xml`, `xmlwriter`, `libxml`, `openssl`, `json`, `fileinfo`, `tokenizer`), `make DOCKER=0 …` skips the images.
@@ -42,9 +42,9 @@ When `make env` finishes, open <http://localhost:8892> and log in with `admin` /
 | `make stan` | PHPStan level 8, no baseline. |
 | `make psalm` | Psalm taint analysis (XSS / SQLi / RCE). |
 | `make test` / `make test-unit` | The unit suite, on the composer image's PHP (the newest). |
-| `make test-unit-min` | The unit suite on PHP 8.0, the oldest the plugin supports, as CI runs it: without the analysis tools, in a vendor of its own under `build/unit-min/`. |
+| `make test-unit-min` | The unit suite on PHP 8.3, the oldest the plugin supports, as CI runs it: without the analysis tools, in a vendor of its own under `build/unit-min/`. |
 | `make check` | The fast gates: lint + stan + psalm + unit tests. |
-| `make pre-pr` | Everything the pull request and the merge queue run, one after the other, stopping at the first failure: the fast gates, the unit suite on PHP 8.0, the translations (complete and in the form that merges), the design system's stylelint on the CSS this branch changes, the review rules, Plugin Check, integration on a single site and on a network, and both end-to-end suites. It needs nothing started before it: it installs what a fresh clone lacks and starts and stops the wp-env sites. Run it last, before the pull request. |
+| `make pre-pr` | Everything the pull request and the merge queue run, one after the other, stopping at the first failure: the fast gates, the unit suite on PHP 8.3, the translations (complete and in the form that merges), the design system's stylelint on the CSS this branch changes, the review rules, Plugin Check, integration on a single site and on a network, and both end-to-end suites. It needs nothing started before it: it installs what a fresh clone lacks and starts and stops the wp-env sites. Run it last, before the pull request. |
 | `make test-integration` | The integration suite on a network, in the tests site's container. Run `make env-multisite` first. |
 | `make test-integration-single` | The same suite on a single site, in a throwaway `wp-env` under `build/integration-single/` (ports 8886/8887) that it starts itself. `make test-integration-single-down` stops it, `make test-integration-single-clean` destroys it. |
 | `make test-integration-all` | Both: `make env-multisite`, the network run, then the single-site run. What CI runs, and what to run before pushing. |
@@ -55,10 +55,10 @@ When `make env` finishes, open <http://localhost:8892> and log in with `admin` /
 | `make test-visual-network` / `make test-visual-network-update` | The same for Network Admin's screens and the network's differences on a site, on the tests site as a network. |
 | `make screenshots` | Retake the listing screenshots in `.wordpress-org/`. |
 | `make test-all` | Unit, integration (network and single site) and single-site end-to-end in one go. |
-| `make i18n` | `wp i18n make-pot`: refresh `languages/diluxone-users.pot`. |
+| `make i18n` | `wp i18n make-pot`, then `plugin-i18n.sh form` from DiluxOne/.github (cloned into `build/dx-central` when absent): refresh `languages/diluxone-users.pot` in the form that merges, so a run with no new string changes nothing. |
 | `make i18n-update` | Merge the refreshed `.pot` into every `.po`, keeping the translations. |
 | `make i18n-mo` | Compile every `languages/*.po` into its `.mo`. |
-| `make i18n-check` | Fail if any `.po` is malformed, has untranslated strings or fuzzy ones. |
+| `make i18n-check` | Fail if any `.po` is malformed, has untranslated strings or fuzzy ones, against a template made from today's code under `build/i18n/`; it writes nothing under `languages/`. |
 | `make dist` | Build `build/diluxone-users/`: the tree wordpress.org receives, under the slug, with `.distignore` applied. |
 | `make zip` | Package `build/diluxone-users.zip`, the file uploaded to wordpress.org for the first review. It refuses a dist with a file git does not track. |
 | `make plugin-check` / `make plugin-check-all` | wordpress.org's Plugin Check on the built dist, in a throwaway `wp-env` on ports 8894/8895 (errors only / with warnings). `make plugin-check-down` stops it. |
@@ -71,7 +71,7 @@ When `make env` finishes, open <http://localhost:8892> and log in with `admin` /
 The `wp-env` setup is in [`.wp-env.json`](../.wp-env.json):
 
 - **WordPress core**: latest stable.
-- **PHP**: 8.2.
+- **PHP**: 8.5.
 - **Ports**: the dev site on 8892 and the tests site on 8893, so this stack can run beside another plugin's on the default 8888/8889. Plugin Check uses 8894/8895, and the single-site integration environment 8886/8887.
 - **Plugin**: this repository, plus the end-to-end mu-plugin mapped into `wp-content/mu-plugins/`.
 - **Debug mode**: `WP_DEBUG`, `WP_DEBUG_LOG` and `SCRIPT_DEBUG` on, `WP_DEBUG_DISPLAY` off, so errors go to `wp-content/debug.log` instead of the page.
@@ -92,7 +92,7 @@ from the repository name:
 | Where | What |
 |---|---|
 | `Makefile` (`dist`, `zip`, `plugin-check`) | Builds `build/diluxone-users/`: WordPress and Plugin Check compare the text domain with the folder name. |
-| `Makefile` (`i18n`) | `--slug=diluxone-users --domain=diluxone-users`. |
+| `Makefile` (`i18n-pot`) | `--slug=diluxone-users --domain=diluxone-users`. |
 | `Makefile` (`deploy-test`) | Copies into `wp-content/plugins/diluxone-users/`, and the `.mo` files into `wp-content/languages/plugins/`. |
 | `.github/workflows/release.yml` | `slug: diluxone-users`, or the release targets an SVN path that does not exist. |
 | `.github/workflows/plugin-checks.yml` | `slug: diluxone-users` for the plugin checks, which build the shipped tree under that name before Plugin Check and i18n read it. |

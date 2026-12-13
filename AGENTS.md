@@ -124,7 +124,7 @@ ruleset) and this repository adds its own checks (`plugin-checks.yml`).
 ```bash
 make pre-pr              # everything the pull request and the merge queue run, from a fresh clone (long)
 make check               # PHPCS, PHPStan level 8, Psalm taint, unit tests
-make test-unit-min       # the unit suite on PHP 8.0, the minimum
+make test-unit-min       # the unit suite on PHP 8.3, the minimum
 make env-multisite       # after make env: the tests site as a network
 make test-integration    # the integration suite, on that network
 make test-integration-single  # the same suite on a single site (throwaway wp-env, 8886)
@@ -180,7 +180,7 @@ a change:
 - **Never** bump the version markers.
 - **Never** commit secrets: no `.env*`, no OAuth client secrets, no SVN
   password, no real person's data.
-- **PHP 8.0 and WordPress 6.2** are the minimums; the runtime has no Composer
+- **PHP 8.3 and WordPress 6.2** are the minimums; the runtime has no Composer
   dependencies and `vendor/` never ships.
 - **The plugin knows nothing about other plugins.** What belongs to a course,
   a membership or a forum enters through a filter or a shortcode

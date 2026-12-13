@@ -185,6 +185,22 @@ is ever wiped. Two mechanisms, and between them a run leaves no trace:
 Every account the suite makes carries the `@e2e.test` domain, and the teardown
 deletes all of them. Nothing else on the site has that domain.
 
+### Offline, on every machine
+
+Test first runs the browser with no way out to the internet on purpose, while a
+laptop and the merge queue have one, so a page that asks an outside host for
+something (Gravatar, s.w.org) would pass in one and fail in the other. Every
+browser context the suites open, the `page` fixture's and every one a spec
+opens with `browser.newContext()`, refuses any request whose host is not the
+site's own (`localhost`, `127.0.0.1`, the wp-env ports, the network suite's mapped domain): `support/offline.ts`,
+which both suites' fixtures and setups build on. A browser-error collector lets
+a refused load through only when its address is outside the site
+(`outsideLoadFailure()`), and writes that address to the test's output
+(`noteOutsideLoad()`); a failed load from the site itself, a JS error and any
+other console error still fail. `specs/offline.spec.ts` and
+`network/offline.spec.ts` hold the guard. Avatars stay on: the plugin's own
+avatar feature is part of what the suites look at.
+
 ### Writing a test here
 
 - **Locators point at markup, never at sentences.** The site this runs against
