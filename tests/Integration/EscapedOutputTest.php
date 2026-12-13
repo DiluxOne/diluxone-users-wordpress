@@ -14,7 +14,11 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\MarkupAssertions;
+
 class EscapedOutputTest extends IntegrationTestCase {
+
+	use MarkupAssertions;
 
 	/** @var string[] What was handed to wp_kses() with the plugin's list. */
 	private array $seen = array();
@@ -112,22 +116,33 @@ class EscapedOutputTest extends IntegrationTestCase {
 		$img = wp_kses( (string) get_avatar( $user, 64 ), diluxone_users_avatar_tags(), diluxone_users_avatar_protocols() );
 
 		if ( false !== strpos( (string) get_avatar_url( $user ), 'data:image/svg+xml' ) ) {
-			$this->assertStringContainsString( "src='data:image/svg+xml", $img, 'The drawn avatar is printed, not emptied' );
+			$this->assertStringStartsWith( 'data:image/svg+xml', $this->assertHasElement( $img, 'img', array( 'src' => true ) )->getAttribute( 'src' ), 'The drawn avatar is printed, not emptied' );
 		}
 
-		$this->assertSame(
-			'<img src="x">',
-			wp_kses( '<img src="x" onerror="alert(1)"><a href="data:text/html,x">', diluxone_users_avatar_tags(), diluxone_users_avatar_protocols() ),
-			'An image and nothing else: no handler, no link'
-		);
+		$kept = wp_kses( '<img src="x" onerror="alert(1)"><a href="data:text/html,x">', diluxone_users_avatar_tags(), diluxone_users_avatar_protocols() );
+
+		$this->assertSameMarkup( '<img src="x">', $kept, 'An image and nothing else' );
+		$this->assertHasElement( $kept, 'img', array( 'src' => 'x' ) );
+		$this->assertNoHandler( $kept, 'no handler' );
+		$this->assertNoElement( $kept, 'a', array(), 'no link' );
 	}
 
 	public function test_the_list_keeps_scripts_out(): void {
-		$this->assertSame(
-			'<button type="button">x</button>alert(1)',
-			wp_kses( '<button type="button" onclick="alert(1)">x</button><script>alert(1)</script>', diluxone_users_allowed_html() )
-		);
-		$this->assertStringNotContainsString( 'javascript:', wp_kses( '<a href="javascript:alert(1)">x</a>', diluxone_users_allowed_html() ) );
+		$html = wp_kses( '<button type="button" onclick="alert(1)">x</button><script>alert(1)</script>', diluxone_users_allowed_html() );
+
+		// Whether the script's text stays as inert text (up to WordPress 7.1)
+		// or goes with it (from 7.2), the button is kept whole and no script
+		// and no handler is left.
+		$this->assertMarkupContains( '<button type="button">x</button>', $html );
+		$this->assertNoElement( $html, 'script' );
+		$this->assertNoHandler( $html );
+
+		$link = wp_kses( '<a href="javascript:alert(1)">x</a>', diluxone_users_allowed_html() );
+		$this->assertStringNotContainsString( 'javascript:', $link );
+
+		foreach ( self::markup_elements( $link, 'a' ) as $a ) {
+			$this->assertStringNotContainsString( 'javascript:', strtolower( $a->getAttribute( 'href' ) ), 'the address, as a browser reads it' );
+		}
 	}
 
 	/** What a hostile value looks like: a tag, and an attribute breaking out of its quotes. */
@@ -137,6 +152,13 @@ class EscapedOutputTest extends IntegrationTestCase {
 	private function assert_nothing_hostile( string $html, string $where ): void {
 		$this->assertStringNotContainsString( '<script>alert(9)', $html, $where . ': a script tag' );
 		$this->assertStringNotContainsString( 'onmouseover="alert(9)"', $html, $where . ': a handler' );
+
+		// The same, as a browser reads it, whatever the quoting or the order.
+		foreach ( self::markup_elements( $html, 'script' ) as $script ) {
+			$this->assertStringNotContainsString( 'alert(9)', $script->textContent, $where . ': a script tag' );
+		}
+
+		$this->assertNoElement( $html, '*', array( 'onmouseover' => true ), $where . ': a handler' );
 	}
 
 	/**
@@ -340,22 +362,8 @@ class EscapedOutputTest extends IntegrationTestCase {
 		$this->assertSame( array(), array_values( array_unique( $lost ) ), 'wp_kses() took these out' );
 	}
 
-	/** The markup as a browser would read it: quoting, entities and stray spaces in an attribute no longer matter. */
+	/** The markup as a browser would read it: quoting, entities, the order of the attributes and stray spaces in one no longer matter. */
 	private function document( string $html ): string {
-		$dom      = new \DOMDocument();
-		$previous = libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?><div id="du-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
-		libxml_clear_errors();
-		libxml_use_internal_errors( $previous );
-
-		foreach ( ( new \DOMXPath( $dom ) )->query( '//*' ) ?: array() as $element ) {
-			if ( $element instanceof \DOMElement ) {
-				foreach ( iterator_to_array( $element->attributes ?? array() ) as $attribute ) {
-					$element->setAttribute( $attribute->name, trim( $attribute->value ) );
-				}
-			}
-		}
-
-		return (string) $dom->saveHTML();
+		return self::canonical_markup( $html );
 	}
 }

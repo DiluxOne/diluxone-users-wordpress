@@ -11,10 +11,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class RegistrationScreenTest extends IntegrationTestCase {
 
 	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** @var array<string, mixed> The admin menu's globals before the test. */
 	private array $menu_globals = array();
@@ -116,9 +118,10 @@ class RegistrationScreenTest extends IntegrationTestCase {
 	 * @return array<int, string>
 	 */
 	private function rows( string $html ): array {
-		preg_match_all( '#<th scope="row" class="diluxone-users-summary__what">([^<]+)</th>#', $html, $found );
-
-		return array_map( 'html_entity_decode', $found[1] );
+		return array_map(
+			static fn( \DOMElement $th ): string => $th->textContent,
+			self::markup_elements( $html, 'th', array( 'scope' => 'row', 'class' => 'diluxone-users-summary__what' ) )
+		);
 	}
 
 	public function test_c4_registrations_summary_and_rail_speak_only_of_registration(): void {
@@ -229,6 +232,18 @@ class RegistrationScreenTest extends IntegrationTestCase {
 		$this->assertSame( get_admin_url( diluxone_users_hub_site_id(), 'admin.php?page=diluxone-users-register&tab=who' ), $to );
 	}
 
+	/**
+	 * Network Admin has no Access screen, so WordPress stops the old address
+	 * before admin_init: up to 7.1 as a page refused (admin_page_access_denied),
+	 * since 7.2 as a page that does not exist (wp_admin_page_not_found). The
+	 * redirect is asked on both, or 7.2 answers the bookmark with a 404.
+	 */
+	public function test_c5_the_old_address_is_asked_where_wordpress_stops_a_page_it_does_not_have(): void {
+		foreach ( array( 'admin_page_access_denied', 'wp_admin_page_not_found' ) as $hook ) {
+			$this->assertSame( 10, has_action( $hook, 'diluxone_users_register_old_address' ), $hook );
+		}
+	}
+
 	public function test_c5_every_other_address_stays_where_it_is(): void {
 		$this->the_admin();
 
@@ -258,7 +273,7 @@ class RegistrationScreenTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_nobody_registers_notice', 'fields' );
 
-		$this->assertStringContainsString( 'page=diluxone-users-register&amp;tab=who">Open a door →</a>', $html );
+		$this->assertHasElement( $html, 'a', array( 'href' => diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'who' ) ) ), 'Open a door →' );
 		$this->assertStringNotContainsString( 'tab=register', $html );
 	}
 }

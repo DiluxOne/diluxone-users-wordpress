@@ -15,10 +15,12 @@
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverAdminSupport;
+use Tests\Integration\Support\MarkupAssertions;
 
 class CoverAdminFieldsTest extends IntegrationTestCase {
 
 	use CoverAdminSupport;
+	use MarkupAssertions;
 
 	/** @var array<int, array{0: string, 1: callable, 2: int}> Filters the test added, taken out after it. */
 	private array $filters = array();
@@ -402,7 +404,7 @@ class CoverAdminFieldsTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'No fields yet.', $html );
 		$this->assertStringContainsString( 'registration closed', $html );
 		$this->assertStringContainsString( 'Open a door', $html );
-		$this->assertStringContainsString( 'page=diluxone-users-register&amp;tab=who', $html );
+		$this->assertHasElement( $html, 'a', array( 'href' => diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'who' ) ) ) );
 
 		$html = $this->draw( 'diluxone_users_nobody_registers_notice', 'register' );
 		$this->assertStringContainsString( 'The fields it is about', $html );
@@ -429,7 +431,7 @@ class CoverAdminFieldsTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'name="diluxone_users_field_nonce"', $html );
 		$this->assertStringContainsString( 'value="diluxone_users_shirt"', $html );
 		$this->assertStringContainsString( 'it cannot change', $html );
-		$this->assertMatchesRegularExpression( '/name="diluxone_users_field\[options\]"[^>]*>\s*S\nM/', $html, 'the values, one per line' );
+		$this->assertMatchesRegularExpression( '/^\s*S\nM/', $this->assertHasElement( $html, 'textarea', array( 'name' => 'diluxone_users_field[options]' ) )->textContent, 'the values, one per line' );
 		$this->assertStringContainsString( 'value="4"', $html, 'how many times' );
 		$this->assertStringContainsString( 'Save field', $html );
 		$this->assertStringNotContainsString( 'it keeps its type and cannot be deleted', $html );
@@ -475,7 +477,7 @@ class CoverAdminFieldsTest extends IntegrationTestCase {
 		$this->where_network_screens_are();
 		$this->the_admin();
 		$html = $this->draw( 'diluxone_users_screen_field_edit', 'diluxone_users_team' );
-		$this->assertMatchesRegularExpression( '/<input\s+type="checkbox"\s+name="diluxone_users_field\[mobile\]"\s+value="1"[^>]*checked/', $html, 'and drawn ticked' );
+		$this->assertHasElement( $html, 'input', array( 'type' => 'checkbox', 'name' => 'diluxone_users_field[mobile]', 'value' => '1', 'checked' => true ), null, 'and drawn ticked' );
 		$this->assertStringContainsString( 'It is a mobile', $html );
 
 		diluxone_users_field_save(
