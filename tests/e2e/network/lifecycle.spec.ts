@@ -15,12 +15,32 @@ import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.co
  * asks for the ones added after: a notice nobody sees is still a notice.
  */
 
+/**
+ * Core's warning when it cannot reach WordPress.org, from whichever of its
+ * functions asked (translations_api(), wp_update_plugins(),
+ * wp_update_themes(), …): anchored on the log prefix, a function name and
+ * core's message, so no line of the plugin's can match it.
+ */
+const CORE_OFFLINE = /^\[[^\]]+\] PHP Warning:\s+[A-Za-z_][A-Za-z0-9_]*\(\): An unexpected error occurred\. Something may be wrong with WordPress\.org or this server/;
+
+/** The lines of debug.log that are not core failing to reach WordPress.org. */
+const notCoreOffline = (lines: string[]) => lines.filter((line) => !CORE_OFFLINE.test(line));
+
 test.describe('A site made after the plugin was switched on for the network', () => {
 	test('works from its public pages before anybody opens its dashboard, and logs nothing', async ({ page, hub }) => {
 		const slug = `e2e-new-${Date.now().toString(36)}`;
 		const before = debugLogLines();
 
 		wp(['site', 'create', `--slug=${slug}`, `--title=Newborn`, '--porcelain']);
+
+		// While `wp site create` builds the site, core asks WordPress.org for
+		// translations and, on a machine with no way out to it (the runner the
+		// "Test first" check uses), logs that it could not; core asks again
+		// while the newborn site's pages are opened. That line is core's, and
+		// only that one is let through, from the creation and after it;
+		// every other line still fails the test.
+		const created = debugLogLines();
+		const creation = notCoreOffline(debugLogSince(before));
 
 		try {
 			const url = `${NETWORK_URL}/${slug}/`;
@@ -54,7 +74,8 @@ test.describe('A site made after the plugin was switched on for the network', ()
 			await page.goto(`${hub.pages.account.url.replace(/\/?$/, '/')}details/`);
 			await expect(page.locator('form').filter({ has: page.locator('input[name="action"][value="diluxone_users_fields_save"]') })).toBeVisible();
 
-			expect(debugLogSince(before), 'the newborn site wrote to debug.log').toEqual([]);
+			expect(creation, 'creating the newborn site wrote to debug.log').toEqual([]);
+			expect(notCoreOffline(debugLogSince(created)), 'the newborn site wrote to debug.log').toEqual([]);
 		} finally {
 			wp(['site', 'delete', `--slug=${slug}`, '--yes']);
 		}
@@ -130,9 +151,10 @@ test.describe('Switching the plugin off and on', () => {
 			}
 
 			// WP-CLI, which this test uses to write /alpha/'s list, writes its
-			// own deprecations to the same log; those are the tool's, not the
-			// plugin's.
-			const plugin = debugLogSince(before).filter((line) => !line.includes('phar:///usr/local/bin/wp'));
+			// own deprecations to the same log, and core, with no way out to
+			// WordPress.org, logs that its update checks could not reach it;
+			// those are the tool's and core's, not the plugin's.
+			const plugin = notCoreOffline(debugLogSince(before)).filter((line) => !line.includes('phar:///usr/local/bin/wp'));
 
 			expect(plugin, 'switching the plugin off and on wrote to debug.log').toEqual([]);
 		} finally {
