@@ -87,11 +87,9 @@ function diluxone_users_2fa_save(): bool {
 	diluxone_users_panel_allowed();
 
 	/*
-	 * Only what the form asked. Nothing chosen under "when it is asked for"
-	 * — a fresh install, saved before anybody picked — is not a choice of
-	 * "optional", and the two groups under it wait for that answer: while
-	 * it is off or unset they are drawn disabled, and a disabled control
-	 * sends nothing. A key that did not arrive keeps what it had. The tick
+	 * Only what the form asked. The two groups under "when it is asked for"
+	 * wait for it to be on: while it is off they are drawn disabled, and a
+	 * disabled control sends nothing. A key that did not arrive keeps what it had. The tick
 	 * boxes leave a line saying they were drawn (diluxone_users_ui_choice()),
 	 * disabled with them, which is how "none ticked" is told from "not
 	 * asked".
@@ -173,15 +171,6 @@ function diluxone_users_2fa_save(): bool {
 function diluxone_users_2fa_link_today(): array {
 	$mode = (string) diluxone_users_option( 'diluxone_users_2fa_mode' );
 
-	// Nobody decided whether there is a second step: there is none, as
-	// WordPress has it, and that is not a thing somebody turned off.
-	if ( ! diluxone_users_option_is_set( 'diluxone_users_2fa_mode' ) ) {
-		return array(
-			'state' => 'unset',
-			'line'  => __( 'Nothing is asked: there is no second step on this site, as WordPress has it, until one is chosen.', 'diluxone-users' ),
-		);
-	}
-
 	if ( 'off' === $mode ) {
 		return array(
 			'state' => 'off',
@@ -213,11 +202,6 @@ function diluxone_users_2fa_link_today(): array {
  * word says, and the state underneath it stays the plugin's own.
  */
 function diluxone_users_2fa_link_word( string $state ): string {
-	// Not configured is a word of its own, and the pill's.
-	if ( 'unset' === $state ) {
-		return '';
-	}
-
 	return 'active' === $state
 		? __( 'Asked', 'diluxone-users' )
 		: __( 'Not asked', 'diluxone-users' );
@@ -237,26 +221,25 @@ function diluxone_users_screen_login_2fa(): void {
 	$all     = diluxone_users_2fa_methods_offered();
 	$enabled = (array) diluxone_users_option( 'diluxone_users_2fa_methods' );
 	$mode    = (string) diluxone_users_option( 'diluxone_users_2fa_mode' );
-	$decided = diluxone_users_option_is_set( 'diluxone_users_2fa_mode' );
 	$today   = diluxone_users_2fa_link_today();
 	$nowhere = '' === diluxone_users_2fa_surface();
 
 	diluxone_users_ui_section( __( 'When it is asked for', 'diluxone-users' ) );
 
-	// An answer is drawn chosen once somebody chose it: on a fresh install
-	// none is, and the groups below wait for one.
+	// The answer in force is drawn chosen, saved or not: off, as WordPress
+	// has it, until somebody turns it on.
 	$modes = array(
 		array(
 			'name'    => 'diluxone_users_2fa_mode',
 			'value'   => 'optional',
-			'checked' => $decided && 'optional' === $mode,
+			'checked' => 'optional' === $mode,
 			'title'   => __( 'Optional: whoever wants it turns it on from their account', 'diluxone-users' ),
 			'help'    => __( 'Nobody is made to do anything, and whoever turned it on is asked from then on.', 'diluxone-users' ),
 		),
 		array(
 			'name'     => 'diluxone_users_2fa_mode',
 			'value'    => 'required',
-			'checked'  => $decided && 'required' === $mode,
+			'checked'  => 'required' === $mode,
 			'disabled' => $nowhere && 'required' !== $mode,
 			'state'    => $nowhere ? 'pending' : '',
 			'note'     => $nowhere ? __( 'needs a sign-in page', 'diluxone-users' ) : '',
@@ -266,7 +249,7 @@ function diluxone_users_screen_login_2fa(): void {
 		array(
 			'name'    => 'diluxone_users_2fa_mode',
 			'value'   => 'off',
-			'checked' => $decided && 'off' === $mode,
+			'checked' => 'off' === $mode,
 			'title'   => __( 'Off: it is not offered at all', 'diluxone-users' ),
 			'help'    => __( 'Nobody is asked, not even whoever had it set up. What they set up is kept and works again the day this comes back on.', 'diluxone-users' ),
 		),
@@ -289,23 +272,21 @@ function diluxone_users_screen_login_2fa(): void {
 	);
 
 	/*
-	 * Off — or nothing chosen yet — is the one answer that makes every
-	 * question below it moot, so the groups below wait for it: drawn
-	 * disabled with nothing ticked, under one line saying so, until it is
+	 * Off is the one answer that makes every question below it moot, so the
+	 * groups below wait for it: drawn disabled with their values as they
+	 * stand, under one line saying so, until it is
 	 * turned on above (diluxone_users_ui_choices(), $waits). Nowhere to
 	 * answer the step is said the same way as before, under the answer that
 	 * caused it, while that answer is the saved one.
 	 */
 	$waits = array(
-		'why'     => $decided
-			? __( 'The second step is off, so nothing below is asked of anybody. Turn it on above and this applies.', 'diluxone-users' )
-			: __( 'No second step is chosen yet: nothing is asked of anybody, as WordPress has it. Choose one above and this applies.', 'diluxone-users' ),
+		'why'     => __( 'The second step is off, so nothing below is asked of anybody. Turn it on above and this applies.', 'diluxone-users' ),
 		'name'    => 'diluxone_users_2fa_mode',
 		'is'      => array( 'optional', 'required' ),
-		'waiting' => ! $decided || 'off' === $mode,
+		'waiting' => 'off' === $mode,
 	);
 
-	if ( $decided && 'off' !== $mode && $nowhere ) {
+	if ( 'off' !== $mode && $nowhere ) {
 		diluxone_users_not_now(
 			diluxone_users_2fa_needs_a_surface(),
 			diluxone_users_admin_url( 'diluxone-users-login', array( 'tab' => 'page' ) ),

@@ -598,7 +598,8 @@ function diluxone_users_ui_svg_tags(): array {
  * `waiting` is the one key a caller does not set by hand: it is what
  * `diluxone_users_ui_choices()` puts on every choice of a group handed
  * `$waits` while the answer it waits for is missing. The card is drawn
- * disabled, with nothing chosen and no pill of its own, and marked so the
+ * disabled, with the value in effect still chosen (a screen shows what the
+ * site does, waiting or not) and no pill of its own, and marked so the
  * script can let it go the moment that answer is given on the same tab. The
  * hidden line a tick box leaves for the save is disabled with it: a box
  * nobody could tick was not drawn, as far as the save is concerned, and the
@@ -621,7 +622,7 @@ function diluxone_users_ui_choice( array $choice ): void {
 	// its own, keeps its badge while the group waits, and is not marked for
 	// the script to let go when the wait ends.
 	$waiting  = '' === $pro && ! empty( $choice['waiting'] );
-	$checked  = ! $waiting && ! empty( $choice['checked'] );
+	$checked  = ! empty( $choice['checked'] );
 	$disabled = $waiting || ! empty( $choice['disabled'] );
 	$name     = (string) ( $choice['name'] ?? '' );
 	$classes  = array( 'du-choice' );
@@ -788,7 +789,7 @@ function diluxone_users_ui_kept_card( string $name, string $value, string $inste
  * second step reaches while it is off. Such a group used to stay enabled
  * under a pending line, with an option chosen in it — and on a fresh
  * install that read as a choice somebody had made about a page that did not
- * exist. Now it waits: drawn disabled with nothing chosen, under one line
+ * exist. Now it waits: drawn disabled with the value in effect chosen, under one line
  * saying what it waits for, until the control it names on the same tab is
  * given one of the values that end the wait (`is`), or one that is not among
  * the values that keep it waiting (`not`). The script lets the group go the

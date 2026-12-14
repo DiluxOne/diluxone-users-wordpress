@@ -1422,7 +1422,6 @@ function diluxone_users_screen_account_page(): void {
 function diluxone_users_screen_account_dashboard(): void {
 	$page    = (int) diluxone_users_account_page_id();
 	$profile = (string) diluxone_users_option( 'diluxone_users_wp_profile' );
-	$decided = diluxone_users_option_is_set( 'diluxone_users_wp_profile' );
 	$bar     = 'hide' === (string) diluxone_users_option( 'diluxone_users_admin_bar' )
 		? ( 'some' === (string) diluxone_users_option( 'diluxone_users_admin_bar_scope' ) ? 'hide-some' : 'hide-all' )
 		: 'wp';
@@ -1441,21 +1440,21 @@ function diluxone_users_screen_account_dashboard(): void {
 			array(
 				'name'    => 'diluxone_users_wp_profile',
 				'value'   => 'allow',
-				'checked' => $decided && 'allow' === $profile,
+				'checked' => 'allow' === $profile,
 				'title'   => __( 'Leave it as WordPress ships it', 'diluxone-users' ),
 				'help'    => __( 'Anybody who can reach the dashboard edits their details there as well as on the site.', 'diluxone-users' ),
 			),
 			array(
 				'name'    => 'diluxone_users_wp_profile',
 				'value'   => 'redirect',
-				'checked' => $decided && 'redirect' === $profile,
+				'checked' => 'redirect' === $profile,
 				'title'   => __( 'Send people to their account on the site instead', 'diluxone-users' ),
 				'help'    => __( 'Opening it lands them on the account page. One screen for their details, and it is the one this plugin knows the rules of.', 'diluxone-users' ),
 			),
 			array(
 				'name'    => 'diluxone_users_wp_profile',
 				'value'   => 'block',
-				'checked' => $decided && 'block' === $profile,
+				'checked' => 'block' === $profile,
 				'title'   => __( 'Close it — their details are edited on the site only', 'diluxone-users' ),
 				'help'    => __( 'The screen answers that it is not available. For a site where the dashboard is not part of what people were given.', 'diluxone-users' ),
 			),
@@ -1466,8 +1465,8 @@ function diluxone_users_screen_account_dashboard(): void {
 
 	/*
 	 * Who it reaches waits for an answer that reaches anybody: while the
-	 * profile is left as WordPress ships it — or nothing is chosen yet —
-	 * the control is drawn disabled with nothing chosen, under the line
+	 * profile is left as WordPress ships it the control is drawn disabled,
+	 * with who it would reach as it stands, under the line
 	 * saying so, and let go the moment the answer above sends people to the
 	 * site or closes the screen.
 	 */
@@ -1479,7 +1478,7 @@ function diluxone_users_screen_account_dashboard(): void {
 			'why'     => __( 'The profile is left as WordPress ships it, so nobody is sent anywhere. Choose above to send people to the site or to close the screen, and who it reaches applies.', 'diluxone-users' ),
 			'name'    => 'diluxone_users_wp_profile',
 			'is'      => array( 'redirect', 'block' ),
-			'waiting' => ! $decided || 'allow' === $profile,
+			'waiting' => 'allow' === $profile,
 		)
 	);
 	diluxone_users_ui_field_close();

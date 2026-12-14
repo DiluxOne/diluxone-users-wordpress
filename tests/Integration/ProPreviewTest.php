@@ -157,8 +157,8 @@ class ProPreviewTest extends IntegrationTestCase {
 		$real = substr( $html, (int) strpos( $html, 'name="diluxone_users_real[]"' ), 400 );
 		$pro  = substr( $html, (int) strpos( $html, 'data-diluxone-users-pro="design/login/shapes"' ) );
 
-		$this->assertStringContainsString( 'data-diluxone-users-waited', $real, 'the real box waits: disabled, unticked, marked for the script to let go' );
-		$this->assertStringNotContainsString( 'checked', $real );
+		$this->assertStringContainsString( 'data-diluxone-users-waited', $real, 'the real box waits: disabled, marked for the script to let go' );
+		$this->assertStringContainsString( 'checked', $real, 'and still shows its value' );
 		$this->assertStringNotContainsString( 'data-diluxone-users-waited', $pro, 'the wait never reaches the Pro box' );
 		$this->assertHasElement( $pro, 'input', array( 'type' => 'checkbox', 'disabled' => true ), null, 'disabled for a reason of its own' );
 		$this->assertStringContainsString( 'diluxone-users-state--pro', $pro, 'and its badge stays while the group waits' );

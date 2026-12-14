@@ -126,14 +126,13 @@ class NotConfiguredTest extends IntegrationTestCase {
 		$two_step = $this->security_rows_for( '2fa' );
 		$sessions = $this->security_rows_for( 'sessions' );
 
-		$this->assertSame( array( 'unset', 'unset', 'unset' ), $this->states( $two_step ) );
+		$this->assertSame( array( 'unset', 'unset', 'off' ), $this->states( $two_step ), 'the link row reads the second step as it stands' );
 		$this->assertStringContainsString( 'WordPress asks for none', $two_step[0]['detail'] );
 		$this->assertArrayNotHasKey( 'word', $two_step[2], 'the link row keeps the state’s own word' );
 
-		$this->assertSame( 'unset', $sessions[0]['state'], 'how long a session lasts' );
-		$this->assertStringContainsString( 'WordPress decides', $sessions[0]['detail'] );
+		$this->assertSame( 'off', $sessions[0]['state'], 'how long a session lasts: WordPress decides, saved or not' );
+		$this->assertSame( 'WordPress decides', $sessions[0]['word'] );
 		$this->assertStringContainsString( 'The plugin changes nothing', $sessions[0]['detail'] );
-		$this->assertArrayNotHasKey( 'word', $sessions[0] );
 		$this->assertSame( 'unset', $sessions[1]['state'], 'their own sessions' );
 	}
 
@@ -166,7 +165,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'and the plugin changes nothing', $html, 'the section' );
 		$this->assertStringContainsString( 'du-state__now', $html, 'the rail’s “Right now”' );
-		$this->assertStringContainsString( 'diluxone-users-state--unset', $html );
+		$this->assertStringContainsString( 'diluxone-users-state--off">WordPress decides', $html, 'saved or not' );
 		$this->assertStringContainsString( 'WordPress decides how long a session lasts: 2 days, or 14', $html );
 
 		diluxone_users_update_option( 'diluxone_users_session_long_days', 0 );
@@ -215,22 +214,16 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 	/* ── C2: Ways in ───────────────────────────────────────────────── */
 
-	public function test_ways_in_ticks_nothing_and_says_the_form_is_wordpresss_until_a_way_in_is_chosen(): void {
+	public function test_ways_in_ticks_what_the_form_offers_with_nothing_saved(): void {
 		$this->the_admin();
 
 		$html = $this->draw( 'diluxone_users_screen_login_ways' );
 
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_login_method[]', 'checked' => true ) );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_sso_login', 'checked' => true ) );
-		$this->assertStringContainsString( 'class="du-waits"', $html );
-		$this->assertStringContainsString( 'the sign-in form is WordPress’s own', $html );
-		$this->assertStringNotContainsString( 'no provider is working yet', $html, 'a box nobody ticked waits on nothing' );
-
-		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
-
-		$html = $this->draw( 'diluxone_users_screen_login_ways' );
-		$this->assertHasElement( $html, '*', array( 'value' => 'password', 'checked' => true ) );
-		$this->assertStringNotContainsString( 'class="du-waits"', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_login_method[]', 'value' => 'password', 'checked' => true ), null, 'the password, as WordPress has it' );
+		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_login_method[]', 'value' => 'link', 'checked' => true ) );
+		$this->assertSame( (bool) diluxone_users_option( 'diluxone_users_sso_login' ), (bool) self::markup_elements( $html, '*', array( 'name' => 'diluxone_users_sso_login', 'checked' => true ) ), 'the social box says what the form does' );
+		$this->assertStringNotContainsString( 'class="du-waits"', $html, 'nothing waits: the form is what the boxes say' );
+		$this->assertStringNotContainsString( 'No way in is chosen yet', $html );
 	}
 
 	/* ── C3: the sign-in page's two groups wait for the page ───────── */
@@ -243,9 +236,8 @@ class NotConfiguredTest extends IntegrationTestCase {
 		$this->assertSame( 2, substr_count( $html, 'du-waits-on is-waiting' ), 'both groups wait' );
 		$this->assertSame( 2, substr_count( $html, '<p class="du-waits">' ), 'each under its own line, shown' );
 		$this->assertStringContainsString( 'data-diluxone-users-waits="diluxone_users_login_page"', $html );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'checked' => true ), 'nothing chosen' );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_lost_password', 'checked' => true ), 'nothing chosen' );
-		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'disabled' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_screens', 'value' => 'auto', 'checked' => true, 'disabled' => true ), null, 'the answer in force, disabled while it waits' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_lost_password', 'value' => 'wp', 'checked' => true, 'disabled' => true ), null, 'the answer in force' );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html, 'no pending line and no pending pill on an option' );
 		$this->assertStringNotContainsString( 'there is no sign-in page to land on yet', $html );
 
@@ -294,17 +286,16 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 	/* ── C4: the second step's groups wait for the mode ────────────── */
 
-	public function test_the_second_steps_groups_wait_while_it_is_off_or_unset(): void {
+	public function test_the_second_steps_groups_wait_while_it_is_off_saved_or_not(): void {
 		$this->where_the_network_is_set();
 		$this->the_admin();
 
 		$html = $this->draw( 'diluxone_users_screen_login_2fa' );
 
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_mode', 'checked' => true ), 'no mode chosen' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_2fa_mode', 'value' => 'off', 'checked' => true ), null, 'off, as WordPress has it' );
 		$this->assertSame( 2, substr_count( $html, 'du-waits-on is-waiting' ), 'with what, and the link rule' );
-		$this->assertStringContainsString( 'No second step is chosen yet', $html );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_methods[]', 'checked' => true ) );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_2fa_link', 'checked' => true ) );
+		$this->assertStringContainsString( 'The second step is off, so nothing below is asked of anybody.', $html );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_2fa_methods[]', 'value' => 'email', 'checked' => true, 'disabled' => true ), null, 'the method in force, disabled while it waits' );
 		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_panel_drawn[]', 'value' => 'diluxone_users_2fa_methods', 'disabled' => true ), null, 'the line the save reads is disabled with the boxes' );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html );
 
@@ -370,11 +361,11 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 		$html = $this->draw( 'diluxone_users_screen_account_dashboard' );
 
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile', 'checked' => true ), 'no answer chosen' );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile', 'value' => 'allow', 'checked' => true ), null, 'as WordPress ships it' );
 		$this->assertStringContainsString( 'du-waits-on is-waiting', $html );
 		$this->assertStringContainsString( 'data-diluxone-users-waits="diluxone_users_wp_profile"', $html );
 		$this->assertStringContainsString( 'data-diluxone-users-waits-is="redirect block"', $html );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_scope', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_scope', 'value' => 'all', 'checked' => true, 'disabled' => true ) );
 		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_wp_profile_roles[]', 'disabled' => true ) );
 		$this->assertStringNotContainsString( 'diluxone-users-not-now', $html, 'no pending pill' );
 
@@ -452,7 +443,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 
 	/* ── The pieces themselves ─────────────────────────────────────── */
 
-	public function test_a_waiting_group_is_drawn_disabled_unchecked_and_without_pills_and_the_line_hides_when_it_is_not(): void {
+	public function test_a_waiting_group_is_drawn_disabled_with_its_value_and_without_pills_and_the_line_hides_when_it_is_not(): void {
 		$choices = array(
 			array(
 				'type'    => 'checkbox',
@@ -477,7 +468,7 @@ class NotConfiguredTest extends IntegrationTestCase {
 		$this->assertHasElement( $html, 'div', array( 'class' => 'du-waits-on is-waiting', 'data-diluxone-users-waits' => 'diluxone_users_other', 'data-diluxone-users-waits-is' => 'yes also' ) );
 		$this->assertMarkupContains( '<p class="du-waits">What it waits for.</p>', $html );
 		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'data-diluxone-users-waited' => true, 'disabled' => true ) );
-		$this->assertNoElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'checked' => true ) );
+		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_test[]', 'checked' => true ), null, 'the value in force stays shown' );
 		$this->assertHasElement( $html, '*', array( 'name' => 'diluxone_users_panel_drawn[]', 'disabled' => true ) );
 		$this->assertStringNotContainsString( 'diluxone-users-state--pending', $html );
 		$this->assertStringNotContainsString( 'waiting on something else', $html );
