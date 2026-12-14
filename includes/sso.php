@@ -197,6 +197,11 @@ function diluxone_users_sso_available(): array {
  * account keeps being able to use it from the account area either way; this
  * is the form, not the plumbing.
  *
+ * None until an administrator ticks the buttons on and saves: the setting's
+ * default is off, so a provider set up for linking is not a way in nobody
+ * chose, and Access › Summary, the "Ways in" box and this list read the same
+ * answer.
+ *
  * @return array<string, array<string, mixed>>
  */
 function diluxone_users_sso_for_login(): array {

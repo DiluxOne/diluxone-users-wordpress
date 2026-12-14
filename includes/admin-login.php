@@ -380,6 +380,8 @@ function diluxone_users_doors(): array {
 		esc_html__( 'WordPress’s own form, on wp-login.php.', 'diluxone-users' )
 	);
 
+	// Never saved, the buttons are off (their default) and the row says so as
+	// not set up: the sign-in page shows none either, so the two agree.
 	$rows[] = diluxone_users_summary_row(
 		'diluxone_users_sso_login',
 		array(
@@ -879,7 +881,8 @@ function diluxone_users_screen_login_ways(): void {
 	}
 
 	// A pending pill says a box is ticked and waiting on something; a box
-	// nobody ticked waits on nothing.
+	// nobody ticked waits on nothing. Unticked until saved is also what the
+	// site does: the buttons' default is off, so none shows until then.
 	$diluxone_users_ways = array(
 		array(
 			'type'    => 'checkbox',
