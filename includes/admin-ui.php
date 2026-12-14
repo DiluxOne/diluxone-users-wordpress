@@ -246,6 +246,23 @@ function diluxone_users_ui_aside_close( callable $aside ): void {
 }
 
 /**
+ * A long IP address or e-mail, escaped, that may wrap only at its separators.
+ *
+ * CSS alone cannot say it: left to `normal` an IPv6 address or a long address
+ * never wraps and pushes its column wide, and `anywhere` cuts it in the middle
+ * of a group. So the text is escaped first and a `<wbr>` goes after each `.`,
+ * `:`, `@`, `-`, `_` and `+`, and nowhere else. The separators are inserted
+ * after escaping and none of them is part of an entity, so no input can add
+ * markup: print it through `wp_kses()` allowing `wbr` alone.
+ *
+ * @param string $text An IP address, an e-mail, anything shown as it is.
+ * @return string The escaped text, with a place to wrap after each separator.
+ */
+function diluxone_users_ui_breakable( string $text ): string {
+	return (string) preg_replace( '/[.:@\-_+]/', '$0<wbr>', esc_html( $text ) );
+}
+
+/**
  * Asks for the button that saves a form to be drawn in the column beside it.
  *
  * The button used to end the form, and a form of forty settings is two

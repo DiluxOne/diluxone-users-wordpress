@@ -319,7 +319,7 @@ function diluxone_users_screen_sessions_list(): void {
 
 	<?php diluxone_users_ui_wide_open(); ?>
 
-	<table class="wp-list-table widefat fixed striped diluxone-users-list">
+	<table class="wp-list-table widefat fixed striped diluxone-users-list diluxone-users-list--sessions">
 		<thead>
 			<tr>
 				<th class="diluxone-users-list__name"><?php esc_html_e( 'Person', 'diluxone-users' ); ?></th>
@@ -344,7 +344,7 @@ function diluxone_users_screen_sessions_list(): void {
 				<tr>
 					<td class="diluxone-users-list__name">
 						<strong><a href="<?php echo esc_url( get_edit_user_link( $row['user_id'] ) ); ?>"><?php echo esc_html( '' !== $row['name'] ? $row['name'] : $row['login'] ); ?></a></strong>
-						<span class="diluxone-users-list__mail"><?php echo esc_html( $row['email'] ); ?></span>
+						<span class="diluxone-users-list__mail"><?php echo wp_kses( diluxone_users_ui_breakable( $row['email'] ), array( 'wbr' => array() ) ); ?></span>
 					</td>
 					<td><?php echo esc_html( $row['started'] ? (string) wp_date( 'j M Y, H:i', $row['started'] ) : '—' ); ?></td>
 					<td><?php echo esc_html( $row['expires'] ? (string) wp_date( 'j M Y, H:i', $row['expires'] ) : '—' ); ?></td>
@@ -353,7 +353,7 @@ function diluxone_users_screen_sessions_list(): void {
 							<?php echo $current ? esc_html__( 'Active', 'diluxone-users' ) : esc_html__( 'Expired', 'diluxone-users' ); ?>
 						</span>
 					</td>
-					<td><code><?php echo esc_html( $row['ip'] ); ?></code></td>
+					<td class="diluxone-users-list__ip"><code><?php echo wp_kses( diluxone_users_ui_breakable( $row['ip'] ), array( 'wbr' => array() ) ); ?></code></td>
 					<td><?php echo esc_html( trim( $row['browser'] . ( '' !== $row['os'] ? ' · ' . $row['os'] : '' ) ) ); ?></td>
 					<td class="diluxone-users-list__num"><?php echo esc_html( number_format_i18n( $row['sessions'] ) ); ?></td>
 					<td class="diluxone-users-list__order">

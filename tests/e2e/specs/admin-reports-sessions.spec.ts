@@ -27,7 +27,7 @@ const REPORT = 'diluxone-users-reports';
 const PASSWORD = 'e2e-Report-Sessions-1!';
 
 /** Somebody with one session of `hours` from now (negative: run out). */
-async function withSession(site: Site, email: string, hours: number): Promise<number> {
+async function withSession(site: Site, email: string, hours: number, ip = '192.0.2.44'): Promise<number> {
 	const now = Math.floor(Date.now() / 1000);
 	const made = await site.makeUser({
 		email,
@@ -35,7 +35,7 @@ async function withSession(site: Site, email: string, hours: number): Promise<nu
 			session_tokens: {
 				[randomBytes(32).toString('hex')]: {
 					expiration: now + hours * 3600,
-					ip: '192.0.2.44',
+					ip,
 					ua: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36',
 					login: now - 60,
 				},
@@ -44,6 +44,54 @@ async function withSession(site: Site, email: string, hours: number): Promise<nu
 	});
 
 	return made.id;
+}
+
+/** The places a long IP or e-mail may wrap at, and only those. */
+const SEPARATORS = '.:@\\-_+';
+
+/**
+ * The pieces of `selector`'s text that do not lie on one line. A piece is a
+ * word (`words`), or a run up to and with its separator (`separators`), the
+ * way the text is allowed to wrap; one line is one top among its client
+ * rects, measured on a DOM Range over it.
+ */
+async function piecesOnMoreThanOneLine(page: Page, selector: string, split: 'words' | 'separators'): Promise<string[]> {
+	return page.locator(selector).evaluateAll(
+		(cells: Element[], [how, separators]) => {
+			const piece = how === 'words' ? /\S+/g : new RegExp(`[^${separators}]+[${separators}]?|[${separators}]`, 'g');
+			const broken: string[] = [];
+
+			for (const cell of cells) {
+				const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					for (const found of (node.textContent ?? '').matchAll(piece)) {
+						if (found[0].trim() === '') {
+							continue;
+						}
+
+						const range = document.createRange();
+
+						range.setStart(node, found.index ?? 0);
+						range.setEnd(node, (found.index ?? 0) + found[0].length);
+
+						const tops = new Set(
+							Array.from(range.getClientRects())
+								.filter((rect) => rect.width > 0)
+								.map((rect) => Math.round(rect.top))
+						);
+
+						if (tops.size > 1) {
+							broken.push(found[0]);
+						}
+					}
+				}
+			}
+
+			return broken;
+		},
+		[split, SEPARATORS]
+	);
 }
 
 /** The report's rows, the "nobody matches" one included. */
@@ -184,6 +232,31 @@ test.describe('Reports › Open sessions', () => {
 		await page.goto(adminUrl(REPORT, 'sessions'));
 		await expect(rail(page)).toHaveCount(0);
 	});
+
+	for (const width of [1280, 1908]) {
+		test(`at ${width}px no header breaks inside a word, and a long IP and e-mail break only at their separators`, async ({ page, site }) => {
+			const tag = freshTag('rs-wrap');
+			// As long as an address may be here: it is the account's login too, and
+			// a login stops at 60 characters.
+			const email = freshEmail(`${tag}.a-long_name+x`);
+
+			await withSession(site, email, 24, '2001:0db8:85a3:0000:0000:8a2e:0370:7334');
+			await page.setViewportSize({ width, height: 1000 });
+			await page.goto(adminUrl(REPORT, 'sessions', { s: tag }));
+			await expect(rows(page)).toHaveCount(1);
+			await expect(rows(page).locator('.diluxone-users-list__mail')).toHaveText(email);
+
+			expect(await piecesOnMoreThanOneLine(page, 'table.diluxone-users-list thead th', 'words'), 'header words broken across lines').toEqual([]);
+			expect(
+				await piecesOnMoreThanOneLine(page, 'table.diluxone-users-list tbody td:nth-child(5) code', 'separators'),
+				'IP runs broken across lines'
+			).toEqual([]);
+			expect(
+				await piecesOnMoreThanOneLine(page, 'table.diluxone-users-list tbody .diluxone-users-list__mail', 'separators'),
+				'e-mail runs broken across lines'
+			).toEqual([]);
+		});
+	}
 
 	test('with no rail, the table runs to the tabs’ rule: no empty column beside it', async ({ page }) => {
 		await page.setViewportSize({ width: 1908, height: 1000 });
