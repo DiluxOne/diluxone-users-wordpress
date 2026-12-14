@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 293,
+  "prd_sha256": "29fdf23c39fae81792383b12796b7b5d9734dd804792501b8e630dad60990a63",
+  "prd": "### Problem\n\nThe plan for the next versions lives only in issues and in conversation, so whoever reads the repository cannot see what comes next or in which order.\n\n### Scope\n\n- `docs/roadmap.md` only.\n\n### Out of scope\n\n- Any code, test, setting or other doc.\n- Users+ Pro's roadmap, which lives in its own repository.\n\n### Acceptance criteria\n\nC1: Given `docs/roadmap.md`, when it is read, then it has a section for 1.0.1, 1.1.0 and 2.0.0, and each item links its issue (#284, #286, #288, #287, #269, #267).\nC2: Given `docs/roadmap.md`, when it is read, then \"The add-on\" and \"Will not do\" are still there.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T15:26:00Z",
+  "policy": "DiluxOne/.github@517cfe477b6a"
+}
