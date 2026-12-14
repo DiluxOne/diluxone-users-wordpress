@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 288,
+  "prd_sha256": "5f9227bfb1b76694f5cafb8a839975c6bb3e81b51f82bd055986731b6859372c",
+  "prd": "### Problem\n\nThe Open sessions report wastes a quarter of the screen beside the table while its own columns are squeezed and break mid-word, so the report is harder to read than it needs to be.\n\n### Scope\n\n- `assets/diluxone-users-admin.css` and, if needed, `diluxone_users_ui_aside_close()` in the admin UI helpers.\n- Every report or wide screen whose aside is empty.\n- The visual baselines and listing screenshots of the screens that change.\n\n### Out of scope\n\n- The report's columns, data and actions.\n- Screens whose rail has content.\n\n### Acceptance criteria\n\nC1: Given Users+ \u203a Reports \u203a Open sessions at 1908 px wide, when it loads, then the table's right edge lines up with the tabs' rule, within the page's padding.\nC2: Given any Users+ screen whose aside renders nothing, when it loads, then no empty column is reserved beside the main column.\nC3: Given the Open sessions table, when it loads at 1280 px wide or more, then no column header breaks inside a word, and the IP and e-mail cells break only at separators.\nC4: Given a screen whose rail has content (Access \u203a Summary), when it loads, then its rail keeps its width and position.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T04:15:08Z",
+  "policy": "DiluxOne/.github@ef8b9d13a86d9e7901c347a693ebc3e26a8adaa3",
+  "how": "own-bug"
+}
