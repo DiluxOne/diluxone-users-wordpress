@@ -162,6 +162,8 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 		$this->single_only( 'CoverSettingsSocialTest::test_in_network_admin_the_rules_carry_the_switch_itself' );
 
 		$this->the_admin();
+		// Ticked on Access: this form, which does not carry it, leaves it on.
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
 		$this->send_panel(
 			'diluxone-users-social',
 			array(
