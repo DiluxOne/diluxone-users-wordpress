@@ -1,6 +1,7 @@
 import { test, expect, hubDoor, toTheHub, whoOn } from './support';
+import { networkScreen } from '../support/admin-ops';
 import { freshEmail } from '../support/api';
-import { askForLink, registerForm, savePanel } from '../support/ui';
+import { askForLink, registerForm, savePanel, ssoButton } from '../support/ui';
 import { SCREENS } from '../support/screens';
 import { absentScreenStatus, wp } from '../support/cli';
 import { PLAIN_FIELDS, card, control, expectPill } from '../support/admin-access';
@@ -220,6 +221,57 @@ test.describe('The hub’s Access', () => {
 		await hub.set({ diluxone_users_2fa_mode: 'off' });
 		await page.reload();
 		await expectPill(rows.nth(4).locator('.diluxone-users-summary__state'), 'off');
+	});
+
+	/*
+	 * Issue #284 on a network: the social buttons are the network's, never
+	 * saved they are off, and the hub's sign-in page, its Summary row "A
+	 * social account", its rail and its Ways in box say the same; unticked in
+	 * Network Admin › Social and saved, no button and the row says Off.
+	 */
+	test('#284: the social buttons, never saved, are off on the hub’s sign-in page and on its Summary, rail and box; unticked in Network Admin, Off', async ({
+		page,
+		guest,
+		hub,
+		alpha,
+	}) => {
+		for (const one of [hub, alpha]) {
+			await one.set({ diluxone_e2e_sso: 1 });
+		}
+
+		await hub.set({
+			diluxone_users_sso: { mock: { active: 1, id: 'e2e-net-client-id', secret: 'e2e-net-client-secret', tested: 1 } },
+			diluxone_users_login_method: 'password',
+			diluxone_users_2fa_mode: 'off',
+			diluxone_users_sso_login: null,
+		});
+
+		await toTheHub(guest, alpha, hub);
+		await expect(ssoButton(guest, 'mock'), 'never saved: no button').toHaveCount(0);
+
+		const social = page.locator('table.diluxone-users-summary tbody tr').nth(3);
+
+		await page.goto(accessOnHub('summary'));
+		await expect(social.locator('.diluxone-users-state--active'), 'and the row is not Active').toHaveCount(0);
+		await expect(page.locator('.diluxone-users-studio__aside .du-state__line'), 'the rail does not name the network').not.toContainText('Mock');
+
+		await page.goto(accessOnHub('ways'));
+		await expect(control(page, 'diluxone_users_sso_login'), 'the box is not ticked').not.toBeChecked();
+
+		await hub.set({ diluxone_users_sso_login: 1 });
+		await toTheHub(guest, alpha, hub);
+		await expect(ssoButton(guest, 'mock'), 'ticked: the button').toBeVisible();
+		await page.goto(accessOnHub('summary'));
+		await expectPill(social.locator('.diluxone-users-summary__state'), 'active');
+
+		await page.goto(networkScreen(NETWORK_URL, 'diluxone-users-social', 'general'));
+		await page.locator('input[name="diluxone_users_sso_login"]').uncheck();
+		await savePanel(page);
+
+		await toTheHub(guest, alpha, hub);
+		await expect(ssoButton(guest, 'mock'), 'unticked and saved: no button').toHaveCount(0);
+		await page.goto(accessOnHub('summary'));
+		await expectPill(social.locator('.diluxone-users-summary__state'), 'off');
 	});
 });
 

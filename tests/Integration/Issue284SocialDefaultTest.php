@@ -121,4 +121,28 @@ class Issue284SocialDefaultTest extends IntegrationTestCase {
 		$this->assertSame( 'active', $this->social_row()['state'] );
 		$this->assertStringContainsString( 'Google', diluxone_users_login_state()['detail'] );
 	}
+
+	public function test_c3_unticked_and_saved_no_button_and_the_row_says_off(): void {
+		$this->the_admin();
+		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
+
+		$this->assertTrue( $this->buttons_show(), 'ticked, the button shows' );
+
+		if ( is_multisite() ) {
+			// On a network the buttons are the network's, switched on the
+			// Social screen of Network Admin.
+			$this->in_network_admin();
+			$this->send_panel( 'diluxone-users-social', array( 'diluxone_users_sso_link_by_email' => '1' ) );
+			diluxone_users_social_rules_save();
+			$this->as_front_end();
+		} else {
+			$this->send_panel( 'diluxone-users-login', array( 'diluxone_users_login_method' => array( 'password' ) ) );
+			$this->assertTrue( diluxone_users_login_ways_save() );
+		}
+
+		$this->assertSame( 0, (int) diluxone_users_raw_get( 'diluxone_users_sso_login' ), 'the box unticked is saved as off' );
+		$this->assertFalse( $this->buttons_show(), 'no social button on the sign-in page' );
+		$this->assertSame( 'off', $this->social_row()['state'], 'the row says Off' );
+	}
 }

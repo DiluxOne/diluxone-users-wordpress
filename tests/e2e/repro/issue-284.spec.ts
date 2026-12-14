@@ -1,4 +1,5 @@
 import { test, expect } from '../support/fixtures';
+import { savePanel } from '../support/ui';
 import { MOCK_SSO, accessTab, control, rail, summaryRow } from '../support/admin-access';
 import { ADMIN_STATE } from '../../../playwright.config';
 
@@ -53,5 +54,22 @@ test.describe('Issue 284: the social buttons, the Summary row and the Ways in bo
 
 		expect(named, 'the rail names the network if and only if the row says Active').toBe(active);
 		expect(active, 'nobody ticked the buttons').toBe(false);
+	});
+
+	test('C3: unticked on Ways in and saved, no button shows and the row says Off', async ({ page, guest, pages, options }) => {
+		await options.set({ ...MOCK_SSO, diluxone_users_login_method: 'password', diluxone_users_sso_login: 1 });
+
+		await guest.goto(pages.login.url);
+		await expect(guest.locator(BUTTONS), 'ticked, the button shows').not.toHaveCount(0);
+
+		await page.goto(accessTab('ways'));
+		await control(page, 'diluxone_users_sso_login').uncheck();
+		await savePanel(page);
+
+		await guest.goto(pages.login.url);
+		await expect(guest.locator(BUTTONS), 'no social button').toHaveCount(0);
+
+		await page.goto(accessTab('summary'));
+		await expect(summaryRow(page, SOCIAL_ROW).locator('.diluxone-users-state--off'), 'the row says Off').toHaveCount(1);
 	});
 });
