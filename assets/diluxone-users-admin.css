@@ -1172,10 +1172,14 @@
 
 /* No second column printed — a report with nothing to say beside it, the
    overview's cards — and none reserved: the main column is the studio. A
-   screen of settings still stops at the measure; a wide one runs to the end
-   of the screen, where the tabs' rule ends. */
+   screen of settings still stops at the measure, the studio with it; a wide
+   one runs to the end of the screen, where the tabs' rule ends. */
 .diluxone-users-studio:not(:has(> .diluxone-users-studio__aside)):not(:has(> .diluxone-users-studio__preview)) {
-	grid-template-columns: var(--du-studio-main);
+	grid-template-columns: minmax(0, 1fr);
+	max-width: var(--du-measure);
+}
+.diluxone-users-studio:has(.diluxone-users-studio__fields .du-wide):not(:has(> .diluxone-users-studio__aside)):not(:has(> .diluxone-users-studio__preview)) {
+	max-width: none;
 }
 
 /* A preview needs room to be a picture of a page, so it gets a width of its

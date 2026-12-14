@@ -41,6 +41,42 @@ test.describe('Every screen holds together', () => {
 });
 
 /**
+ * A rail with nothing in it is no column.
+ *
+ * `diluxone_users_ui_aside_close()` prints no aside when there is nothing to
+ * put there, and the studio used to keep its second track anyway: a column of
+ * nothing, a rail wide, beside a report's table. Where the studio has no
+ * aside and no preview, it has one track and the main column is all of it.
+ */
+test.describe('No empty column beside a screen with no rail', () => {
+	for (const tab of adminTabs()) {
+		test(tab.name, async ({ page }) => {
+			await page.setViewportSize({ width: 1600, height: 1000 });
+			await page.goto(tab.url);
+
+			const railless = await page.locator('.diluxone-users-studio').evaluateAll((all: Element[]) =>
+				all
+					.filter((studio) => !studio.querySelector(':scope > .diluxone-users-studio__aside, :scope > .diluxone-users-studio__preview'))
+					.map((studio) => {
+						const fields = studio.querySelector(':scope > .diluxone-users-studio__fields');
+
+						return {
+							tracks: getComputedStyle(studio).gridTemplateColumns.trim().split(/\s+/).length,
+							studio: studio.getBoundingClientRect().width,
+							fields: fields ? fields.getBoundingClientRect().width : -1,
+						};
+					})
+			);
+
+			for (const one of railless) {
+				expect(one.tracks, 'one track where there is no rail').toBe(1);
+				expect(Math.abs(one.studio - one.fields), 'the main column is as wide as the studio').toBeLessThanOrEqual(1);
+			}
+		});
+	}
+});
+
+/**
  * The button that saves a tab is beside it, on every tab that saves.
  *
  * It used to end the form, below forty settings. Now it heads the column
