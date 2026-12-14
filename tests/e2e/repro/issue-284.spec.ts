@@ -1,5 +1,5 @@
 import { test, expect } from '../support/fixtures';
-import { MOCK_SSO, accessTab, control, summaryRow } from '../support/admin-access';
+import { MOCK_SSO, accessTab, control, rail, summaryRow } from '../support/admin-access';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -41,5 +41,17 @@ test.describe('Issue 284: the social buttons, the Summary row and the Ways in bo
 		expect(shows, 'the buttons show if and only if the row says Active').toBe(active);
 		expect(ticked, 'the box is ticked if and only if the buttons show').toBe(shows);
 		expect(shows, 'nobody ticked the buttons: none shows').toBe(false);
+	});
+
+	test('C2: never saved, the row and the rail agree on whether the network is a way in', async ({ page, options }) => {
+		await options.set({ ...MOCK_SSO, diluxone_users_login_method: 'password', diluxone_users_sso_login: null });
+
+		await page.goto(accessTab('summary'));
+
+		const active = (await summaryRow(page, SOCIAL_ROW).locator('.diluxone-users-state--active').count()) > 0;
+		const named = ((await rail(page).locator('.du-state__line').textContent()) ?? '').includes('Mock');
+
+		expect(named, 'the rail names the network if and only if the row says Active').toBe(active);
+		expect(active, 'nobody ticked the buttons').toBe(false);
 	});
 });

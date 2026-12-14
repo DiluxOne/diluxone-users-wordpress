@@ -104,4 +104,21 @@ class Issue284SocialDefaultTest extends IntegrationTestCase {
 		$this->assertSame( 'active', $this->social_row()['state'] );
 		$this->assertTrue( $this->box_ticked() );
 	}
+
+	public function test_c2_the_rail_names_google_if_and_only_if_the_row_is_active(): void {
+		$this->the_admin();
+		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
+		diluxone_users_delete_option( 'diluxone_users_sso_login' );
+
+		$state  = diluxone_users_login_state();
+		$active = 'active' === $this->social_row()['state'];
+
+		$this->assertSame( $active, str_contains( $state['detail'], 'Google' ), 'the rail and the row agree on Google' );
+		$this->assertFalse( $active, 'nobody ticked the buttons' );
+
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
+
+		$this->assertSame( 'active', $this->social_row()['state'] );
+		$this->assertStringContainsString( 'Google', diluxone_users_login_state()['detail'] );
+	}
 }
