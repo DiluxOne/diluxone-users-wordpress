@@ -1,0 +1,9 @@
+{
+  "kind": "prd-seal",
+  "issue": 282,
+  "prd_sha256": "9753e7783e7d62b5921ea77393a0e185fcc5f169fa443b1420cfb3d4eb11e32b",
+  "prd": "### Problem\n\nA unit test added by #280 pins `readme.txt` and the version markers to the state before the release, so the release pull request of 1.0.0 (#281), and of every later version, fails `checks / PHP 8.x unit tests` and cannot merge.\n\n### Scope\n\n- `tests/Unit/DiluxOneUsers/ReleaseWorkflowTest.php`: drop `test_the_newest_changelog_entry_is_still_unreleased` and `test_the_version_markers_still_say_1_0_0`, and the file's comments that describe them.\n\n### Out of scope\n\n- `readme.txt`, the version markers and `.github/workflows/release.yml`.\n- #281 itself, which merges as it is once this is on `main`.\n\n### Acceptance criteria\n\nC1: Given `readme.txt` with the line `Unreleased.` removed from under `= 1.0.0 =`, as #281 does, when the unit suite runs, then every test of `ReleaseWorkflowTest.php` passes.\nC2: Given `readme.txt` and `diluxone-users.php` with the version markers at `1.0.1`, as a later release pull request sets them, when the unit suite runs, then every test of `ReleaseWorkflowTest.php` passes.\nC3: Given `.github/workflows/release.yml` with `dry-run: true` in the `release` job, when the unit suite runs, then `ReleaseWorkflowTest.php` still fails.\n\n### Criticality\n\nCritical",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T01:27:15Z",
+  "policy": "DiluxOne/.github@0b5af979774e"
+}
