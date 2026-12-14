@@ -226,7 +226,6 @@ can write.
 == Changelog ==
 
 = 1.0.0 =
-Unreleased.
 
 First public release.
 
