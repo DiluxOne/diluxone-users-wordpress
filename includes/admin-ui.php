@@ -223,6 +223,10 @@ function diluxone_users_ui_aside_open(): void {
 /**
  * Closes the main column and draws the rail beside it.
  *
+ * When there is nothing to save and the callback prints nothing, no rail is
+ * printed, and the stylesheet reserves no column for it: the main column is
+ * then the whole of the screen.
+ *
  * @param callable $aside What goes in the rail. Nothing printed, no rail.
  */
 function diluxone_users_ui_aside_close( callable $aside ): void {

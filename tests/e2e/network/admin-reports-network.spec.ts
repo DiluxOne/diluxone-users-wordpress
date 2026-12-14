@@ -55,6 +55,18 @@ test.describe('Reports › Open sessions on a site of the network', () => {
 			await context.close();
 		}
 	});
+
+	test('with no rail, /alpha/’s table runs to the tabs’ rule: no empty column beside it', async ({ page, alpha }) => {
+		await page.setViewportSize({ width: 1908, height: 1000 });
+		await page.goto(siteScreen(alpha.url, 'diluxone-users-reports', 'sessions'));
+
+		const table = await page.locator('table.diluxone-users-list').boundingBox();
+		const tabs = await page.locator('.nav-tab-wrapper').first().boundingBox();
+
+		expect(table, 'the table').not.toBeNull();
+		expect(tabs, 'the tabs').not.toBeNull();
+		expect(Math.abs(table!.x + table!.width - (tabs!.x + tabs!.width)), 'the table ends where the tabs’ rule ends').toBeLessThanOrEqual(2);
+	});
 });
 
 test.describe('Network Admin › Activity', () => {

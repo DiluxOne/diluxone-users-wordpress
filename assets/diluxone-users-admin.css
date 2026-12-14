@@ -1119,6 +1119,9 @@
    Which one a panel gets is decided where the panel is: a preview comes from
    `diluxone_users_screen_panels()`, a rail from
    `diluxone_users_ui_aside_open()`. Never both — the column is one column.
+   And a rail with nothing in it is no column at all: when
+   `diluxone_users_ui_aside_close()` prints no aside, the studio has one
+   track, and nothing is reserved beside the main column.
 
    Below 960px, where WordPress folds its own menu away, it goes underneath:
    two columns of 400px are neither. */
@@ -1165,6 +1168,14 @@
 }
 .diluxone-users-studio:has(.diluxone-users-studio__fields .du-wide):not(:has(.diluxone-users-studio__preview)) {
 	--du-studio-side: var(--du-rail);
+}
+
+/* No second column printed — a report with nothing to say beside it, the
+   overview's cards — and none reserved: the main column is the studio. A
+   screen of settings still stops at the measure; a wide one runs to the end
+   of the screen, where the tabs' rule ends. */
+.diluxone-users-studio:not(:has(> .diluxone-users-studio__aside)):not(:has(> .diluxone-users-studio__preview)) {
+	grid-template-columns: var(--du-studio-main);
 }
 
 /* A preview needs room to be a picture of a page, so it gets a width of its

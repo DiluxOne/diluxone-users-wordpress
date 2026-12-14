@@ -184,4 +184,16 @@ test.describe('Reports › Open sessions', () => {
 		await page.goto(adminUrl(REPORT, 'sessions'));
 		await expect(rail(page)).toHaveCount(0);
 	});
+
+	test('with no rail, the table runs to the tabs’ rule: no empty column beside it', async ({ page }) => {
+		await page.setViewportSize({ width: 1908, height: 1000 });
+		await page.goto(adminUrl(REPORT, 'sessions'));
+
+		const table = await page.locator('table.diluxone-users-list').boundingBox();
+		const tabs = await page.locator('.nav-tab-wrapper').first().boundingBox();
+
+		expect(table, 'the table').not.toBeNull();
+		expect(tabs, 'the tabs').not.toBeNull();
+		expect(Math.abs(table!.x + table!.width - (tabs!.x + tabs!.width)), 'the table ends where the tabs’ rule ends').toBeLessThanOrEqual(2);
+	});
 });

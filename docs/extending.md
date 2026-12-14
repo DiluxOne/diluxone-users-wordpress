@@ -140,7 +140,9 @@ rest of the admin and follows it when the admin changes:
   (`diluxone_users_ui_notice()` under a condition, with the way to fix it).
   Not what the tab is for, and not where the rest of the subject lives: that
   is the intro line's or the documentation's, and a tab with nothing to
-  report draws the button alone.
+  report draws the button alone. A tab with no button and nothing to report
+  (a report) prints no rail, and no column is reserved for one: the main
+  column takes the screen.
 - `diluxone_users_intro( $text )` — the sentence under the tab's title;
   `diluxone_users_ui_section( $title, $help )` — a group's heading.
 - `diluxone_users_ui_choices( $choices, $needs_one, $only_while, $waits )` —
