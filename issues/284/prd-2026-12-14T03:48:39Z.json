@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 284,
+  "prd_sha256": "08e982977e48c43e0e3f1944685ae1593aaeb7ba9de0e7c49962ca870bbb0697",
+  "prd": "### Problem\n\nThe admin screens contradict what the site does: the Summary and the \"Ways in\" checkbox say the social buttons are off or not set up while the sign-in page shows them. An administrator cannot trust the screen meant to say how each way in stands.\n\n### Scope\n\n- `includes/options.php`: the default of `diluxone_users_sso_login`.\n- `includes/sso.php`, `includes/admin-login.php`: the front end, the Summary row and the \"Ways in\" checkbox read the same state.\n- Any other Summary row whose option's default changes what the site does while the row says \"not set up\" (today only this one was found: every other row's default is WordPress's own behaviour).\n- Tests at every layer the change touches, and `docs/` where they describe the default.\n\n### Out of scope\n\n- The providers' own settings (Users+ \u203a Social) and their live test.\n- The second step (\"After the door\") row.\n- Users+ Pro.\n\n### Acceptance criteria\n\nC1: Given a site where `diluxone_users_sso_login` was never saved and Google works, when the sign-in page loads, then it shows the social buttons if and only if Access \u203a Summary's row \"A social account\" says Active, and the \"Ways in\" checkbox is ticked if and only if the buttons show.\nC2: Given a fresh install with Google set up and the \"Ways in\" tab never saved, when an administrator opens Access \u203a Summary, then the row \"A social account\" and the box \"Right now\" agree on whether Google is a way in.\nC3: Given an administrator who unticks the social buttons on \"Ways in\" and saves, when the sign-in page loads, then no social button shows and the Summary row says Off.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-14T03:48:39Z",
+  "policy": "DiluxOne/.github@ef8b9d13a86d9e7901c347a693ebc3e26a8adaa3",
+  "how": "own-bug"
+}
