@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 308,
+  "prd_sha256": "fbde5c86c8e693c84ff44f967ce6a773b98803b8a710e4d5ea4cdfbc1162e1b9",
+  "prd": "### Problem\n\nEvery pull request of Users fails its i18n check because two translator comments are placed where WP-CLI 3.0.1 does not read them, so translators get no explanation of the placeholders and nothing can merge.\n\n### Scope\n\n- `includes/auth-wp-login.php`, `includes/log.php`, and any other PHP file where a `translators:` comment precedes a ternary branch.\n\n### Out of scope\n\n- The strings' wording and the shipped translations.\n- The organisation's i18n check.\n\n### Acceptance criteria\n\nC1: Given `main` with this fix, when `wp i18n make-pot` runs with WP-CLI 3.0.1 as the pull request's i18n check runs it, then it reports no warning.\nC2: Given the generated template, when the entries for \"Site %d\" and the social sign-in string with %s are read, then each carries its translators comment.\n\n### Criticality\n\nCritical",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-16T09:18:19Z",
+  "policy": "DiluxOne/.github@2583ea90fbaef6ea42d71db702e72148f1b20063",
+  "how": "own-bug"
+}
