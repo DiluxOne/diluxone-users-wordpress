@@ -433,8 +433,11 @@ function diluxone_users_log_site_name( int $site ): string {
 		$details        = is_multisite() ? get_site( $site ) : null;
 		$names[ $site ] = $details instanceof WP_Site
 			? (string) ( '' !== (string) $details->blogname ? $details->blogname : $details->domain . $details->path )
-			/* translators: %d: the id of a site that no longer exists. */
-			: sprintf( __( 'Site %d', 'diluxone-users' ), $site );
+			: sprintf(
+				/* translators: %d: the id of a site that no longer exists. */
+				__( 'Site %d', 'diluxone-users' ),
+				$site
+			);
 	}
 
 	return $names[ $site ];

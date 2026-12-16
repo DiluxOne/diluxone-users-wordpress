@@ -538,8 +538,11 @@ function diluxone_users_ui_card( array $card ): void {
 				// A link that leaves the dashboard says so instead, for whoever
 				// is not looking.
 				! empty( $link['external'] )
-					/* translators: Accessibility text. */
-					? '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'diluxone-users' ) . '</span>'
+					? sprintf(
+						'<span class="screen-reader-text"> %s</span>',
+						/* translators: Accessibility text. */
+						esc_html__( '(opens in a new tab)', 'diluxone-users' )
+					)
 					: ( isset( $weights[ $tone ] ) ? '' : ' &rarr;' ),
 				// A way out that costs something asks first, in its own words.
 				'' !== $confirm ? ' data-diluxone-users-confirm="' . esc_attr( $confirm ) . '"' : '',
