@@ -223,7 +223,10 @@ function diluxone_users_ui_aside_open(): void {
 /**
  * Closes the main column and draws the rail beside it.
  *
- * @param callable $aside What goes in the rail. Nothing printed, no rail.
+ * @param callable $aside What goes in the rail. Nothing printed, no rail, and
+ *                        no column kept for it: the stylesheet gives a studio
+ *                        with no rail one track, so the main column takes the
+ *                        room the rail would have had.
  */
 function diluxone_users_ui_aside_close( callable $aside ): void {
 	echo '</div>';

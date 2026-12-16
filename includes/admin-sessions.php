@@ -227,14 +227,10 @@ function diluxone_users_screen_sessions(): void {
  * that posts to this very screen. A form inside a form is thrown away by the
  * browser, and there is nothing here to save anyway.
  *
- * Eight columns of rows, so the table is a wide block; and a rail all the
- * same, for the one thing this screen has to say that is not a row. Where the
- * length of a session is decided is a cross-reference, and above the table it
- * was a strip somebody had to read past to reach what they came for — which
- * is the shape this round was about taking off these screens. A wide block
- * does not rule a rail out: the rail is a fixed column, the table takes
- * everything left, and that is still wider than the measure it used to stop
- * at.
+ * Eight columns of rows, so the table is a wide block, and no rail: the
+ * table is the whole of what this report says. With nothing beside it, no
+ * column is kept for a rail either, and the table runs to the same right edge
+ * as the tabs above it.
  */
 function diluxone_users_screen_sessions_list(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- it is a read-only search.

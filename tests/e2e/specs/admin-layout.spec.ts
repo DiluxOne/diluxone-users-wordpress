@@ -93,6 +93,49 @@ test.describe('Every tab saves from beside itself', () => {
 });
 
 /**
+ * A rail that says nothing takes no room (C2).
+ *
+ * `diluxone_users_ui_aside_close()` prints no rail when its callback printed
+ * nothing, and the grid around it used to keep the column all the same: a
+ * rail's width and a gap of nothing beside the main column. On every tab, a
+ * studio with no rail and no preview drawn in it is one track, and its main
+ * column is the whole of it.
+ */
+test.describe('A screen with nothing beside it keeps no column for it', () => {
+	for (const tab of adminTabs()) {
+		test(tab.name, async ({ page }) => {
+			await page.setViewportSize({ width: 1600, height: 1000 });
+			await page.goto(tab.url);
+
+			const studios = await page.locator('.diluxone-users-studio').evaluateAll((all: Element[]) =>
+				all
+					.filter((studio) =>
+						!Array.from(studio.children).some(
+							(child) =>
+								child.classList.contains('diluxone-users-studio__preview') ||
+								(child.classList.contains('diluxone-users-studio__aside') && getComputedStyle(child).display !== 'none')
+						)
+					)
+					.map((studio) => {
+						const fields = studio.querySelector(':scope > .diluxone-users-studio__fields');
+
+						return {
+							tracks: getComputedStyle(studio).gridTemplateColumns.trim().split(/\s+/).length,
+							studio: studio.getBoundingClientRect().width,
+							fields: fields ? fields.getBoundingClientRect().width : -1,
+						};
+					})
+			);
+
+			for (const studio of studios) {
+				expect(studio.tracks, 'a studio with nothing beside its main column is one track').toBe(1);
+				expect(Math.abs(studio.studio - studio.fields), `the main column (${studio.fields}px) is the whole studio (${studio.studio}px)`).toBeLessThanOrEqual(1);
+			}
+		});
+	}
+});
+
+/**
  * The registry is the whole visual suite's idea of what exists, and a tab
  * nobody wrote down is a tab nothing looks at. So it is checked against the
  * screens themselves: the strip the dashboard draws is read, and a tab in it

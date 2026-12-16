@@ -1119,6 +1119,8 @@
    Which one a panel gets is decided where the panel is: a preview comes from
    `diluxone_users_screen_panels()`, a rail from
    `diluxone_users_ui_aside_open()`. Never both — the column is one column.
+   And neither, when the rail has nothing to say: then there is no second
+   column at all, and none is kept for it (see the rule below the shapes).
 
    Below 960px, where WordPress folds its own menu away, it goes underneath:
    two columns of 400px are neither. */
@@ -1183,6 +1185,11 @@
    edge as the tabs. */
 .diluxone-users-studio:not(:has(> .diluxone-users-studio__aside:not(:empty), > .diluxone-users-studio__preview)) {
 	grid-template-columns: var(--du-studio-main);
+}
+/* The studio itself stops there too, so its one column is the whole of it
+   rather than a column of the measure inside a box of the window. */
+.diluxone-users-studio:not(:has(> .diluxone-users-studio__aside:not(:empty), > .diluxone-users-studio__preview)):not(:has(.diluxone-users-studio__fields .du-wide)) {
+	max-width: var(--du-measure);
 }
 .diluxone-users-studio__preview {
 	position: sticky;
