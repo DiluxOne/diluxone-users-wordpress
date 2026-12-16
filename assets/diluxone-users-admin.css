@@ -1173,6 +1173,17 @@
 .diluxone-users-studio:has(.diluxone-users-studio__preview) {
 	--du-studio-side: minmax(360px, 620px);
 }
+
+/* No second column drawn, no second column reserved. A rail whose callback
+   printed nothing is not printed at all by `diluxone_users_ui_aside_close()`,
+   and a grid that still declared two tracks kept a column of nothing beside
+   the main one: a report's table stopped a rail's width and a gap short of
+   the tabs' rule above it. With one track, a settings screen still stops at
+   the measure and a wide one runs to the end of the screen, the same right
+   edge as the tabs. */
+.diluxone-users-studio:not(:has(> .diluxone-users-studio__aside:not(:empty), > .diluxone-users-studio__preview)) {
+	grid-template-columns: var(--du-studio-main);
+}
 .diluxone-users-studio__preview {
 	position: sticky;
 	top: var(--du-stick);

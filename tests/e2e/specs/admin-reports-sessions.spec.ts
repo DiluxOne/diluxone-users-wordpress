@@ -184,4 +184,24 @@ test.describe('Reports › Open sessions', () => {
 		await page.goto(adminUrl(REPORT, 'sessions'));
 		await expect(rail(page)).toHaveCount(0);
 	});
+
+	test('with no rail, the table runs to where the tabs’ rule ends (C1)', async ({ page }) => {
+		await page.setViewportSize({ width: 1908, height: 1000 });
+		await page.goto(adminUrl(REPORT, 'sessions'));
+
+		const edges = await tableAndRuleEdges(page);
+
+		expect(Math.abs(edges.rule - edges.table), `table ends at ${edges.table}, the rule at ${edges.rule}`).toBeLessThanOrEqual(2);
+	});
 });
+
+/** The right edges of the report's table and of the tabs' rule above it. */
+async function tableAndRuleEdges(page: Page): Promise<{ table: number; rule: number }> {
+	const table = await page.locator('table.diluxone-users-list').first().boundingBox();
+	const rule = await page.locator('.nav-tab-wrapper').first().boundingBox();
+
+	expect(table, 'the table is drawn').not.toBeNull();
+	expect(rule, 'the tabs are drawn').not.toBeNull();
+
+	return { table: table!.x + table!.width, rule: rule!.x + rule!.width };
+}
