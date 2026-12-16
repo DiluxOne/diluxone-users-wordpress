@@ -195,7 +195,9 @@ function diluxone_users_sso_available(): array {
  * is winding the provider down, or because the buttons belong somewhere else
  * on that page and the site places them itself. Whoever already linked an
  * account keeps being able to use it from the account area either way; this
- * is the form, not the plumbing.
+ * is the form, not the plumbing. None until an administrator ticks the
+ * buttons on Access › Ways in: the setting is off by default, which is what
+ * Access › Summary and the box say on a site where nobody saved it.
  *
  * @return array<string, array<string, mixed>>
  */
