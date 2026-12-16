@@ -579,10 +579,9 @@ function diluxone_users_screen_login_page(): void {
 	/*
 	 * Both groups below wait for the page: with none chosen there is nowhere
 	 * to send anybody and nowhere for a reset to land, so they are drawn
-	 * disabled with nothing picked under one line each, and the script lets
-	 * them go the moment a page is picked in the drop-down above. A choice
-	 * drawn as made about a page that does not exist was how a fresh install
-	 * read as set up by somebody.
+	 * disabled under one line each, with the value the site has selected, and
+	 * the script lets them go the moment a page is picked in the drop-down
+	 * above.
 	 */
 	$waits = static fn( string $why ): array => $own ? array() : array(
 		'why'     => $why,
@@ -780,24 +779,14 @@ function diluxone_users_screen_login_ways(): void {
 	$switches = diluxone_users_way_switches();
 
 	/*
-	 * A box is ticked only once somebody decided it. Read through the default
-	 * every box said what the plugin would do, which on a fresh install is a
-	 * screen of choices nobody made: the password ticked, the social account
-	 * ticked with a pending pill. Until a way in is decided the form is
-	 * WordPress's own, and the tab says so above the boxes.
+	 * A box is ticked exactly when the form offers that way in, saved or not.
+	 * The defaults are WordPress's behaviour, so on a fresh install the
+	 * password is ticked and nothing else is, and saving the tab untouched
+	 * offers the same ways in it offered before.
 	 */
-	$decided = static fn( string $key ): bool => diluxone_users_option_is_set( $key );
-	$nothing = ! $decided( 'diluxone_users_login_method' ) && ! $decided( 'diluxone_users_sso_login' );
-
-	foreach ( array_keys( $switches ) as $key ) {
-		$nothing = $nothing && ! $decided( $key );
-	}
+	$sso = (bool) diluxone_users_option( 'diluxone_users_sso_login' );
 
 	diluxone_users_intro( __( 'With what somebody who already has an account gets in. Every way in is a box: tick the ones this site offers. What each one does once it is on is set where that feature lives, and who gets an account at all is the Registration screen.', 'diluxone-users' ) );
-
-	if ( $nothing ) {
-		diluxone_users_ui_waits( __( 'No way in is chosen yet: the sign-in form is WordPress’s own, a username and a password on wp-login.php, until one is ticked here and saved.', 'diluxone-users' ) );
-	}
 
 	/*
 	 * The two the form draws itself are one question — what the box accepts —
@@ -815,7 +804,7 @@ function diluxone_users_screen_login_ways(): void {
 				'type'     => 'checkbox',
 				'name'     => 'diluxone_users_login_method[]',
 				'value'    => 'link',
-				'checked'  => $decided( 'diluxone_users_login_method' ) && diluxone_users_login_has_link(),
+				'checked'  => diluxone_users_login_has_link(),
 				'title'    => __( 'A link e-mailed to the address on the account', 'diluxone-users' ),
 				'help'     => __( 'The form takes an address and sends a single-use link. Nothing to remember, and nothing on the site worth stealing.', 'diluxone-users' ),
 				// What the link does belongs to the link, and appears with it.
@@ -851,7 +840,7 @@ function diluxone_users_screen_login_ways(): void {
 				'type'    => 'checkbox',
 				'name'    => 'diluxone_users_login_method[]',
 				'value'   => 'password',
-				'checked' => $decided( 'diluxone_users_login_method' ) && diluxone_users_login_has_password(),
+				'checked' => diluxone_users_login_has_password(),
 				'title'   => __( 'A username and a password', 'diluxone-users' ),
 				'help'    => __( 'WordPress’s own form, under the link. Off, a password opens nothing here: wp-login.php stops showing its form and WordPress’s own registration is locked shut, because the account it hands out a password for could not use one.', 'diluxone-users' ),
 			),
@@ -885,24 +874,25 @@ function diluxone_users_screen_login_ways(): void {
 			'type'    => 'checkbox',
 			'name'    => 'diluxone_users_sso_login',
 			'value'   => '1',
-			'checked' => $decided( 'diluxone_users_sso_login' ) && diluxone_users_option( 'diluxone_users_sso_login' ),
+			'checked' => $sso,
 			'title'   => __( 'A social account', 'diluxone-users' ),
 			'help'    => $diluxone_users_social_help,
-			'state'   => $decided( 'diluxone_users_sso_login' ) && array() === $social ? 'pending' : '',
-			'note'    => $decided( 'diluxone_users_sso_login' ) && array() === $social ? __( 'no provider is working yet', 'diluxone-users' ) : '',
+			'state'   => $sso && array() === $social ? 'pending' : '',
+			'note'    => $sso && array() === $social ? __( 'no provider is working yet', 'diluxone-users' ) : '',
 		),
 	);
 
 	foreach ( $switches as $key => $switch ) {
+		$on                    = (bool) diluxone_users_option( $key );
 		$diluxone_users_ways[] = array(
 			'type'    => 'checkbox',
 			'name'    => $key,
 			'value'   => '1',
-			'checked' => $decided( $key ) && diluxone_users_option( $key ),
+			'checked' => $on,
 			'title'   => $switch['title'],
 			'help'    => $switch['help'],
-			'state'   => $decided( $key ) ? $switch['state'] : '',
-			'note'    => $decided( $key ) ? $switch['note'] : '',
+			'state'   => $on ? $switch['state'] : '',
+			'note'    => $on ? $switch['note'] : '',
 		);
 	}
 

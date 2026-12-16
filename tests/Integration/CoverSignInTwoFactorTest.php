@@ -213,6 +213,10 @@ class CoverSignInTwoFactorTest extends IntegrationTestCase {
 
 		MockProvider::install();
 
+		$this->assertArrayNotHasKey( 'sso', diluxone_users_2fa_ways( $this->user ), 'working, but not one of the ways in' );
+
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
+
 		$ways = diluxone_users_2fa_ways( $this->user );
 		$this->assertSame( 'a social account', $ways['sso']['label'] );
 		$this->assertTrue( $ways['sso']['asked'] );

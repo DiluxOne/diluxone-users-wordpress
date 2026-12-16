@@ -334,7 +334,7 @@ function diluxone_users_roles_picker( string $scope_name, string $roles_name, st
 					</label>
 				<?php elseif ( ! in_array( (string) $role, $exclude, true ) ) : ?>
 					<label class="diluxone-users-roles__item">
-						<input type="checkbox" name="<?php echo esc_attr( $roles_name ); ?>" value="<?php echo esc_attr( $role ); ?>" <?php checked( ! $waiting && in_array( $role, $chosen, true ) ); ?><?php echo $waiting ? ' data-diluxone-users-waited' : ''; ?><?php disabled( $waiting ); ?>>
+						<input type="checkbox" name="<?php echo esc_attr( $roles_name ); ?>" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( $role, $chosen, true ) ); ?><?php echo $waiting ? ' data-diluxone-users-waited' : ''; ?><?php disabled( $waiting ); ?>>
 						<?php echo esc_html( translate_user_role( $label ) ); ?>
 					</label>
 				<?php endif; ?>

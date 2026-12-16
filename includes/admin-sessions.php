@@ -425,20 +425,17 @@ function diluxone_users_session_days_words( int $days ): string {
  *
  * Read by the tab's rail and by the summary's row, so the two cannot
  * disagree. With both numbers at 0 WordPress decides and the plugin changes
- * nothing — which is Not configured while nobody saved the numbers, and Off
- * ("WordPress decides") once somebody saved 0 and 0 on purpose.
+ * nothing: Off, with the word "WordPress decides", saved or not.
  *
  * @param int $long  With "remember me".
  * @param int $short Without it.
  * @return array{state: string, word: string, line: string}
  */
 function diluxone_users_sessions_today( int $long, int $short ): array {
-	$decided = diluxone_users_options_any_set( array( 'diluxone_users_session_long_days', 'diluxone_users_session_short_days' ) );
-
 	if ( $long <= 0 && $short <= 0 ) {
 		return array(
-			'state' => $decided ? 'off' : 'unset',
-			'word'  => $decided ? __( 'WordPress decides', 'diluxone-users' ) : '',
+			'state' => 'off',
+			'word'  => __( 'WordPress decides', 'diluxone-users' ),
 			'line'  => __( 'WordPress decides how long a session lasts: 2 days, or 14 with “remember me”. The plugin changes nothing.', 'diluxone-users' ),
 		);
 	}
