@@ -445,6 +445,8 @@ pcp-env: dist
 # read from a checkout of it (DX_CENTRAL, cloned at DX_CENTRAL_REF when absent),
 # never copied here.
 DX_CENTRAL ?= $(CURDIR)/build/dx-central
+# dx.mk's part of pre-pr reads the organisation's scripts from here.
+export DX_CENTRAL
 DX_CENTRAL_REF ?= v7
 
 .PHONY: review-rules
