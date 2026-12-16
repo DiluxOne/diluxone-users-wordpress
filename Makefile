@@ -30,7 +30,11 @@ DOCKER_RUN  := docker run --rm -u $(DOCKER_USER) -v $(CURDIR):/app -w /app
 # Pin floating tags via env override for reproducibility:
 #   make stan COMPOSER_IMAGE=composer:2.7
 COMPOSER_IMAGE ?= composer:2
-WP_CLI_IMAGE   ?= wordpress:cli
+# WP-CLI's version is the organisation's, in DiluxOne/.github's
+# tools/versions.yml, read when a recipe runs (after the targets that use it
+# have fetched that checkout): a new WP-CLI changes what make-pot extracts,
+# and the pull request's check runs that same version.
+WP_CLI_VERSION = $(shell sed -n '/^wp-cli:/,/^[^ ]/s/^  version: *//p' "$(DX_CENTRAL)/tools/versions.yml")
 PHP_IMAGE      ?= php:8.5-cli
 
 # `--network host` lets the wordpress:cli container reach the wp-env
@@ -43,7 +47,7 @@ ifeq ($(DOCKER),1)
 COMPOSER  := $(DOCKER_RUN) $(COMPOSER_IMAGE) composer
 VENDOR    := $(DOCKER_RUN) $(COMPOSER_IMAGE)
 PSALM_CMD := $(DOCKER_RUN) $(PHP_IMAGE) ./vendor/bin/psalm
-WP_CLI    := $(DOCKER_RUN) $(DOCKER_NET) $(WP_CLI_IMAGE)
+WP_CLI     = $(DOCKER_RUN) $(DOCKER_NET) wordpress:cli-$(WP_CLI_VERSION)
 INTEG     := $(DOCKER_RUN) $(DOCKER_NET) $(COMPOSER_IMAGE)
 else
 COMPOSER  := composer
@@ -126,6 +130,7 @@ i18n-update: i18n ## Merge the refreshed .pot into every shipped .po (keeps exis
 
 .PHONY: i18n-mo
 i18n-mo: ## Compile every languages/*.po into the .mo WordPress actually reads.
+	@[ -d "$(DX_CENTRAL)/kinds" ] || git clone -q --depth 1 --branch $(DX_CENTRAL_REF) https://github.com/DiluxOne/.github.git "$(DX_CENTRAL)"
 	$(WP_CLI) i18n make-mo languages languages
 	@echo "✔ $$(ls languages/*.mo | wc -l) .mo files built."
 
@@ -440,6 +445,8 @@ pcp-env: dist
 # read from a checkout of it (DX_CENTRAL, cloned at DX_CENTRAL_REF when absent),
 # never copied here.
 DX_CENTRAL ?= $(CURDIR)/build/dx-central
+# dx.mk's part of pre-pr reads the organisation's scripts from here.
+export DX_CENTRAL
 DX_CENTRAL_REF ?= v7
 
 .PHONY: review-rules
@@ -478,27 +485,39 @@ check: lint stan psalm test ## The fast gates: lint, stan, psalm, unit tests (pr
 	@echo "✔ All checks passed."
 
 # Everything the pull request and the merge queue run, one after the other,
-# stopping at the first failure (DiluxOne/.github#479, the wordpress-plugin
-# pack's `pre-pr` list). It needs nothing started before it: it installs what
-# a fresh clone lacks, starts the wp-env sites it drives and stops them at the
-# end. Long (the two E2E suites are most of it), so it is the last thing
-# before a pull request, not the habit after every edit: that is `make check`.
-.PHONY: pre-pr pre-pr-deps design-lint i18n-form
-pre-pr: pre-pr-deps ## Every check the pull request and the merge queue run, from a fresh clone.
-	$(MAKE) lint stan psalm test test-unit-min
-	$(MAKE) i18n-form i18n-check
-	$(MAKE) design-lint review-rules
+# stopping at the first failure (DiluxOne/.github#479). It has two parts:
+#
+# - `pre-pr-own`, this Makefile's steps, first: what the organisation's part
+#   does not run (the unit suite on PHP 8.3, the shipped translations against
+#   today's code, the design system, strict Plugin Check) and the two E2E
+#   suites, whose specs call wp-env from the checkout, so they run in
+#   `make env`'s environment;
+# - then the organisation's (dx.mk, included at the end, kept in step by
+#   DiluxOne/.github): the security gate, PHPCS, PHPStan, Psalm, the unit
+#   suite, the translations' form, the integration suite on a single site and
+#   on a network in a wp-env of its own (build/pre-pr), the review rules and
+#   the string extraction with the organisation's WP-CLI, every PHP step in a
+#   PHP image. `pre-pr-own:` in .github/review-policy.yml names the step it
+#   leaves to this part (the E2E suite).
+#
+# It needs nothing started before it. Long (the E2E suites are most of it),
+# so it is the last thing before a pull request, not the habit after every
+# edit: that is `make check`.
+.PHONY: pre-pr pre-pr-own pre-pr-deps design-lint i18n-form
+pre-pr: pre-pr-own ## Every check the pull request and the merge queue run, from a fresh clone.
+
+pre-pr-own: pre-pr-deps ## This repository's part of pre-pr, before the organisation's (dx.mk).
+	$(MAKE) test-unit-min
+	$(MAKE) i18n-check
+	$(MAKE) design-lint
 	$(MAKE) plugin-check-strict
 	$(MAKE) plugin-check-down
-	$(MAKE) test-integration-single
-	$(MAKE) test-integration-single-down
 	npx wp-env start
 	$(MAKE) test-e2e
 	$(MAKE) env-multisite
-	$(MAKE) test-integration
 	$(MAKE) test-e2e-network
 	npx wp-env stop
-	@echo "✔ pre-pr: every check of the pull request and the merge queue passed."
+	@echo "✔ pre-pr-own: this repository's part passed; the organisation's follows."
 
 pre-pr-deps:
 	@[ -f vendor/autoload.php ] || $(MAKE) install
@@ -602,3 +621,7 @@ release: check ## Pre-release validation: full quality gate + version-alignment 
 clean: plugin-check-down test-integration-single-down ## Remove caches, build artefacts, and temporary files.
 	rm -rf build .phpunit.result.cache .phpunit.cache .phpcs-cache .phpstan .psalm
 	@echo "✔ Cleaned."
+
+# The organisation's part of `make pre-pr` (DiluxOne/.github#479), kept in
+# step by its sync: never edited here.
+include dx.mk
