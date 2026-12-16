@@ -763,6 +763,27 @@
 .diluxone-users-list__order { width: 130px; text-align: right; }
 .diluxone-users-list__order form { display: inline; }
 .diluxone-users-list__num { width: 90px; text-align: right; }
+
+/* The report of open sessions. WordPress's `.fixed` shares the width out in
+   equal columns whatever they hold, and with the admin's `break-word` a
+   header such as "Last sign-in" or "Sessions" was then cut in the middle.
+   Laid out by what is in them, each column is at least as wide as its longest
+   word, and nothing in a header or in an address is cut inside a word: the
+   IP and the e-mail carry a `<wbr>` after each separator
+   (`diluxone_users_ui_breakable()`) and break there, and only there. */
+.diluxone-users-admin table.diluxone-users-list--sessions { table-layout: auto; }
+/* A header is a word or two, and "sign-in" cut at its hyphen is a word cut
+   all the same: each header keeps to one line. */
+.diluxone-users-admin .diluxone-users-list--sessions th { white-space: nowrap; }
+.diluxone-users-admin .diluxone-users-list--sessions th,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__mail,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__ip,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__ip code {
+	overflow-wrap: normal;
+	word-wrap: normal;
+	word-break: normal;
+	hyphens: none;
+}
 .diluxone-users-danger { color: #b32d2e; }
 
 .diluxone-users-search { margin: 16px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1119,6 +1140,8 @@
    Which one a panel gets is decided where the panel is: a preview comes from
    `diluxone_users_screen_panels()`, a rail from
    `diluxone_users_ui_aside_open()`. Never both — the column is one column.
+   And neither, when the rail has nothing to say: then there is no second
+   column at all, and none is kept for it (see the rule below the shapes).
 
    Below 960px, where WordPress folds its own menu away, it goes underneath:
    two columns of 400px are neither. */
@@ -1172,6 +1195,22 @@
    something you scroll to and then cannot see the control you just moved. */
 .diluxone-users-studio:has(.diluxone-users-studio__preview) {
 	--du-studio-side: minmax(360px, 620px);
+}
+
+/* No second column drawn, no second column reserved. A rail whose callback
+   printed nothing is not printed at all by `diluxone_users_ui_aside_close()`,
+   and a grid that still declared two tracks kept a column of nothing beside
+   the main one: a report's table stopped a rail's width and a gap short of
+   the tabs' rule above it. With one track, a settings screen still stops at
+   the measure and a wide one runs to the end of the screen, the same right
+   edge as the tabs. */
+.diluxone-users-studio:not(:has(> .diluxone-users-studio__aside:not(:empty), > .diluxone-users-studio__preview)) {
+	grid-template-columns: var(--du-studio-main);
+}
+/* The studio itself stops there too, so its one column is the whole of it
+   rather than a column of the measure inside a box of the window. */
+.diluxone-users-studio:not(:has(> .diluxone-users-studio__aside:not(:empty), > .diluxone-users-studio__preview)):not(:has(.diluxone-users-studio__fields .du-wide)) {
+	max-width: var(--du-measure);
 }
 .diluxone-users-studio__preview {
 	position: sticky;
