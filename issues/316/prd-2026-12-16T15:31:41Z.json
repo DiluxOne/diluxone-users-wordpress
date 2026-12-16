@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 316,
+  "prd_sha256": "bb93e5d10d126d7ccde705a79eee898de0e3e21d197c74cb95b260865e0a02ef",
+  "prd": "### Problem\n\nA test fails now and then for no reason in the code, and when it does it throws a correct pull request out of the merge queue and turns the nightly run red. That slows down every Users change.\n\n### Scope\n\n- `tests/Integration/CoverSignInTwoFactorTest.php`, and any other test that checks a short fixed substring against random output.\n\n### Out of scope\n\n- How the backup codes are sealed (`diluxone_users_backup_stash()` and `diluxone_users_backup_unstash()`).\n\n### Acceptance criteria\n\nC1: Given the backup codes sealed by `diluxone_users_backup_stash()`, when the test checks that the sealed value hides them, then the check cannot fail because of the random bytes of the nonce or the ciphertext, and it still fails if the codes are stored in the clear.\n\n### Criticality\n\nNormal",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-16T15:31:41Z",
+  "policy": "DiluxOne/.github@e8cee1fe2ad679ce181eed0e00c53c1346ae1054",
+  "how": "own-bug"
+}
