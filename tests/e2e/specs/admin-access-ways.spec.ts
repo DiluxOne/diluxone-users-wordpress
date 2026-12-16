@@ -13,6 +13,7 @@ import {
 	saveButton,
 	savePanel,
 	sentScreen,
+	ssoButtons,
 	submitPanelWithoutScript,
 } from '../support/ui';
 import { accessTab, control, storedNumbers } from '../support/admin-access';
@@ -213,4 +214,34 @@ test.describe('Access › Ways in', () => {
 		await expect(forced).toHaveCount(0);
 		await expect(loginWay(page, 'password')).toBeChecked();
 	});
+});
+
+/** Google set up, tested and turned on: everything but the box on Ways in. */
+const GOOGLE_SET_UP = {
+	diluxone_users_sso: { google: { active: 1, id: 'e2e-google-id', secret: 'e2e-google-secret', tested: 1 } },
+};
+
+test.describe('Access › Ways in shows what the sign-in form does', () => {
+	test.beforeEach(async ({ options }) => {
+		await options.keep(['diluxone_users_login_method', 'diluxone_users_sso_login', 'diluxone_users_sso', 'diluxone_users_wp_screens']);
+	});
+
+	test('Google set up and Ways in never saved: no social button anywhere, and the social box is unticked', async ({ page, guest, pages, options }) => {
+		await options.set({ ...GOOGLE_SET_UP, diluxone_users_login_method: null, diluxone_users_sso_login: null });
+
+		await guest.goto('/wp-login.php');
+		await expect(passwordForm(guest)).toBeVisible();
+		await expect(ssoButtons(guest)).toHaveCount(0);
+
+		await guest.goto(pages.login.url);
+		await expect(passwordForm(guest)).toBeAttached();
+		await expect(ssoButtons(guest)).toHaveCount(0);
+
+		await page.goto(accessTab('ways'));
+		await expect(page.locator('input[name="diluxone_users_sso_login"]')).not.toBeChecked();
+		await expect(loginWay(page, 'password')).toBeChecked();
+		await expect(loginWay(page, 'link')).not.toBeChecked();
+		await expect(page.getByText('No way in is chosen yet')).toHaveCount(0);
+	});
+
 });
