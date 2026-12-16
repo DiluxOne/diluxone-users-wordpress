@@ -209,8 +209,11 @@ function diluxone_users_option_defaults_own(): array {
 		// Whether the buttons show on the sign-in form at all. Separate from
 		// registering with them: a site can let the people who already linked
 		// an account keep using it while it stops handing out new ones, and a
-		// site can want the opposite.
-		'diluxone_users_sso_login'             => 1,
+		// site can want the opposite. Off until an administrator ticks it on
+		// Access › Ways in: a provider set up for linking is no button on the
+		// form by itself, and the screens that say how each way in stands
+		// read the same answer the form does (#284).
+		'diluxone_users_sso_login'             => 0,
 		// Only addresses somebody proved: the provider's word, or a link
 		// mailed to the address and opened (sso-pending.php). On by default,
 		// because the mail makes it cost nobody a way in.

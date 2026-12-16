@@ -162,6 +162,8 @@ class CoverSettingsSocialTest extends IntegrationTestCase {
 		$this->single_only( 'CoverSettingsSocialTest::test_in_network_admin_the_rules_carry_the_switch_itself' );
 
 		$this->the_admin();
+		// Ticked on Access: off by default, so set here to see it kept.
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
 		$this->send_panel(
 			'diluxone-users-social',
 			array(
