@@ -165,7 +165,10 @@ rest of the admin and follows it when the admin changes:
 - `diluxone_users_ui_color( $field )` — any colour, with a tick box for "a
   colour of its own"; `diluxone_users_ui_swatches( $field )` — one of the
   plugin's short palettes (see [Colours](#colours)).
-- `diluxone_users_summary_table( $rows )` — a summary.
+- `diluxone_users_summary_table( $rows )` — a summary;
+  `diluxone_users_ui_breakable( $text )` — an IP or an e-mail for a table's
+  cell, escaped, that may break after `.`, `:`, `@`, `-`, `_` or `+` and
+  nowhere else (print it through `wp_kses()` allowing `wbr`).
 - `diluxone_users_admin_url( $screen, $args )` — a link to a screen and tab,
   in the site's admin or Network Admin, wherever it is drawn;
   `diluxone_users_admin_context()` — `single`, `network` (Network Admin) or

@@ -763,6 +763,27 @@
 .diluxone-users-list__order { width: 130px; text-align: right; }
 .diluxone-users-list__order form { display: inline; }
 .diluxone-users-list__num { width: 90px; text-align: right; }
+
+/* The report of open sessions. WordPress's `.fixed` shares the width out in
+   equal columns whatever they hold, and with the admin's `break-word` a
+   header such as "Last sign-in" or "Sessions" was then cut in the middle.
+   Laid out by what is in them, each column is at least as wide as its longest
+   word, and nothing in a header or in an address is cut inside a word: the
+   IP and the e-mail carry a `<wbr>` after each separator
+   (`diluxone_users_ui_breakable()`) and break there, and only there. */
+.diluxone-users-admin table.diluxone-users-list--sessions { table-layout: auto; }
+/* A header is a word or two, and "sign-in" cut at its hyphen is a word cut
+   all the same: each header keeps to one line. */
+.diluxone-users-admin .diluxone-users-list--sessions th { white-space: nowrap; }
+.diluxone-users-admin .diluxone-users-list--sessions th,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__mail,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__ip,
+.diluxone-users-admin .diluxone-users-list--sessions .diluxone-users-list__ip code {
+	overflow-wrap: normal;
+	word-wrap: normal;
+	word-break: normal;
+	hyphens: none;
+}
 .diluxone-users-danger { color: #b32d2e; }
 
 .diluxone-users-search { margin: 16px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

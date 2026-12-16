@@ -428,6 +428,27 @@ function diluxone_users_ui_wide_close(): void {
 }
 
 /**
+ * An address that may break only where it is joined.
+ *
+ * An IPv6 address or a long e-mail in a column of a table either does not
+ * break at all, and pushes the table wider than the screen, or breaks
+ * anywhere, and a group of digits or a name cut in two reads as two things.
+ * CSS has no "only at these characters", so the text is escaped and a `<wbr>`
+ * goes after each separator — `.`, `:`, `@`, `-`, `_` and `+` — and nowhere
+ * else; the cell it goes in breaks at those and only those.
+ *
+ * The breaks go in after the escaping, so nothing the text carries can add
+ * markup, and no entity `esc_html()` writes contains a separator. Print it
+ * through `wp_kses()` allowing `wbr` alone.
+ *
+ * @param string $text The address, as stored.
+ * @return string Escaped HTML, the same text with its break opportunities.
+ */
+function diluxone_users_ui_breakable( string $text ): string {
+	return (string) preg_replace( '/([.:@\-_+])/', '$1<wbr>', esc_html( $text ) );
+}
+
+/**
  * A grid of cards, one thing per card.
  *
  * The overview opens with four of them — a number each — and the sign-in
