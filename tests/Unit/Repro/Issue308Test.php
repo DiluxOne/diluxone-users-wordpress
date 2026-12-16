@@ -90,4 +90,29 @@ class Issue308Test extends TestCase {
 		}
 		$this->assertSame( array(), $wrong, 'A translators comment before a ternary branch is lost by WP-CLI 3.0.1; move it right before the gettext call.' );
 	}
+
+	/**
+	 * The two strings that warned, each with the start of its source text.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function strings(): array {
+		return array(
+			'Site %d'                    => array( 'includes/log.php', "'Site %d'" ),
+			'the social sign-in with %s' => array( 'includes/auth-wp-login.php', "'The social network did not confirm your email, so we sent a link to %s." ),
+		);
+	}
+
+	/**
+	 * @dataProvider strings
+	 */
+	public function test_the_translators_comment_sits_right_before_the_call_that_carries_the_string( string $file, string $start ): void {
+		$calls = array();
+		foreach ( self::comments( $file ) as $comment ) {
+			if ( str_starts_with( $comment['after'], $start ) ) {
+				$calls[] = $comment['next'];
+			}
+		}
+		$this->assertSame( array( '__' ), $calls, 'The translators comment of ' . $start . ' must come right before its __() call.' );
+	}
 }
