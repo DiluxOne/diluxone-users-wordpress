@@ -179,22 +179,24 @@ detail and a "Change it →" link to the tab that owns it.
 There is one vocabulary of state, five words, on every screen:
 `active`, `pending` (half set up, or waiting on something — always with a
 reason), `off`, `unknown` for what cannot be told from inside the site, and
-`unset` ("Not configured") for a setting nobody has decided.
+`unset` ("Not configured"), which the plugin no longer draws and keeps for an
+add-on that still does.
 `diluxone_users_state_pill( $state, $why, $word )` draws one. A sixth pill,
 `pro`, is not a state: it is the badge of a Users+ Pro placeholder (see
 [Users+ Pro on these screens](#users-pro-on-these-screens)).
 
-Activating the plugin changes nothing, and the screens say so. A setting is
-decided when a value is stored for it — the default included: saving a tab
-is the person's choice — or pinned from code through the `diluxone_users_option`
-filter (`diluxone_users_option_is_set( $key )`, `diluxone_users_options_any_set( $keys )`).
-A summary row that reads a setting goes through
-`diluxone_users_summary_row( $keys, $row, $meanwhile )`: the row as written
-once decided, and `unset` with `$meanwhile` — what WordPress does on its own —
-in the detail until then. An add-on's rows on `diluxone_users_doors` and
-`diluxone_users_security_summary` do the same, and the rail's "Right now"
-(`diluxone_users_ui_aside_state( $line, $state, $why, $word )`) takes `unset`
-like any other state.
+Activating the plugin changes nothing, and the screens show what the site
+does. The defaults are WordPress's behaviour, so a setting nobody saved is its
+default, and every control and every summary row shows the effective value
+(`diluxone_users_option( $key )`), saved or not: an add-on's rows on
+`diluxone_users_doors` and `diluxone_users_security_summary`, its controls and
+the rail's "Right now" (`diluxone_users_ui_aside_state( $line, $state, $why, $word )`)
+do the same. Whether a value is stored or pinned from code through the
+`diluxone_users_option` filter is still there to ask
+(`diluxone_users_option_is_set( $key )`, `diluxone_users_options_any_set( $keys )`),
+but it never blanks a control or a row.
+`diluxone_users_summary_row( $keys, $row, $meanwhile )` is deprecated: it hands
+the row back unchanged, so an add-on that calls it keeps working.
 
 The Security screen's summary is built from what each feature says about
 itself: `diluxone_users_security_summary` (filter) receives the rows, an
