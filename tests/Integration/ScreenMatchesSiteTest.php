@@ -10,12 +10,16 @@
  *
  * The screens and tabs are the ones `tests/e2e/support/screens.ts` lists, the
  * list the end-to-end suites walk, drawn with nothing stored, on a single
- * site and on a network (its hub's screens and Network Admin's).
+ * site and on a network (its hub's screens and Network Admin's). The four
+ * summaries — Access, Registration, Security and the account area — are read
+ * for every setting they report on, unsaved and then saved at each value, and
+ * each row has to say what the front end does with it.
  */
 
 namespace Tests\Integration;
 
 use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MockProvider;
 
 class ScreenMatchesSiteTest extends IntegrationTestCase {
 
@@ -32,6 +36,7 @@ class ScreenMatchesSiteTest extends IntegrationTestCase {
 	}
 
 	protected function tearDown(): void {
+		MockProvider::remove();
 		$this->cover_settings_reset();
 
 		parent::tearDown();
@@ -234,5 +239,148 @@ class ScreenMatchesSiteTest extends IntegrationTestCase {
 		}
 
 		$this->assertSame( array(), array_values( array_unique( $wrong ) ) );
+	}
+
+	/* ── C3: every summary row is what the front end does ──────────── */
+
+	/** One row of a list of summary rows, by its label. */
+	private function row( array $rows, string $label ): array {
+		foreach ( $rows as $row ) {
+			if ( $label === $row['label'] ) {
+				return $row;
+			}
+		}
+
+		$this->fail( 'No row "' . $label . '" in ' . implode( ', ', array_column( $rows, 'label' ) ) );
+	}
+
+	/**
+	 * Every row of the four summaries, as their builders hand them over.
+	 *
+	 * @return array<string, array<int, array<string, string>>>
+	 */
+	private function summaries(): array {
+		$this->where_the_network_is_set();
+
+		return array(
+			'access'       => diluxone_users_doors(),
+			'registration' => diluxone_users_register_summary_rows(),
+			'security'     => diluxone_users_security_rows(),
+		);
+	}
+
+	/** The account area's summary, as drawn. */
+	private function account_summary(): string {
+		return $this->draw( 'diluxone_users_screen_account_summary' );
+	}
+
+	/** No row of any of the four says Not configured. */
+	private function assert_nothing_unset( string $when ): void {
+		foreach ( $this->summaries() as $which => $rows ) {
+			$this->assertNotContains( 'unset', array_column( $rows, 'state' ), $which . ', ' . $when );
+		}
+
+		$this->assertStringNotContainsString( 'diluxone-users-state--unset', $this->account_summary(), 'account area, ' . $when );
+	}
+
+	/** What the front end does, against what each row of the summaries says. */
+	private function assert_rows_match_the_front_end( string $when ): void {
+		$summaries = $this->summaries();
+		$access    = $summaries['access'];
+		$register  = $summaries['registration'];
+		$security  = $summaries['security'];
+
+		// Access › Summary: the ways the sign-in form offers.
+		$this->assertSame( diluxone_users_login_has_link() ? 'active' : 'off', $this->row( $access, 'The e-mail link' )['state'], 'access link, ' . $when );
+		$this->assertSame( diluxone_users_login_has_password() ? 'active' : 'off', $this->row( $access, 'Username and password' )['state'], 'access password, ' . $when );
+		$social = array() !== diluxone_users_sso_for_login() ? 'active' : ( diluxone_users_option( 'diluxone_users_sso_login' ) ? 'pending' : 'off' );
+		$this->assertSame( $social, $this->row( $access, 'A social account' )['state'], 'access social, ' . $when );
+		$two_step = 'off' !== diluxone_users_option( 'diluxone_users_2fa_mode' ) ? 'active' : 'off';
+		$this->assertSame( $two_step, $this->row( $access, 'After the door' )['state'], 'access second step, ' . $when );
+
+		// Registration › Summary: the doors that create an account.
+		$link = (bool) diluxone_users_option( 'diluxone_users_login_register' );
+		$this->assertSame( ! $link ? 'off' : ( diluxone_users_login_has_link() ? 'active' : 'pending' ), $this->row( $register, 'The e-mail link' )['state'], 'registration link, ' . $when );
+		$sso = (bool) diluxone_users_option( 'diluxone_users_sso_register' );
+		$this->assertSame( ! $sso ? 'off' : ( array() !== diluxone_users_sso_for_login() ? 'active' : 'pending' ), $this->row( $register, 'A social account' )['state'], 'registration social, ' . $when );
+
+		// Security: the second step and the sessions.
+		// On, it is Active, or Pending while it reaches nobody: never Off.
+		$this->assertSame( 'off' === diluxone_users_option( 'diluxone_users_2fa_mode' ), 'off' === $this->row( $security, 'Two-step verification' )['state'], 'security second step, ' . $when );
+		$lasts = (int) diluxone_users_option( 'diluxone_users_session_long_days' ) > 0 || (int) diluxone_users_option( 'diluxone_users_session_short_days' ) > 0;
+		$this->assertSame( $lasts ? 'active' : 'off', $this->row( $security, 'How long a session lasts' )['state'], 'security session length, ' . $when );
+		$this->assertSame( diluxone_users_option( 'diluxone_users_sessions_show' ) ? 'active' : 'off', $this->row( $security, 'Their own sessions' )['state'], 'security own sessions, ' . $when );
+
+		// The account area: whether the dashboard profile is reachable.
+		$html = $this->account_summary();
+		$this->assertStringContainsString( 'allow' === diluxone_users_option( 'diluxone_users_wp_profile' ) ? 'Reachable' : 'Kept out', $html, 'account profile, ' . $when );
+	}
+
+	public function test_with_nothing_stored_every_summary_row_says_what_the_site_does(): void {
+		$this->the_admin();
+
+		$this->assert_nothing_unset( 'nothing saved' );
+		$this->assert_rows_match_the_front_end( 'nothing saved' );
+
+		// And what that is: WordPress's own behaviour.
+		$access = $this->summaries()['access'];
+		$this->assertSame( 'active', $this->row( $access, 'Username and password' )['state'] );
+		$this->assertSame( 'off', $this->row( $access, 'The e-mail link' )['state'] );
+		$this->assertSame( 'off', $this->row( $access, 'A social account' )['state'] );
+		$this->assertSame( 'off', $this->row( $access, 'After the door' )['state'] );
+		$this->assertStringContainsString( 'Reachable', $this->account_summary() );
+	}
+
+	public function test_a_working_provider_never_saved_on_ways_in_is_off_in_every_summary(): void {
+		$this->the_admin();
+		MockProvider::install();
+
+		$this->assertSame( array(), diluxone_users_sso_for_login(), 'the form offers no button' );
+		$this->assert_nothing_unset( 'a provider working, Ways in never saved' );
+		$this->assert_rows_match_the_front_end( 'a provider working, Ways in never saved' );
+		$this->assertSame( 'off', $this->row( $this->summaries()['access'], 'A social account' )['state'] );
+	}
+
+	/**
+	 * Every setting the summaries read, and the values it can be saved at.
+	 *
+	 * @return array<string, array{0: string, 1: array<int, mixed>}>
+	 */
+	public function settings(): array {
+		return array(
+			'login method'    => array( 'diluxone_users_login_method', array( 'link', 'password', 'both' ) ),
+			'social buttons'  => array( 'diluxone_users_sso_login', array( 0, 1 ) ),
+			'second step'     => array( 'diluxone_users_2fa_mode', array( 'off', 'optional', 'required' ) ),
+			'link registers'  => array( 'diluxone_users_login_register', array( 0, 1 ) ),
+			'social registers' => array( 'diluxone_users_sso_register', array( 0, 1 ) ),
+			'profile'         => array( 'diluxone_users_wp_profile', array( 'allow', 'redirect', 'block' ) ),
+			'session length'  => array( 'diluxone_users_session_long_days', array( 0, 21 ) ),
+			'own sessions'    => array( 'diluxone_users_sessions_show', array( 0, 1 ) ),
+		);
+	}
+
+	/**
+	 * @dataProvider settings
+	 *
+	 * @param array<int, mixed> $values
+	 */
+	public function test_each_setting_unsaved_and_saved_at_each_value_reads_as_the_front_end_does( string $setting, array $values ): void {
+		$this->the_admin();
+
+		foreach ( array( false, true ) as $working ) {
+			$working ? MockProvider::install() : MockProvider::remove();
+			$with = $working ? ', a provider working' : '';
+
+			diluxone_users_delete_option( $setting );
+			$this->assert_nothing_unset( $setting . ' unsaved' . $with );
+			$this->assert_rows_match_the_front_end( $setting . ' unsaved' . $with );
+
+			foreach ( $values as $value ) {
+				diluxone_users_update_option( $setting, $value );
+
+				$this->assert_nothing_unset( $setting . ' = ' . wp_json_encode( $value ) . $with );
+				$this->assert_rows_match_the_front_end( $setting . ' = ' . wp_json_encode( $value ) . $with );
+			}
+		}
 	}
 }

@@ -492,20 +492,16 @@ function diluxone_users_2fa_summary_rows( array $rows ): array {
 		$detail = esc_html__( 'Nobody is asked for a second step, not even whoever has one set up. What they set up is kept.', 'diluxone-users' );
 	}
 
-	// Both rows hang off the mode: with none chosen there is no second
-	// step, as WordPress has it, and nothing carries a code for it.
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_2fa_mode',
-		array(
-			'label'  => __( 'Two-step verification', 'diluxone-users' ),
-			// On, and reaching nobody, is the one answer that is neither: the
-			// site is asking for a code from a list of roles it never filled in.
-			'state'  => $on ? ( $none || $nowhere ? 'pending' : 'active' ) : 'off',
-			'why'    => $on && $nowhere ? __( 'there is nowhere to type the code', 'diluxone-users' ) : ( $on && $none ? __( 'it reaches nobody as it stands', 'diluxone-users' ) : '' ),
-			'detail' => $on && $nowhere ? esc_html( diluxone_users_2fa_needs_a_surface() ) : $detail,
-			'url'    => $tab,
-		),
-		esc_html__( 'No second step: WordPress asks for none.', 'diluxone-users' )
+	// Both rows hang off the mode: off, as WordPress has it, until somebody
+	// turns it on.
+	$rows[] = array(
+		'label'  => __( 'Two-step verification', 'diluxone-users' ),
+		// On, and reaching nobody, is the one answer that is neither: the
+		// site is asking for a code from a list of roles it never filled in.
+		'state'  => $on ? ( $none || $nowhere ? 'pending' : 'active' ) : 'off',
+		'why'    => $on && $nowhere ? __( 'there is nowhere to type the code', 'diluxone-users' ) : ( $on && $none ? __( 'it reaches nobody as it stands', 'diluxone-users' ) : '' ),
+		'detail' => $on && $nowhere ? esc_html( diluxone_users_2fa_needs_a_surface() ) : $detail,
+		'url'    => $tab,
 	);
 
 	// From the registry and not from a list written here: what is on is what
@@ -515,18 +511,14 @@ function diluxone_users_2fa_summary_rows( array $rows ): array {
 		diluxone_users_2fa_methods()
 	);
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_2fa_mode',
-		array(
-			'label'  => __( 'How the code arrives', 'diluxone-users' ),
-			'state'  => array() === $methods ? 'off' : ( $on ? 'active' : 'off' ),
-			'why'    => array() !== $methods && ! $on ? __( 'while the second step is off', 'diluxone-users' ) : '',
-			'detail' => array() === $methods
-				? esc_html__( 'Nothing carries it: no method is ticked, so nobody could finish signing in.', 'diluxone-users' )
-				: esc_html( implode( ', ', $methods ) ),
-			'url'    => $tab,
-		),
-		esc_html__( 'Nothing is sent: there is no second step.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'How the code arrives', 'diluxone-users' ),
+		'state'  => array() === $methods ? 'off' : ( $on ? 'active' : 'off' ),
+		'why'    => array() !== $methods && ! $on ? __( 'while the second step is off', 'diluxone-users' ) : '',
+		'detail' => array() === $methods
+			? esc_html__( 'Nothing carries it: no method is ticked, so nobody could finish signing in.', 'diluxone-users' )
+			: esc_html( implode( ', ', $methods ) ),
+		'url'    => $tab,
 	);
 
 	$rows[] = array(

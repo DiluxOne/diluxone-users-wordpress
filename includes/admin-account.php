@@ -1219,57 +1219,43 @@ function diluxone_users_screen_account_summary(): void {
 	diluxone_users_intro( __( 'What the account area is and where it lives, read from the settings the other tabs write. Nothing is edited here.', 'diluxone-users' ) );
 
 	/*
-	 * Every row goes through diluxone_users_summary_row(): a setting nobody
-	 * decided reads Not configured, with what WordPress does on its own in
-	 * the detail, and the Active/Off/Pending logic is for the rows somebody
-	 * did decide.
+	 * Every row reads the setting's effective value, saved or not: a setting
+	 * nobody saved is its default, which is what WordPress does.
 	 */
 	diluxone_users_summary_table(
 		array(
-			diluxone_users_summary_row(
-				'diluxone_users_account_page',
-				array(
-					'label'  => __( 'The page', 'diluxone-users' ),
-					// Pending and not off, which is the word the status screen has
-					// always used for a page nobody has chosen yet: off says
-					// somebody turned it off, and there is no switch to turn.
-					'state'  => $page > 0 ? 'active' : 'pending',
-					'why'    => $page > 0 ? '' : __( 'No page chosen yet.', 'diluxone-users' ),
-					'detail' => $page > 0
-						? sprintf( '<a href="%s">%s</a>', esc_url( (string) get_permalink( $page ) ), esc_html( (string) get_the_title( $page ) ) )
-						: esc_html__( 'This site has no account area.', 'diluxone-users' ),
-					'url'    => $tab( 'page' ),
-				),
-				esc_html__( 'No account area: people edit their details on the dashboard profile, as WordPress has it.', 'diluxone-users' )
+			array(
+				'label'  => __( 'The page', 'diluxone-users' ),
+				// Pending and not off, which is the word the status screen has
+				// always used for a page nobody has chosen yet: off says
+				// somebody turned it off, and there is no switch to turn.
+				'state'  => $page > 0 ? 'active' : 'pending',
+				'why'    => $page > 0 ? '' : __( 'No page chosen yet.', 'diluxone-users' ),
+				'detail' => $page > 0
+					? sprintf( '<a href="%s">%s</a>', esc_url( (string) get_permalink( $page ) ), esc_html( (string) get_the_title( $page ) ) )
+					: esc_html__( 'This site has no account area.', 'diluxone-users' ),
+				'url'    => $tab( 'page' ),
 			),
-			diluxone_users_summary_row(
-				'diluxone_users_account_sections',
-				array(
-					'label'  => __( 'Sections', 'diluxone-users' ),
-					'state'  => array() !== $on ? 'active' : 'off',
-					'detail' => esc_html(
-						sprintf(
-						/* translators: 1: sections shown, 2: sections there are */
-							__( '%1$d of %2$d shown.', 'diluxone-users' ),
-							count( $on ),
-							count( $sections )
-						)
-					),
-					'url'    => $tab( 'sections' ),
+			array(
+				'label'  => __( 'Sections', 'diluxone-users' ),
+				'state'  => array() !== $on ? 'active' : 'off',
+				'detail' => esc_html(
+					sprintf(
+					/* translators: 1: sections shown, 2: sections there are */
+						__( '%1$d of %2$d shown.', 'diluxone-users' ),
+						count( $on ),
+						count( $sections )
+					)
 				),
-				esc_html__( 'As the plugin ships them, in an account area this site has not made yet: WordPress has none.', 'diluxone-users' )
+				'url'    => $tab( 'sections' ),
 			),
-			diluxone_users_summary_row(
-				'diluxone_users_handle_enabled',
-				array(
-					'label'  => __( 'Public name', 'diluxone-users' ),
-					'state'  => diluxone_users_option( 'diluxone_users_handle_enabled' ) ? 'active' : 'off',
-					'detail' => diluxone_users_option( 'diluxone_users_handle_enabled' )
-						? esc_html__( 'People choose the short name they appear under.', 'diluxone-users' )
-						: esc_html__( 'The name comes from their first and last name.', 'diluxone-users' ),
-					'url'    => $tab( 'handle' ),
-				),
-				esc_html__( 'The name comes from their first and last name, as WordPress has it.', 'diluxone-users' )
+			array(
+				'label'  => __( 'Public name', 'diluxone-users' ),
+				'state'  => diluxone_users_option( 'diluxone_users_handle_enabled' ) ? 'active' : 'off',
+				'detail' => diluxone_users_option( 'diluxone_users_handle_enabled' )
+					? esc_html__( 'People choose the short name they appear under.', 'diluxone-users' )
+					: esc_html__( 'The name comes from their first and last name.', 'diluxone-users' ),
+				'url'    => $tab( 'handle' ),
 			),
 
 			/*
@@ -1282,57 +1268,45 @@ function diluxone_users_screen_account_summary(): void {
 			 * too, and the word says which way, because neither of them is a
 			 * switch of this plugin's.
 			 */
-			diluxone_users_summary_row(
-				'diluxone_users_wp_profile',
-				array(
-					'label'  => __( 'The dashboard profile', 'diluxone-users' ),
-					'state'  => 'allow' === $profile ? 'active' : 'off',
-					'word'   => 'allow' === $profile ? __( 'Reachable', 'diluxone-users' ) : __( 'Kept out', 'diluxone-users' ),
-					'detail' => esc_html( $profiles[ $profile ] ?? $profiles['allow'] ),
-					'url'    => $tab( 'dashboard' ),
-				),
-				esc_html__( 'Left as WordPress ships it: anybody who can reach the dashboard edits their details there.', 'diluxone-users' )
+			array(
+				'label'  => __( 'The dashboard profile', 'diluxone-users' ),
+				'state'  => 'allow' === $profile ? 'active' : 'off',
+				'word'   => 'allow' === $profile ? __( 'Reachable', 'diluxone-users' ) : __( 'Kept out', 'diluxone-users' ),
+				'detail' => esc_html( $profiles[ $profile ] ?? $profiles['allow'] ),
+				'url'    => $tab( 'dashboard' ),
 			),
-			diluxone_users_summary_row(
-				'diluxone_users_admin_bar',
-				array(
-					'label'  => __( 'The WordPress toolbar', 'diluxone-users' ),
-					'state'  => 'hide' === $bar ? 'off' : 'active',
-					'word'   => 'hide' === $bar
-						? _x( 'Hidden', 'the WordPress toolbar, on the summary of the account area', 'diluxone-users' )
-						: _x( 'Shown', 'the WordPress toolbar, on the summary of the account area', 'diluxone-users' ),
-					'detail' => 'hide' === $bar
-						? ( 'some' === (string) diluxone_users_option( 'diluxone_users_admin_bar_scope' ) ? esc_html__( 'Hidden on the site for some roles.', 'diluxone-users' ) : esc_html__( 'Hidden on the site for everybody.', 'diluxone-users' ) )
-						: esc_html__( 'Shown, as WordPress does.', 'diluxone-users' ),
-					'url'    => $tab( 'dashboard' ),
-				),
-				esc_html__( 'Shown to everybody signed in, as WordPress does.', 'diluxone-users' )
+			array(
+				'label'  => __( 'The WordPress toolbar', 'diluxone-users' ),
+				'state'  => 'hide' === $bar ? 'off' : 'active',
+				'word'   => 'hide' === $bar
+					? _x( 'Hidden', 'the WordPress toolbar, on the summary of the account area', 'diluxone-users' )
+					: _x( 'Shown', 'the WordPress toolbar, on the summary of the account area', 'diluxone-users' ),
+				'detail' => 'hide' === $bar
+					? ( 'some' === (string) diluxone_users_option( 'diluxone_users_admin_bar_scope' ) ? esc_html__( 'Hidden on the site for some roles.', 'diluxone-users' ) : esc_html__( 'Hidden on the site for everybody.', 'diluxone-users' ) )
+					: esc_html__( 'Shown, as WordPress does.', 'diluxone-users' ),
+				'url'    => $tab( 'dashboard' ),
 			),
-			diluxone_users_summary_row(
-				array( 'diluxone_users_privacy_export', 'diluxone_users_privacy_delete' ),
-				array(
-					'label'  => __( 'Their data', 'diluxone-users' ),
-					'state'  => ( diluxone_users_option( 'diluxone_users_privacy_export' ) || diluxone_users_option( 'diluxone_users_privacy_delete' ) ) ? 'active' : 'off',
-					'detail' => esc_html(
-						implode(
-							' · ',
-							array_filter(
-								array(
-									diluxone_users_option( 'diluxone_users_privacy_export' ) ? __( 'can ask for a copy', 'diluxone-users' ) : '',
-									diluxone_users_option( 'diluxone_users_privacy_delete' ) ? __( 'can ask to be deleted', 'diluxone-users' ) : '',
-								)
+			array(
+				'label'  => __( 'Their data', 'diluxone-users' ),
+				'state'  => ( diluxone_users_option( 'diluxone_users_privacy_export' ) || diluxone_users_option( 'diluxone_users_privacy_delete' ) ) ? 'active' : 'off',
+				'detail' => esc_html(
+					implode(
+						' · ',
+						array_filter(
+							array(
+								diluxone_users_option( 'diluxone_users_privacy_export' ) ? __( 'can ask for a copy', 'diluxone-users' ) : '',
+								diluxone_users_option( 'diluxone_users_privacy_delete' ) ? __( 'can ask to be deleted', 'diluxone-users' ) : '',
 							)
 						)
-					),
-					'url'    => diluxone_users_admin_url(
-						'diluxone-users-account',
-						array(
-							'tab'     => 'sections',
-							'section' => 'privacy',
-						)
-					),
+					)
 				),
-				esc_html__( 'Nothing is offered on the site: WordPress’s own tools under Users do it, by an administrator’s hand.', 'diluxone-users' )
+				'url'    => diluxone_users_admin_url(
+					'diluxone-users-account',
+					array(
+						'tab'     => 'sections',
+						'section' => 'privacy',
+					)
+				),
 			),
 		)
 	);

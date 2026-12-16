@@ -489,17 +489,13 @@ function diluxone_users_sessions_summary_rows( array $rows ): array {
 
 	$rows[] = $row;
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_sessions_show',
-		array(
-			'label'  => __( 'Their own sessions', 'diluxone-users' ),
-			'state'  => $show ? 'active' : 'off',
-			'detail' => $show
-				? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
-				: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
-			'url'    => $tab,
-		),
-		esc_html__( 'They see nothing: WordPress shows nobody where they are signed in.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'Their own sessions', 'diluxone-users' ),
+		'state'  => $show ? 'active' : 'off',
+		'detail' => $show
+			? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
+			: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
+		'url'    => $tab,
 	);
 
 	// One row asked for, not a page of them: what is wanted here is the

@@ -12,13 +12,11 @@
  * or it is off. A fourth — unknown — exists only for the things nobody can
  * tell from inside the site, like whether e-mail is being delivered.
  *
- * A fifth — unset, "Not configured" — is for a setting nobody has decided.
- * Activating the plugin changes nothing, and a screen that drew the default
- * as Active or Off was saying somebody had chosen it: on a fresh install
- * every pill said so, and a person could not tell what the plugin was doing
- * (nothing) from what somebody had set up. A row in that state says what
- * WordPress does on its own meanwhile; a value saved equal to the default is
- * a decision and reads as one (`diluxone_users_option_is_set()`).
+ * Every pill reads the effective value of what it is about, saved or not: a
+ * setting nobody saved is its default, and the defaults are WordPress's
+ * behaviour, so on a fresh install every row says what the site does, which
+ * is what WordPress does. A fifth state — unset, "Not configured" — is kept
+ * for an add-on that still draws it, and the plugin itself no longer does.
  *
  * Every summary tab of every screen is drawn with the table below, so the
  * first thing a screen shows is the same shape on all of them.
@@ -127,34 +125,24 @@ function diluxone_users_summary_table( array $rows ): void {
 }
 
 /**
- * A row of the summary, read from a setting somebody may not have decided.
+ * A row of the summary, as the caller built it.
  *
- * Every row that reads a setting goes through here: the row as the caller
- * built it when the setting is decided — stored, or pinned from code — and,
- * when nobody has decided it, the same row saying so: Not configured, with
- * what WordPress does on its own in the detail column and no reason beside
- * the pill. A row that reads several settings names them all, and is decided
- * once any of them is.
+ * It used to replace the row of a setting nobody saved with Not configured.
+ * A setting nobody saved is its default, which is what the site does, so the
+ * row the caller built from the effective value is the true one, saved or
+ * not, and this hands it back unchanged. Kept so an add-on that calls it
+ * keeps working.
  *
- * It is a function over the row and not a flag on it so the caller still
- * writes the Active/Off/Pending logic it would write anyway, and the one
- * sentence about the default on top of it.
+ * @since 1.0.0
+ * @deprecated 1.0.0 Build the row from diluxone_users_option() and use it as it is.
  *
- * @param string|array<int, string> $keys      The setting, or the settings, the row reads.
+ * @param string|array<int, string> $keys      The setting, or the settings, the row reads. Unused.
  * @param array<string, string>     $row       The row, as diluxone_users_summary_table() takes it.
- * @param string                    $meanwhile What WordPress does on its own while nobody has decided.
+ * @param string                    $meanwhile Unused.
  * @return array<string, string>
  */
 function diluxone_users_summary_row( $keys, array $row, string $meanwhile ): array {
-	if ( diluxone_users_options_any_set( (array) $keys ) ) {
-		return $row;
-	}
-
-	unset( $row['word'] );
-
-	$row['state']  = 'unset';
-	$row['why']    = '';
-	$row['detail'] = $meanwhile;
+	unset( $keys, $meanwhile );
 
 	return $row;
 }
@@ -162,7 +150,7 @@ function diluxone_users_summary_row( $keys, array $row, string $meanwhile ): arr
 /**
  * A block of controls that waits for another answer, and what it waits for.
  *
- * The sentence above a group that is drawn disabled with nothing chosen:
+ * The sentence above a group that is drawn disabled, with its current value:
  * what becomes of wp-login.php while no sign-in page is chosen, who the
  * second step is asked of while it is off. No pill — a pill says how the
  * thing is doing, and a block nobody can touch yet is not doing anything —

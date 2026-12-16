@@ -326,72 +326,57 @@ function diluxone_users_doors(): array {
 	$rows = array();
 
 	/*
-	 * Every row goes through diluxone_users_summary_row(): a setting nobody
-	 * decided reads Not configured, with what WordPress does on its own in
-	 * the detail, and the Active/Off/Pending logic below is for the rows
-	 * somebody did decide.
+	 * Every row reads the setting's effective value, saved or not: a setting
+	 * nobody saved is its default, which is what WordPress does, so each row
+	 * says what the sign-in form does today.
 	 */
 	$own    = diluxone_users_door_on();
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_login_page',
-		array(
-			'label'  => __( 'The sign-in page', 'diluxone-users' ),
-			// Pending and not off: nobody switched this page off, it was never
-			// chosen — which is the answer the status screen already gives.
-			'state'  => $page > 0 || $own ? 'active' : 'pending',
-			'why'    => $page > 0 || $own ? '' : __( 'No page chosen yet.', 'diluxone-users' ),
-			'detail' => $own
-				? sprintf( '<a href="%1$s">%1$s</a>', esc_url( diluxone_users_door_url() ) )
-				: ( $page > 0
-					? sprintf( '<a href="%s">%s</a>', esc_url( (string) get_permalink( $page ) ), esc_html( $title ) )
-					: esc_html__( 'None: wp-login.php does the job.', 'diluxone-users' ) ),
-			'url'    => $own ? diluxone_users_admin_url( 'diluxone-users-design', array( 'tab' => 'login' ) ) : $tab( 'page' ),
-		),
-		esc_html__( 'Everybody signs in on wp-login.php, as WordPress has it.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'The sign-in page', 'diluxone-users' ),
+		// Pending and not off: nobody switched this page off, it was never
+		// chosen — which is the answer the status screen already gives.
+		'state'  => $page > 0 || $own ? 'active' : 'pending',
+		'why'    => $page > 0 || $own ? '' : __( 'No page chosen yet.', 'diluxone-users' ),
+		'detail' => $own
+			? sprintf( '<a href="%1$s">%1$s</a>', esc_url( diluxone_users_door_url() ) )
+			: ( $page > 0
+				? sprintf( '<a href="%s">%s</a>', esc_url( (string) get_permalink( $page ) ), esc_html( $title ) )
+				: esc_html__( 'None: wp-login.php does the job.', 'diluxone-users' ) ),
+		'url'    => $own ? diluxone_users_admin_url( 'diluxone-users-design', array( 'tab' => 'login' ) ) : $tab( 'page' ),
 	);
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_login_method',
-		array(
-			'label'  => __( 'The e-mail link', 'diluxone-users' ),
-			'state'  => diluxone_users_login_has_link() ? 'active' : 'off',
-			'detail' => diluxone_users_login_has_link()
-				? sprintf(
-					/* translators: %d: minutes */
-					esc_html__( 'A single-use link, good for %d minutes.', 'diluxone-users' ),
-					(int) diluxone_users_login_expiry()
-				)
-				: esc_html__( 'Nobody can ask for a link.', 'diluxone-users' ),
-			'url'    => $tab( 'ways' ),
-		),
-		esc_html__( 'Not offered: WordPress has no sign-in link of its own.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'The e-mail link', 'diluxone-users' ),
+		'state'  => diluxone_users_login_has_link() ? 'active' : 'off',
+		'detail' => diluxone_users_login_has_link()
+			? sprintf(
+				/* translators: %d: minutes */
+				esc_html__( 'A single-use link, good for %d minutes.', 'diluxone-users' ),
+				(int) diluxone_users_login_expiry()
+			)
+			: esc_html__( 'Nobody can ask for a link.', 'diluxone-users' ),
+		'url'    => $tab( 'ways' ),
 	);
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_login_method',
-		array(
-			'label'  => __( 'Username and password', 'diluxone-users' ),
-			'state'  => diluxone_users_login_has_password() ? 'active' : 'off',
-			'detail' => diluxone_users_login_has_password()
-				? esc_html__( 'WordPress’s own form, underneath the link.', 'diluxone-users' )
-				: esc_html__( 'Closed: on this site a password opens nothing.', 'diluxone-users' ),
-			'url'    => $tab( 'ways' ),
-		),
-		esc_html__( 'WordPress’s own form, on wp-login.php.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'Username and password', 'diluxone-users' ),
+		'state'  => diluxone_users_login_has_password() ? 'active' : 'off',
+		'detail' => diluxone_users_login_has_password()
+			? esc_html__( 'WordPress’s own form, underneath the link.', 'diluxone-users' )
+			: esc_html__( 'Closed: on this site a password opens nothing.', 'diluxone-users' ),
+		'url'    => $tab( 'ways' ),
 	);
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_sso_login',
-		array(
-			'label'  => __( 'A social account', 'diluxone-users' ),
-			'state'  => ! diluxone_users_option( 'diluxone_users_sso_login' ) ? 'off' : ( array() !== $social ? 'active' : 'pending' ),
-			'why'    => diluxone_users_option( 'diluxone_users_sso_login' ) && array() === $social ? __( 'no provider is working yet', 'diluxone-users' ) : '',
-			'detail' => array() !== $social
+	$rows[] = array(
+		'label'  => __( 'A social account', 'diluxone-users' ),
+		'state'  => ! diluxone_users_option( 'diluxone_users_sso_login' ) ? 'off' : ( array() !== $social ? 'active' : 'pending' ),
+		'why'    => diluxone_users_option( 'diluxone_users_sso_login' ) && array() === $social ? __( 'no provider is working yet', 'diluxone-users' ) : '',
+		'detail' => ! diluxone_users_option( 'diluxone_users_sso_login' )
+			? esc_html__( 'No buttons: WordPress has none of its own.', 'diluxone-users' )
+			: ( array() !== $social
 				? esc_html( implode( ', ', $social ) )
-				: esc_html__( 'The buttons are switched on but there is nothing to show.', 'diluxone-users' ),
-			'url'    => diluxone_users_admin_url( 'diluxone-users-social' ),
-		),
-		esc_html__( 'No buttons: WordPress has none of its own.', 'diluxone-users' )
+				: esc_html__( 'The buttons are switched on but there is nothing to show.', 'diluxone-users' ) ),
+		'url'    => diluxone_users_admin_url( 'diluxone-users-social' ),
 	);
 
 	/**
@@ -407,18 +392,14 @@ function diluxone_users_doors(): array {
 	 */
 	$rows = array_values( (array) apply_filters( 'diluxone_users_doors', $rows ) );
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_2fa_mode',
-		array(
-			'label'  => __( 'After the door', 'diluxone-users' ),
-			'state'  => 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) ? 'active' : 'off',
-			'detail' => 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' )
-				? esc_html__( 'A second step is asked, as set on Security.', 'diluxone-users' )
-				: esc_html__( 'No second step.', 'diluxone-users' ),
-			'url'    => diluxone_users_admin_url( 'diluxone-users-security' ),
-			'change' => __( 'Security →', 'diluxone-users' ),
-		),
-		esc_html__( 'No second step: WordPress asks for none.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'After the door', 'diluxone-users' ),
+		'state'  => 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) ? 'active' : 'off',
+		'detail' => 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' )
+			? esc_html__( 'A second step is asked, as set on Security.', 'diluxone-users' )
+			: esc_html__( 'No second step.', 'diluxone-users' ),
+		'url'    => diluxone_users_admin_url( 'diluxone-users-security' ),
+		'change' => __( 'Security →', 'diluxone-users' ),
 	);
 
 	return $rows;
@@ -451,24 +432,20 @@ function diluxone_users_login_state(): array {
 
 	$waiting = $sso && array() === $social;
 
-	return diluxone_users_summary_row(
-		array( 'diluxone_users_login_method', 'diluxone_users_sso_login' ),
-		array(
-			'label'  => __( 'Signing in', 'diluxone-users' ),
-			'state'  => $waiting ? 'pending' : ( array() !== $open ? 'active' : 'off' ),
-			'why'    => $waiting ? __( 'no provider is working yet', 'diluxone-users' ) : '',
-			'detail' => array() !== $open
-				? esc_html(
-					sprintf(
-						/* translators: %s: the ways people sign in, comma separated */
-						__( 'Open: people sign in with %s.', 'diluxone-users' ),
-						implode( ', ', $open )
-					)
+	return array(
+		'label'  => __( 'Signing in', 'diluxone-users' ),
+		'state'  => $waiting ? 'pending' : ( array() !== $open ? 'active' : 'off' ),
+		'why'    => $waiting ? __( 'no provider is working yet', 'diluxone-users' ) : '',
+		'detail' => array() !== $open
+			? esc_html(
+				sprintf(
+					/* translators: %s: the ways people sign in, comma separated */
+					__( 'Open: people sign in with %s.', 'diluxone-users' ),
+					implode( ', ', $open )
 				)
-				: esc_html__( 'Nobody can sign in here.', 'diluxone-users' ),
-			'url'    => diluxone_users_admin_url( 'diluxone-users-login', array( 'tab' => 'ways' ) ),
-		),
-		esc_html__( 'Everybody signs in on wp-login.php with a username and password, as WordPress has it.', 'diluxone-users' )
+			)
+			: esc_html__( 'Nobody can sign in here.', 'diluxone-users' ),
+		'url'    => diluxone_users_admin_url( 'diluxone-users-login', array( 'tab' => 'ways' ) ),
 	);
 }
 
