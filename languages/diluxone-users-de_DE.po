@@ -617,9 +617,6 @@ msgstr "Sobald sie es bestätigt"
 msgid "As the plugin says it."
 msgstr "So, wie das Plugin es sagt."
 
-msgid "As the plugin ships them, in an account area this site has not made yet: WordPress has none."
-msgstr "So, wie das Plugin sie liefert, in einem Kontobereich, den diese Website noch nicht angelegt hat: WordPress hat keinen."
-
 msgid "As wide as the theme allows"
 msgstr "So breit, wie das Theme es zulässt"
 
@@ -1491,9 +1488,6 @@ msgstr "Alle sind jetzt Mitglied jeder aktiven Website."
 msgid "Everybody on every site"
 msgstr "Alle auf jeder Website"
 
-msgid "Everybody signs in on wp-login.php with a username and password, as WordPress has it."
-msgstr "Alle melden sich auf wp-login.php mit Benutzername und Passwort an, so wie WordPress es hat."
-
 msgid "Everybody signs in on wp-login.php, as WordPress has it."
 msgstr "Alle melden sich auf wp-login.php an, so wie WordPress es hat."
 
@@ -2142,9 +2136,6 @@ msgstr "Links und rechts verschieben das Menü, ohne die Leiste zu verschieben: 
 msgid "Left as WordPress ships it."
 msgstr "So belassen, wie WordPress es liefert."
 
-msgid "Left as WordPress ships it: anybody who can reach the dashboard edits their details there."
-msgstr "So belassen, wie WordPress es liefert: Wer das Dashboard erreichen kann, bearbeitet seine Angaben dort."
-
 msgid "Left at 0, WordPress decides — 2 days, or 14 with “remember me” — and the plugin changes nothing. On a site people come into by e-mail link that is the inbox again every other day, so a number here sets a length of the site’s own."
 msgstr "Bei 0 entscheidet WordPress – 2 Tage, oder 14 mit „Angemeldet bleiben“ – und das Plugin ändert nichts. Auf einer Website, auf die die Leute per E-Mail-Link kommen, heißt das jeden zweiten Tag wieder das Postfach, also legt eine Zahl hier eine eigene Dauer der Website fest."
 
@@ -2478,9 +2469,6 @@ msgstr "Keine Datei hochgeladen."
 msgid "No form of the site’s own."
 msgstr "Kein eigenes Formular der Website."
 
-msgid "No form of the site’s own: WordPress has only its own."
-msgstr "Kein eigenes Formular der Website: WordPress hat nur sein eigenes."
-
 msgid "No menu — the site places it with [diluxone_users_account_nav]"
 msgstr "Kein Menü — die Website setzt es mit [diluxone_users_account_nav]"
 
@@ -2496,23 +2484,14 @@ msgstr "Noch keine Seite enthält es, also kann es niemand erreichen."
 msgid "No provider has been set up yet."
 msgstr "Es wurde noch kein Anbieter eingerichtet."
 
-msgid "No second step is chosen yet: nothing is asked of anybody, as WordPress has it. Choose one above and this applies."
-msgstr "Noch kein zweiter Schritt gewählt: Von niemandem wird etwas verlangt, so wie WordPress es hat. Wähle oben einen, und das hier gilt."
-
 msgid "No second step."
 msgstr "Kein zweiter Schritt."
-
-msgid "No second step: WordPress asks for none."
-msgstr "Kein zweiter Schritt: WordPress verlangt keinen."
 
 msgid "No section offers a card yet, so the front page is empty. Sections bring their own, and so does anything else installed on the site."
 msgstr "Noch bietet kein Bereich eine Karte an, die Startseite ist also leer. Die Bereiche bringen ihre eigene mit, und alles andere Installierte auch."
 
 msgid "No spaces: this goes in a web address. Letters, numbers, dots, dashes and underscores."
 msgstr "Keine Leerzeichen: Das kommt in eine Webadresse. Buchstaben, Zahlen, Punkte, Bindestriche und Unterstriche."
-
-msgid "No way in is chosen yet: the sign-in form is WordPress’s own, a username and a password on wp-login.php, until one is ticked here and saved."
-msgstr "Noch kein Zugang gewählt: Das Anmeldeformular ist das eigene von WordPress, Benutzername und Passwort auf wp-login.php, bis hier einer angehakt und gespeichert wird."
 
 msgid "No, keep it"
 msgstr "Nein, behalten"
@@ -2616,11 +2595,6 @@ msgstr "Nicht konfiguriert"
 msgid "Not confirmed yet: until it is, none of this happens and WordPress’s own memberships stand. The button beside confirms the answer that is ticked; under “Every site”, confirming it adds every account to every live site."
 msgstr "Noch nicht bestätigt: Bis dahin passiert nichts davon, und es gelten die Mitgliedschaften von WordPress selbst. Die Schaltfläche daneben bestätigt die angehakte Antwort; bei „Alle Websites“ fügt das Bestätigen jedes Konto jeder aktiven Website hinzu."
 
-#. translators: 1: the rule the plugin ships with for this notice, 2: where the notice comes from
-#, php-format
-msgid "Not decided on this site. As the plugin ships it: %1$s · %2$s"
-msgstr "Auf dieser Website nicht entschieden. So, wie das Plugin es liefert: %1$s · %2$s"
-
 msgid "Not from here"
 msgstr "Nicht von hier"
 
@@ -2633,20 +2607,11 @@ msgstr "Nicht in Gebrauch: Ein Code per E-Mail ist keiner der zweiten Schritte, 
 msgid "Not in use: neither downloading their data nor deleting their account is offered."
 msgstr "Nicht in Gebrauch: Weder das Herunterladen der Daten noch das Löschen des Kontos wird angeboten."
 
-msgid "Not in use: nothing is offered on the site, so WordPress has nothing to confirm."
-msgstr "Nicht in Gebrauch: Auf der Website wird nichts angeboten, also hat WordPress nichts zu bestätigen."
-
-msgid "Not in use: there is no second step, as WordPress has it."
-msgstr "Nicht in Gebrauch: Es gibt keinen zweiten Schritt, so wie WordPress es hat."
-
 msgid "Not included, on purpose"
 msgstr "Absichtlich nicht dabei"
 
 msgid "Not linked"
 msgstr "Nicht verknüpft"
-
-msgid "Not offered: WordPress has no sign-in link of its own."
-msgstr "Nicht angeboten: WordPress hat keinen eigenen Anmeldelink."
 
 msgid "Not offered: people sign in to this site with a password only."
 msgstr "Nicht angeboten: Auf dieser Website melden sich die Leute nur mit einem Passwort an."
@@ -2686,26 +2651,17 @@ msgstr "Wer über einen Link hereingekommen ist, wird nach nichts gefragt: Dem L
 msgid "Nothing is asked: the second step is off for the whole site, whatever is chosen here."
 msgstr "Es wird nichts verlangt: Der zweite Schritt ist für die ganze Website aus, was auch immer hier gewählt ist."
 
-msgid "Nothing is asked: there is no second step on this site, as WordPress has it, until one is chosen."
-msgstr "Es wird nichts verlangt: Auf dieser Website gibt es keinen zweiten Schritt, so wie WordPress es hat, bis einer gewählt wird."
-
 msgid "Nothing is being recorded on any site of the network."
 msgstr "Auf keiner Website des Netzwerks wird etwas aufgezeichnet."
 
 msgid "Nothing is being recorded on this site."
 msgstr "Auf dieser Website wird nichts aufgezeichnet."
 
-msgid "Nothing is offered on the site: WordPress’s own tools under Users do it, by an administrator’s hand."
-msgstr "Auf der Website wird nichts angeboten: Die eigenen Werkzeuge von WordPress unter Benutzer erledigen das, von Hand eines Administrators."
-
 msgid "Nothing is registered: beyond the sign-in e-mail, this site tells nobody anything."
 msgstr "Nichts ist registriert: Über die Anmelde-E-Mail hinaus sagt diese Website niemandem etwas."
 
 msgid "Nothing is reset and the password is left as it was. On a site where a link already opens the door, a reset asks for the same address to send a second e-mail doing what the first one does."
 msgstr "Es wird nichts zurückgesetzt und das Passwort bleibt, wie es war. Auf einer Website, auf der ein Link die Tür ohnehin öffnet, verlangt ein Zurücksetzen dieselbe Adresse, um eine zweite E-Mail zu schicken, die tut, was die erste schon tut."
-
-msgid "Nothing is sent: there is no second step."
-msgstr "Es wird nichts gesendet: Es gibt keinen zweiten Schritt."
 
 #. translators: %s: the address this site sees for the person reading the screen
 #, php-format
@@ -3626,9 +3582,6 @@ msgstr "Wird auf dem Bildschirm gezeigt, auf dem ein neues Passwort gewählt wir
 msgid "Shown once an account has answered the second step wrongly too many times. The wait grows with every further try and the account opens again on its own."
 msgstr "Wird angezeigt, wenn ein Konto den zweiten Schritt zu oft falsch beantwortet hat. Die Wartezeit wächst mit jedem weiteren Versuch, und das Konto öffnet sich von selbst wieder."
 
-msgid "Shown to everybody signed in, as WordPress does."
-msgstr "Allen Angemeldeten angezeigt, wie WordPress es macht."
-
 msgid "Shown to somebody who has just chosen a new password and is back at the form to use it."
 msgstr "Wird jemandem gezeigt, der gerade ein neues Passwort gewählt hat und zum Formular zurückkommt, um es zu benutzen."
 
@@ -3931,9 +3884,6 @@ msgstr "Subdomains"
 
 msgid "Subject"
 msgstr "Betreff"
-
-msgid "Subscriber, whichever door they came through."
-msgstr "Abonnent, egal durch welche Tür die Person kam."
 
 msgid "Sudan"
 msgstr "Sudan"
@@ -4438,9 +4388,6 @@ msgstr "Die Nachricht konnte nicht gesendet werden: %s"
 msgid "The month they joined"
 msgstr "Der Monat des Beitritts"
 
-msgid "The name comes from their first and last name, as WordPress has it."
-msgstr "Der Name kommt aus ihrem Vor- und Nachnamen, so wie WordPress es hat."
-
 msgid "The name comes from their first and last name."
 msgstr "Der Name kommt aus ihrem Vor- und Nachnamen."
 
@@ -4898,9 +4845,6 @@ msgstr "Sie können sich mit Google, Microsoft oder dem aktivierten Anbieter anm
 
 msgid "They confirm it by e-mail. Their data is erased and the account deleted, or left with no name, e-mail or password if they published something. Never for an account that administers the site."
 msgstr "Die Person bestätigt per E-Mail. Ihre Daten werden gelöscht und das Konto entfernt, oder es bleibt ohne Namen, E-Mail-Adresse und Passwort, wenn sie etwas veröffentlicht hat. Nie für ein Konto, das die Website verwaltet."
-
-msgid "They see nothing: WordPress shows nobody where they are signed in."
-msgstr "Sie sehen nichts: WordPress zeigt niemandem, wo er angemeldet ist."
 
 msgid "They see nothing: closing somebody’s session is an administrator’s job, from the report."
 msgstr "Sie sehen nichts: die Sitzung von jemandem zu beenden ist Sache einer Administratorin, aus dem Bericht heraus."
@@ -5771,23 +5715,11 @@ msgstr "Das eigene Formular von WordPress (wp-signup.php)"
 msgid "WordPress’s own form asks for the user fields too"
 msgstr "Das eigene Formular von WordPress fragt auch nach den Benutzerfeldern"
 
-msgid "WordPress’s own form, closed as Settings › General has it; the plugin opens no door of its own."
-msgstr "Das eigene Formular von WordPress, geschlossen, wie Einstellungen › Allgemein es hat; das Plugin öffnet keine eigene Tür."
-
-msgid "WordPress’s own form, on wp-login.php."
-msgstr "Das eigene Formular von WordPress, auf wp-login.php."
-
-msgid "WordPress’s own form, open as Settings › General has it; the plugin opens no door of its own."
-msgstr "Das eigene Formular von WordPress, offen, wie Einstellungen › Allgemein es hat; das Plugin öffnet keine eigene Tür."
-
 msgid "WordPress’s own form, under the link. Off, a password opens nothing here: wp-login.php stops showing its form and WordPress’s own registration is locked shut, because the account it hands out a password for could not use one."
 msgstr "Das eigene Formular von WordPress, unter dem Link. Aus öffnet ein Passwort hier nichts: wp-login.php zeigt sein Formular nicht mehr und WordPress’ eigene Registrierung ist verriegelt, weil das Konto, für das sie ein Passwort ausgibt, keines gebrauchen könnte."
 
 msgid "WordPress’s own form, underneath the link."
 msgstr "Das eigene Formular von WordPress, unter dem Link."
-
-msgid "WordPress’s own form: a username and a password on wp-login.php."
-msgstr "Das eigene Formular von WordPress: Benutzername und Passwort auf wp-login.php."
 
 msgid "WordPress’s screen"
 msgstr "Der Bildschirm von WordPress"
@@ -6178,9 +6110,6 @@ msgstr "nein"
 
 msgid "no account found or created"
 msgstr "kein Konto gefunden oder angelegt"
-
-msgid "no buttons on any site until this is ticked and saved"
-msgstr "keine Schaltflächen auf irgendeiner Website, bis das hier angehakt und gespeichert wird"
 
 msgid "no code from it, and the code by email in its place when nothing else is ticked"
 msgstr "schickt keinen Code, und an seiner Stelle der Code per E-Mail, wenn nichts anderes angekreuzt ist"
