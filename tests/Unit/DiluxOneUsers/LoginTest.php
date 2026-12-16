@@ -114,12 +114,13 @@ class LoginTest extends TestCase {
 	}
 
 	public function test_a_pending_sign_up_keeps_neither_the_token_in_the_clear_nor_puts_the_address_in_the_link(): void {
-		$signup = diluxone_users_signup_create( 'new@example.test' );
+		// '-' and '.' never come out of wp_generate_password(), so the random id and token cannot match by chance (#316).
+		$signup = diluxone_users_signup_create( 'new-person@example.test' );
 		$stored = $GLOBALS['_test_wp_transients'][ 'site_' . DILUXONE_USERS_SIGNUP_PREFIX . $signup['id'] ];
 		$link   = diluxone_users_signup_link( $signup['id'], $signup['token'] );
 
 		$this->assertNotSame( $signup['token'], $stored['hash'] );
-		$this->assertStringNotContainsString( 'new', $link );
+		$this->assertStringNotContainsString( 'new-person', $link );
 		$this->assertStringNotContainsString( 'example.test', $link );
 	}
 

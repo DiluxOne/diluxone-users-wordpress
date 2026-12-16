@@ -227,10 +227,22 @@ class CoverSignInTwoFactorTest extends IntegrationTestCase {
 	/* ── The codes kept for one redirect ─────────────────────────────── */
 
 	public function test_the_codes_come_back_once_and_nothing_else_opens(): void {
-		diluxone_users_backup_stash( $this->user, array( 'aaa', 'bbb' ) );
+		/*
+		 * Codes with '-' and '_', which base64 never writes, so random bytes
+		 * cannot put them in the stored value by chance (#316); the decoded
+		 * bytes are checked too, so base64 of the plain JSON fails as well.
+		 */
+		$codes = array( 'code-one_7f3e9a2b41', 'code-two_c58d06e1aa' );
+		diluxone_users_backup_stash( $this->user, $codes );
 
-		$this->assertStringNotContainsString( 'aaa', (string) get_transient( 'diluxone_users_backup_' . $this->user ), 'sealed' );
-		$this->assertSame( array( 'aaa', 'bbb' ), diluxone_users_backup_unstash( $this->user ) );
+		$stored  = (string) get_transient( 'diluxone_users_backup_' . $this->user );
+		$decoded = (string) base64_decode( $stored, true );
+		$this->assertNotSame( '', $decoded, 'stored as base64' );
+		foreach ( array( $codes[0], $codes[1], (string) wp_json_encode( $codes ) ) as $clear ) {
+			$this->assertStringNotContainsString( $clear, $stored, 'sealed' );
+			$this->assertStringNotContainsString( $clear, $decoded, 'sealed, not only encoded' );
+		}
+		$this->assertSame( $codes, diluxone_users_backup_unstash( $this->user ) );
 		$this->assertSame( array(), diluxone_users_backup_unstash( $this->user ), 'once' );
 
 		set_transient( 'diluxone_users_backup_' . $this->user, base64_encode( 'short' ), 60 );
