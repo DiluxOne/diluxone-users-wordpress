@@ -27,7 +27,7 @@ const REPORT = 'diluxone-users-reports';
 const PASSWORD = 'e2e-Report-Sessions-1!';
 
 /** Somebody with one session of `hours` from now (negative: run out). */
-async function withSession(site: Site, email: string, hours: number): Promise<number> {
+async function withSession(site: Site, email: string, hours: number, ip = '192.0.2.44'): Promise<number> {
 	const now = Math.floor(Date.now() / 1000);
 	const made = await site.makeUser({
 		email,
@@ -35,7 +35,7 @@ async function withSession(site: Site, email: string, hours: number): Promise<nu
 			session_tokens: {
 				[randomBytes(32).toString('hex')]: {
 					expiration: now + hours * 3600,
-					ip: '192.0.2.44',
+					ip,
 					ua: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36',
 					login: now - 60,
 				},
@@ -184,4 +184,82 @@ test.describe('Reports › Open sessions', () => {
 		await page.goto(adminUrl(REPORT, 'sessions'));
 		await expect(rail(page)).toHaveCount(0);
 	});
+
+	test('with no rail, the table runs to where the tabs’ rule ends (C1)', async ({ page }) => {
+		await page.setViewportSize({ width: 1908, height: 1000 });
+		await page.goto(adminUrl(REPORT, 'sessions'));
+
+		const edges = await tableAndRuleEdges(page);
+
+		expect(Math.abs(edges.rule - edges.table), `table ends at ${edges.table}, the rule at ${edges.rule}`).toBeLessThanOrEqual(2);
+	});
+
+	for (const width of [1280, 1908]) {
+		test(`at ${width}px no header breaks inside a word, and an address only at its separators (C3)`, async ({ page, site }) => {
+			const email = freshEmail(`${freshTag('rsw')}.long_name+x`);
+
+			await withSession(site, email, 24, '2001:0db8:85a3:0000:0000:8a2e:0370:7334');
+			await page.setViewportSize({ width, height: 1000 });
+			await page.goto(adminUrl(REPORT, 'sessions', { s: email }));
+			await expect(rows(page)).toHaveCount(1);
+
+			const headers = await page.locator('table.diluxone-users-list thead th').evaluateAll(brokenRuns, '\\s+');
+			const ip = await rows(page).locator('td:nth-child(5) code').evaluateAll(brokenRuns, '[.:@\\-_+]');
+			const mail = await rows(page).locator('.diluxone-users-list__mail').evaluateAll(brokenRuns, '[.:@\\-_+]');
+
+			expect(headers, 'no header is broken inside a word').toEqual([]);
+			expect(ip, 'the IP breaks only at its separators').toEqual([]);
+			expect(mail, 'the e-mail breaks only at its separators').toEqual([]);
+		});
+	}
 });
+
+/**
+ * The runs of text in these elements that lie on more than one line, a run
+ * being what is between two matches of `between` — a word between spaces, a
+ * group of an address between its separators. Each run is measured with a
+ * Range of its own: one client rect is one line.
+ */
+function brokenRuns(elements: Element[], between: string): string[] {
+	const split = new RegExp(between);
+	const broken: string[] = [];
+
+	for (const element of elements) {
+		const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node.textContent ?? '';
+			let at = 0;
+
+			for (const run of text.split(split)) {
+				const start = text.indexOf(run, at);
+
+				at = start + run.length;
+				if (run.trim() === '') {
+					continue;
+				}
+
+				const range = document.createRange();
+
+				range.setStart(node, start);
+				range.setEnd(node, start + run.length);
+				if (range.getClientRects().length > 1) {
+					broken.push(run);
+				}
+			}
+		}
+	}
+
+	return broken;
+}
+
+/** The right edges of the report's table and of the tabs' rule above it. */
+async function tableAndRuleEdges(page: Page): Promise<{ table: number; rule: number }> {
+	const table = await page.locator('table.diluxone-users-list').first().boundingBox();
+	const rule = await page.locator('.nav-tab-wrapper').first().boundingBox();
+
+	expect(table, 'the table is drawn').not.toBeNull();
+	expect(rule, 'the tabs are drawn').not.toBeNull();
+
+	return { table: table!.x + table!.width, rule: rule!.x + rule!.width };
+}

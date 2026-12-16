@@ -322,6 +322,9 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Tools › export content; import refusals (not an export, too big, none); foreign keys filtered | `admin-status-tools` › the exported file…, a file that is not an export…, a file that carries more… |
 | Reports › Open sessions: search typed, Clear, Refresh, per page, pages, nobody matches, expired, name → profile | `admin-reports-sessions` › (first three) |
 | Reports › closing sessions: done notice, signed out | `admin-reports-sessions` › closing somebody’s sessions |
+| Reports › Open sessions with no rail: the table runs to the tabs' rule at 1908px, on a single site and on a network | `admin-reports-sessions` › with no rail, the table runs… · network: `admin-reports-network` › with no rail, /alpha/’s table… |
+| Reports › Open sessions at 1280 and 1908px: no header cut inside a word, the IP and the e-mail broken only at their separators | `admin-reports-sessions` › at …px no header breaks… · unit: `UiBreakableTest` |
+| Every admin tab: a studio with no rail and no preview drawn is one track, its main column the whole of it; Access › Summary keeps its rail beside, level and at least `--du-rail` wide | `admin-layout` › A screen with nothing beside it keeps no column for it, Access › Summary keeps its rail |
 | Reports › Activity: event list, dates, Clear, per page and pages, person cell | `admin-reports-activity` › (Activity describe) |
 | Reports › Log settings: days, forged group dropped, account and security groups record only while ticked, social sign-in failures saved on their own | `admin-reports-activity` › the days kept…, a group that is not one…, “changes to the account”… |
 | Reports › Delete every row asks with the number and says how many (log kept and put back) | `admin-reports-activity` › “Delete every row” |

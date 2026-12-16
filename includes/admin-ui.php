@@ -223,7 +223,10 @@ function diluxone_users_ui_aside_open(): void {
 /**
  * Closes the main column and draws the rail beside it.
  *
- * @param callable $aside What goes in the rail. Nothing printed, no rail.
+ * @param callable $aside What goes in the rail. Nothing printed, no rail, and
+ *                        no column kept for it: the stylesheet gives a studio
+ *                        with no rail one track, so the main column takes the
+ *                        room the rail would have had.
  */
 function diluxone_users_ui_aside_close( callable $aside ): void {
 	echo '</div>';
@@ -422,6 +425,27 @@ function diluxone_users_ui_wide_open(): void {
 /** Closes it. */
 function diluxone_users_ui_wide_close(): void {
 	echo '</div>';
+}
+
+/**
+ * An address that may break only where it is joined.
+ *
+ * An IPv6 address or a long e-mail in a column of a table either does not
+ * break at all, and pushes the table wider than the screen, or breaks
+ * anywhere, and a group of digits or a name cut in two reads as two things.
+ * CSS has no "only at these characters", so the text is escaped and a `<wbr>`
+ * goes after each separator — `.`, `:`, `@`, `-`, `_` and `+` — and nowhere
+ * else; the cell it goes in breaks at those and only those.
+ *
+ * The breaks go in after the escaping, so nothing the text carries can add
+ * markup, and no entity `esc_html()` writes contains a separator. Print it
+ * through `wp_kses()` allowing `wbr` alone.
+ *
+ * @param string $text The address, as stored.
+ * @return string Escaped HTML, the same text with its break opportunities.
+ */
+function diluxone_users_ui_breakable( string $text ): string {
+	return (string) preg_replace( '/([.:@\-_+])/', '$1<wbr>', esc_html( $text ) );
 }
 
 /**
