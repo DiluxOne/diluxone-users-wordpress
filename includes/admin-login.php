@@ -329,9 +329,7 @@ function diluxone_users_doors(): array {
 	 * Every row goes through diluxone_users_summary_row(): a setting nobody
 	 * decided reads Not configured, with what WordPress does on its own in
 	 * the detail, and the Active/Off/Pending logic below is for the rows
-	 * somebody did decide. Each default is what the site does while nobody
-	 * decided — the social buttons' is off, so "No buttons" is what the
-	 * sign-in form shows too.
+	 * somebody did decide.
 	 */
 	$own    = diluxone_users_door_on();
 	$rows[] = diluxone_users_summary_row(
@@ -786,9 +784,7 @@ function diluxone_users_screen_login_ways(): void {
 	 * every box said what the plugin would do, which on a fresh install is a
 	 * screen of choices nobody made: the password ticked, the social account
 	 * ticked with a pending pill. Until a way in is decided the form is
-	 * WordPress's own, and the tab says so above the boxes. The social box
-	 * agrees with the form either way: its setting is off by default, so
-	 * no button shows until it is ticked and saved.
+	 * WordPress's own, and the tab says so above the boxes.
 	 */
 	$decided = static fn( string $key ): bool => diluxone_users_option_is_set( $key );
 	$nothing = ! $decided( 'diluxone_users_login_method' ) && ! $decided( 'diluxone_users_sso_login' );
