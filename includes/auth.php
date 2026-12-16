@@ -363,7 +363,7 @@ function diluxone_users_2fa_ways( int $user_id ): array {
 		$ways['password'] = __( 'your password', 'diluxone-users' );
 	}
 
-	if ( function_exists( 'diluxone_users_sso_available' ) && array() !== diluxone_users_sso_available() ) {
+	if ( function_exists( 'diluxone_users_sso_for_login' ) && array() !== diluxone_users_sso_for_login() ) {
 		$ways['sso'] = __( 'a social account', 'diluxone-users' );
 	}
 
