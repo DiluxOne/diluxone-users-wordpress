@@ -1,5 +1,6 @@
 import { test, expect } from '../support/fixtures';
-import { MOCK_SSO, accessTab, control, pill, rail, summaryRow } from '../support/admin-access';
+import { MOCK_SSO, accessTab, control, expectPill, pill, rail, summaryRow } from '../support/admin-access';
+import { savePanel, setChoice } from '../support/ui';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -64,5 +65,26 @@ test.describe('Issue 284: the social buttons, the Summary and the Ways in box ag
 
 		expect(named, '"Right now" names the network if and only if the row says Active').toBe(active);
 		expect(named, 'nobody ticked the buttons: the network is not a way in').toBe(false);
+	});
+
+	test('C3: unticked on "Ways in" and saved, no button on the sign-in page and the row says Off', async ({ page, guest, pages, options }) => {
+		// What the tab's save writes besides, put back after the test.
+		await options.keep(['diluxone_users_login_expiry', 'diluxone_users_login_throttle', 'diluxone_users_wp_screens']);
+		await options.set({ ...MOCK_SSO, diluxone_users_login_method: 'password', diluxone_users_sso_login: 1 });
+
+		await guest.goto(pages.login.url);
+		await expect(guest.locator('.diluxone-users-social--mock'), 'ticked: the button shows before the save').toBeVisible();
+
+		await page.goto(accessTab('ways'));
+		await setChoice(control(page, 'diluxone_users_sso_login'), false);
+		await savePanel(page);
+		await expect(control(page, 'diluxone_users_sso_login'), 'the box stays unticked').not.toBeChecked();
+
+		await guest.goto(pages.login.url);
+		await expect(guest.locator('.diluxone-users-login')).toBeVisible();
+		await expect(guest.locator('.diluxone-users-social--mock'), 'unticked and saved: no social button').toHaveCount(0);
+
+		await page.goto(accessTab('summary'));
+		await expectPill(summaryRow(page, SOCIAL_ROW), 'off');
 	});
 });

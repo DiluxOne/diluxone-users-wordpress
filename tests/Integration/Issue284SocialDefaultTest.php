@@ -153,4 +153,33 @@ class Issue284SocialDefaultTest extends IntegrationTestCase {
 		$this->assertSame( 'active', $this->social_row()['state'], 'ticked: the row says Active' );
 		$this->assertStringContainsString( 'Google', diluxone_users_login_state()['detail'], 'and "Right now" names Google' );
 	}
+
+	/* ── C3 ────────────────────────────────────────────────────────── */
+
+	public function test_c3_unticked_and_saved_on_ways_in_no_button_and_the_row_says_off(): void {
+		$this->the_admin();
+		$this->google_works();
+		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
+
+		$this->assert_buttons( true, 'ticked: the button shows before the save' );
+
+		if ( is_multisite() ) {
+			// On a network the box is the network's: the hub's "Ways in" form
+			// leaves it as it stands, and Network Admin, which has no Access
+			// screen, draws it with the rules on Social and saves it there.
+			$this->in_network_admin();
+			$this->send_panel( 'diluxone-users-social', array( 'diluxone_users_sso_verified_only' => '1' ) );
+			diluxone_users_social_rules_save();
+			$GLOBALS['current_screen'] = null;
+		} else {
+			$this->send_panel( 'diluxone-users-login', array( 'diluxone_users_login_method' => array( 'password' ) ) );
+			$this->assertTrue( diluxone_users_login_ways_save(), 'the form was taken' );
+		}
+
+		$this->assertSame( 0, (int) diluxone_users_raw_get( 'diluxone_users_sso_login' ), 'unticked is stored as off' );
+		$this->assert_buttons( false, 'unticked and saved: no social button on the sign-in page' );
+		$this->assertSame( 'off', $this->social_row()['state'], 'and the Summary row says Off' );
+		$this->assert_box( false, 'and the box is not ticked' );
+	}
 }
