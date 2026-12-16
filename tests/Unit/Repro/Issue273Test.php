@@ -8,7 +8,7 @@
  * changes nothing, and `make i18n-check` must check against today's code
  * without writing to `languages/`.
  *
- * The Makefile and `languages/` are copied into a temporary directory and
+ * The Makefile, the dx.mk it includes and `languages/` are copied into a temporary directory and
  * `make` runs there with WP_CLI pointed at a stub that writes a raw template
  * the way `wp i18n make-pot` does. Where gettext is missing (the composer
  * image the unit suite runs in), the recipe is asserted through `make -n`.
@@ -35,6 +35,8 @@ class Issue273Test extends TestCase {
 		$this->dir     = sys_get_temp_dir() . '/dx-issue273-' . bin2hex( random_bytes( 6 ) );
 		mkdir( $this->dir . '/languages', 0777, true );
 		copy( DILUXONE_USERS_DIR . 'Makefile', $this->dir . '/Makefile' );
+		// The Makefile includes the organisation's part of pre-pr.
+		copy( DILUXONE_USERS_DIR . 'dx.mk', $this->dir . '/dx.mk' );
 		foreach ( (array) glob( DILUXONE_USERS_DIR . 'languages/*.po*' ) as $file ) {
 			copy( (string) $file, $this->dir . '/languages/' . basename( (string) $file ) );
 		}

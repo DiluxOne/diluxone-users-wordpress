@@ -128,10 +128,10 @@ To use your own WordPress instead of `wp-env`, put the checkout in `wp-content/p
 | Variable | Default | Where it's used |
 | --- | --- | --- |
 | `COMPOSER_IMAGE` | `composer:2` | `make install`, `make lint`, `make stan`, `make test*` |
-| `WP_CLI_IMAGE` | `wordpress:cli` | `make i18n*` |
+| `WP_CLI_VERSION` | the organisation's, from DiluxOne/.github's `tools/versions.yml` | `make i18n*` (image `wordpress:cli-<version>`) |
 | `PHP_IMAGE` | `php:8.5-cli` | `make psalm` (the vendor is resolved on the newest PHP, so Psalm runs there) |
 | `DOCKER_NET` | `--network host` | `make i18n*` |
 
-Pin any of them for byte-for-byte reproducibility, e.g. `make stan COMPOSER_IMAGE=composer:2.7.7`. The defaults float because pinning a digest in the repository would force a Makefile change every time the upstream image moves.
+Pin any of them for byte-for-byte reproducibility, e.g. `make stan COMPOSER_IMAGE=composer:2.7.7`. The images' defaults float because pinning a digest in the repository would force a Makefile change every time the upstream image moves. WP-CLI is the exception: its version is the organisation's, the same one the pull request's check runs, because a new WP-CLI changes what `make-pot` extracts.
 
 `--network host` is **not** supported on Docker Desktop for macOS or Windows. There, set `DOCKER_NET=` (empty).
