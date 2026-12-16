@@ -16,6 +16,7 @@ import {
 	ssoButtons,
 	submitPanelWithoutScript,
 } from '../support/ui';
+import type { Page } from '@playwright/test';
 import { accessTab, control, storedNumbers } from '../support/admin-access';
 import { ADMIN_STATE } from '../../../playwright.config';
 
@@ -221,6 +222,17 @@ const GOOGLE_SET_UP = {
 	diluxone_users_sso: { google: { active: 1, id: 'e2e-google-id', secret: 'e2e-google-secret', tested: 1 } },
 };
 
+/** What a page offers somebody signing in: the link, the password and which buttons. */
+async function waysOffered(guest: Page, url: string): Promise<{ link: boolean; password: boolean; social: string[] }> {
+	await guest.goto(url);
+
+	return {
+		link: (await linkForm(guest).count()) > 0,
+		password: (await passwordForm(guest).count()) > 0,
+		social: (await ssoButtons(guest).evaluateAll((links) => links.map((a) => a.className))).sort(),
+	};
+}
+
 test.describe('Access › Ways in shows what the sign-in form does', () => {
 	test.beforeEach(async ({ options }) => {
 		await options.keep(['diluxone_users_login_method', 'diluxone_users_sso_login', 'diluxone_users_sso', 'diluxone_users_wp_screens']);
@@ -244,4 +256,25 @@ test.describe('Access › Ways in shows what the sign-in form does', () => {
 		await expect(page.getByText('No way in is chosen yet')).toHaveCount(0);
 	});
 
+	const sites: Array<{ name: string; values: Record<string, unknown> }> = [
+		{ name: 'a fresh site', values: { diluxone_users_login_method: null, diluxone_users_sso_login: null, diluxone_users_sso: null } },
+		{ name: 'a site with Google and the link on', values: { ...GOOGLE_SET_UP, diluxone_users_login_method: 'both', diluxone_users_sso_login: 1 } },
+	];
+
+	for (const { name, values } of sites) {
+		test(`saving Ways in untouched offers the same ways in, on ${name}`, async ({ page, guest, pages, options }) => {
+			await options.set(values);
+
+			const before = await waysOffered(guest, pages.login.url);
+			const wpLoginBefore = await waysOffered(guest, '/wp-login.php');
+
+			await page.goto(accessTab('ways'));
+			await saveButton(page).click();
+			await expect(adminSaved(page), 'the tab is saved as it was drawn').toBeVisible();
+			await expect(adminError(page)).toHaveCount(0);
+
+			expect(await waysOffered(guest, pages.login.url)).toEqual(before);
+			expect(await waysOffered(guest, '/wp-login.php')).toEqual(wpLoginBefore);
+		});
+	}
 });
