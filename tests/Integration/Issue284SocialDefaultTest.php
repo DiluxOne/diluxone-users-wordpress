@@ -128,4 +128,29 @@ class Issue284SocialDefaultTest extends IntegrationTestCase {
 		$this->assertSame( 'active', $this->social_row()['state'], 'the row says Active' );
 		$this->assert_box( true, 'the box is ticked' );
 	}
+
+	/* ── C2 ────────────────────────────────────────────────────────── */
+
+	public function test_c2_the_row_and_right_now_agree_on_google_while_the_box_was_never_saved(): void {
+		$this->the_admin();
+		$this->google_works();
+		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
+		diluxone_users_delete_option( 'diluxone_users_sso_login' );
+
+		$row   = $this->social_row();
+		$state = diluxone_users_login_state();
+
+		$this->assertSame(
+			'active' === $row['state'],
+			str_contains( $state['detail'], 'Google' ),
+			'"Right now" names Google if and only if the row "A social account" says Active (row: ' . $row['state'] . ', right now: ' . $state['detail'] . ')'
+		);
+		$this->assertStringNotContainsString( 'Google', $state['detail'], 'nobody ticked the buttons: Google is not a way in' );
+		$this->assertSame( 'Open: people sign in with a username and password.', $state['detail'] );
+
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
+
+		$this->assertSame( 'active', $this->social_row()['state'], 'ticked: the row says Active' );
+		$this->assertStringContainsString( 'Google', diluxone_users_login_state()['detail'], 'and "Right now" names Google' );
+	}
 }

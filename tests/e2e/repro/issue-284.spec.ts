@@ -1,5 +1,5 @@
 import { test, expect } from '../support/fixtures';
-import { MOCK_SSO, accessTab, control, pill, summaryRow } from '../support/admin-access';
+import { MOCK_SSO, accessTab, control, pill, rail, summaryRow } from '../support/admin-access';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -46,5 +46,23 @@ test.describe('Issue 284: the social buttons, the Summary and the Ways in box ag
 
 		await page.goto(accessTab('ways'));
 		await expect(control(page, 'diluxone_users_sso_login'), 'the box is ticked').toBeChecked();
+	});
+
+	test('C2: the method saved and the box never saved, the row and "Right now" agree on the network', async ({ page, options }) => {
+		await options.set({ ...MOCK_SSO, diluxone_users_login_method: 'password', diluxone_users_sso_login: null });
+
+		await page.goto(accessTab('summary'));
+
+		const row = summaryRow(page, SOCIAL_ROW);
+		const now = rail(page).locator('.du-state__line');
+
+		await expect(row).toHaveCount(1);
+		await expect(now).toHaveCount(1);
+
+		const active = ACTIVE.test((await pill(row).getAttribute('class')) ?? '');
+		const named = ((await now.textContent()) ?? '').includes('Mock');
+
+		expect(named, '"Right now" names the network if and only if the row says Active').toBe(active);
+		expect(named, 'nobody ticked the buttons: the network is not a way in').toBe(false);
 	});
 });
