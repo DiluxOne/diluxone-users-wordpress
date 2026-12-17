@@ -124,6 +124,17 @@ class ReadmeListingTest extends TestCase {
 		$this->assertLessThan( 14000, strlen( self::listing_outside_changelog( $readme ) ) );
 	}
 
+	public function test_c3_a_listing_too_long_outside_the_changelog_is_still_caught(): void {
+		$readme  = self::readme();
+		$padding = str_repeat( "A sentence the Description grows by, which a visitor has to read.\n", (int) ceil( ( 14000 - strlen( self::listing_outside_changelog( $readme ) ) ) / 66 ) + 1 );
+
+		$padded = preg_replace( '/^== Description ==\n/m', "== Description ==\n\n" . $padding . "\n", $readme, 1 );
+
+		$this->assertIsString( $padded );
+		$this->assertStringContainsString( $padding, self::listing_outside_changelog( $padded ) );
+		$this->assertGreaterThanOrEqual( 14000, strlen( self::listing_outside_changelog( $padded ) ) );
+	}
+
 	/**
 	 * A caption as the readme and the spec both write it: no capital to
 	 * start, one kind of apostrophe, no full stop to end.
