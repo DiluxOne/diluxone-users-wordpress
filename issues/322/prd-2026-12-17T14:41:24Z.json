@@ -1,0 +1,10 @@
+{
+  "kind": "prd-seal",
+  "issue": 322,
+  "prd_sha256": "4881fb80982da773e6ccbd1b6cf8e2c3529597446249f41dbb7af7d7ce836bd8",
+  "prd": "### Problem\n\nA unit test written for the first listing makes every release pull request fail, so 1.0.1 cannot be published although the maintainer accepted it.\n\n### Scope\n\n- `tests/Unit/ReadmeListingTest.php`, `test_c3_the_readme_is_short_enough_to_be_read`.\n\n### Out of scope\n\n- The wording of `readme.txt` and its changelog entries.\n- The release workflow and the organisation's changelog script.\n\n### Acceptance criteria\n\nC1: Given `readme.txt` with the `= 1.0.1 =` entry the release writes, when the unit suite runs, then the readme size test passes as long as the listing outside the changelog stays under 14,000 bytes.\nC2: Given a `readme.txt` whose sections outside the changelog exceed 14,000 bytes, when the unit suite runs, then the readme size test fails.\n\n### Criticality\n\nCritical",
+  "accepted_by": "soydiloreto",
+  "at": "2026-12-17T14:41:24Z",
+  "policy": "DiluxOne/.github@8cc89ec6ee2c18fafefe126cac482412f28fd8ec",
+  "how": "own-bug"
+}
