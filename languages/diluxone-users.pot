@@ -617,9 +617,6 @@ msgstr ""
 msgid "As the plugin says it."
 msgstr ""
 
-msgid "As the plugin ships them, in an account area this site has not made yet: WordPress has none."
-msgstr ""
-
 msgid "As wide as the theme allows"
 msgstr ""
 
@@ -1484,9 +1481,6 @@ msgstr ""
 msgid "Everybody on every site"
 msgstr ""
 
-msgid "Everybody signs in on wp-login.php with a username and password, as WordPress has it."
-msgstr ""
-
 msgid "Everybody signs in on wp-login.php, as WordPress has it."
 msgstr ""
 
@@ -2135,9 +2129,6 @@ msgstr ""
 msgid "Left as WordPress ships it."
 msgstr ""
 
-msgid "Left as WordPress ships it: anybody who can reach the dashboard edits their details there."
-msgstr ""
-
 msgid "Left at 0, WordPress decides — 2 days, or 14 with “remember me” — and the plugin changes nothing. On a site people come into by e-mail link that is the inbox again every other day, so a number here sets a length of the site’s own."
 msgstr ""
 
@@ -2471,9 +2462,6 @@ msgstr ""
 msgid "No form of the site’s own."
 msgstr ""
 
-msgid "No form of the site’s own: WordPress has only its own."
-msgstr ""
-
 msgid "No menu — the site places it with [diluxone_users_account_nav]"
 msgstr ""
 
@@ -2489,22 +2477,13 @@ msgstr ""
 msgid "No provider has been set up yet."
 msgstr ""
 
-msgid "No second step is chosen yet: nothing is asked of anybody, as WordPress has it. Choose one above and this applies."
-msgstr ""
-
 msgid "No second step."
-msgstr ""
-
-msgid "No second step: WordPress asks for none."
 msgstr ""
 
 msgid "No section offers a card yet, so the front page is empty. Sections bring their own, and so does anything else installed on the site."
 msgstr ""
 
 msgid "No spaces: this goes in a web address. Letters, numbers, dots, dashes and underscores."
-msgstr ""
-
-msgid "No way in is chosen yet: the sign-in form is WordPress’s own, a username and a password on wp-login.php, until one is ticked here and saved."
 msgstr ""
 
 msgid "No, keep it"
@@ -2609,11 +2588,6 @@ msgstr ""
 msgid "Not confirmed yet: until it is, none of this happens and WordPress’s own memberships stand. The button beside confirms the answer that is ticked; under “Every site”, confirming it adds every account to every live site."
 msgstr ""
 
-#. translators: 1: the rule the plugin ships with for this notice, 2: where the notice comes from
-#, php-format
-msgid "Not decided on this site. As the plugin ships it: %1$s · %2$s"
-msgstr ""
-
 msgid "Not from here"
 msgstr ""
 
@@ -2626,19 +2600,10 @@ msgstr ""
 msgid "Not in use: neither downloading their data nor deleting their account is offered."
 msgstr ""
 
-msgid "Not in use: nothing is offered on the site, so WordPress has nothing to confirm."
-msgstr ""
-
-msgid "Not in use: there is no second step, as WordPress has it."
-msgstr ""
-
 msgid "Not included, on purpose"
 msgstr ""
 
 msgid "Not linked"
-msgstr ""
-
-msgid "Not offered: WordPress has no sign-in link of its own."
 msgstr ""
 
 msgid "Not offered: people sign in to this site with a password only."
@@ -2679,25 +2644,16 @@ msgstr ""
 msgid "Nothing is asked: the second step is off for the whole site, whatever is chosen here."
 msgstr ""
 
-msgid "Nothing is asked: there is no second step on this site, as WordPress has it, until one is chosen."
-msgstr ""
-
 msgid "Nothing is being recorded on any site of the network."
 msgstr ""
 
 msgid "Nothing is being recorded on this site."
 msgstr ""
 
-msgid "Nothing is offered on the site: WordPress’s own tools under Users do it, by an administrator’s hand."
-msgstr ""
-
 msgid "Nothing is registered: beyond the sign-in e-mail, this site tells nobody anything."
 msgstr ""
 
 msgid "Nothing is reset and the password is left as it was. On a site where a link already opens the door, a reset asks for the same address to send a second e-mail doing what the first one does."
-msgstr ""
-
-msgid "Nothing is sent: there is no second step."
 msgstr ""
 
 #. translators: %s: the address this site sees for the person reading the screen
@@ -3619,9 +3575,6 @@ msgstr ""
 msgid "Shown once an account has answered the second step wrongly too many times. The wait grows with every further try and the account opens again on its own."
 msgstr ""
 
-msgid "Shown to everybody signed in, as WordPress does."
-msgstr ""
-
 msgid "Shown to somebody who has just chosen a new password and is back at the form to use it."
 msgstr ""
 
@@ -3915,9 +3868,6 @@ msgid "Subdomains"
 msgstr ""
 
 msgid "Subject"
-msgstr ""
-
-msgid "Subscriber, whichever door they came through."
 msgstr ""
 
 msgid "Sudan"
@@ -4418,9 +4368,6 @@ msgstr ""
 msgid "The month they joined"
 msgstr ""
 
-msgid "The name comes from their first and last name, as WordPress has it."
-msgstr ""
-
 msgid "The name comes from their first and last name."
 msgstr ""
 
@@ -4877,9 +4824,6 @@ msgid "They can get in with Google, Microsoft or whichever provider is enabled, 
 msgstr ""
 
 msgid "They confirm it by e-mail. Their data is erased and the account deleted, or left with no name, e-mail or password if they published something. Never for an account that administers the site."
-msgstr ""
-
-msgid "They see nothing: WordPress shows nobody where they are signed in."
 msgstr ""
 
 msgid "They see nothing: closing somebody’s session is an administrator’s job, from the report."
@@ -5744,22 +5688,10 @@ msgstr ""
 msgid "WordPress’s own form asks for the user fields too"
 msgstr ""
 
-msgid "WordPress’s own form, closed as Settings › General has it; the plugin opens no door of its own."
-msgstr ""
-
-msgid "WordPress’s own form, on wp-login.php."
-msgstr ""
-
-msgid "WordPress’s own form, open as Settings › General has it; the plugin opens no door of its own."
-msgstr ""
-
 msgid "WordPress’s own form, under the link. Off, a password opens nothing here: wp-login.php stops showing its form and WordPress’s own registration is locked shut, because the account it hands out a password for could not use one."
 msgstr ""
 
 msgid "WordPress’s own form, underneath the link."
-msgstr ""
-
-msgid "WordPress’s own form: a username and a password on wp-login.php."
 msgstr ""
 
 msgid "WordPress’s screen"
@@ -6125,9 +6057,6 @@ msgid "no"
 msgstr ""
 
 msgid "no account found or created"
-msgstr ""
-
-msgid "no buttons on any site until this is ticked and saved"
 msgstr ""
 
 msgid "no code from it, and the code by email in its place when nothing else is ticked"

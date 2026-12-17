@@ -983,8 +983,9 @@ class CoverSettingsAccessTest extends IntegrationTestCase {
 
 		$html = $this->screen( 'summary' );
 
-		$this->assertStringContainsString( 'Everybody signs in on wp-login.php, as WordPress has it.', $html, 'no page decided' );
-		$this->assertStringContainsString( 'No buttons: WordPress has none of its own.', $html, 'the buttons not decided' );
+		$this->assertStringContainsString( 'None: wp-login.php does the job.', $html, 'no page, as WordPress has none' );
+		$this->assertStringContainsString( 'No buttons: WordPress has none of its own.', $html, 'the buttons off, as WordPress has none' );
+		$this->assertStringNotContainsString( 'diluxone-users-state--unset', $html );
 		$this->assertStringNotContainsStringIgnoringCase( 'passkey', $html, 'a door the plugin does not have is not a row' );
 
 		// "None" chosen, and the buttons on with nothing to show.

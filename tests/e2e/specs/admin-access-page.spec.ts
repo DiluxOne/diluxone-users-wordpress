@@ -177,16 +177,20 @@ test.describe('Access › The sign-in page', () => {
 	});
 
 	test('the notes beside the answers follow the page and the password, and the rail the look of wp-login.php', async ({ page, pages, options }) => {
-		await options.set({ diluxone_users_login_page: 0, diluxone_users_login_method: 'both', diluxone_users_wp_login_brand: 0 });
+		await options.set({ diluxone_users_login_page: 0, diluxone_users_login_method: 'both', diluxone_users_wp_login_brand: 0, diluxone_users_wp_screens: 'auto', diluxone_users_lost_password: 'wp' });
 
 		await page.goto(accessTab('page'));
-		// No page: both groups wait for one, disabled with nothing chosen and
-		// no pending pill on any option, and nothing else is excused.
+		// No page: both groups wait for one, disabled with the value in force
+		// chosen (the defaults, WordPress's behaviour) and no pending pill on
+		// any option, and nothing else is excused.
 		await expect(notNow(page)).toHaveCount(0);
 		await expect(waits(page)).toHaveCount(2);
 		await expect(control(page, 'diluxone_users_wp_screens', 'mine')).toBeDisabled();
 		await expect(control(page, 'diluxone_users_lost_password', 'site')).toBeDisabled();
-		await expect(page.locator('[name="diluxone_users_wp_screens"]:checked, [name="diluxone_users_lost_password"]:checked')).toHaveCount(0);
+		await expect(page.locator('[name="diluxone_users_wp_screens"]:checked')).toHaveCount(1);
+		await expect(control(page, 'diluxone_users_wp_screens', 'auto'), 'the value in force').toBeChecked();
+		await expect(page.locator('[name="diluxone_users_lost_password"]:checked')).toHaveCount(1);
+		await expect(control(page, 'diluxone_users_lost_password', 'wp'), 'the value in force').toBeChecked();
 		await expect(page.locator('label.du-choice').filter({ has: control(page, 'diluxone_users_lost_password', 'site') }).locator('.diluxone-users-state')).toHaveCount(0);
 
 		// A page picked in the drop-down lets both groups go on the spot, and

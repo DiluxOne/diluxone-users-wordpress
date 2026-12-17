@@ -73,15 +73,15 @@ class AccessSummaryRailTest extends IntegrationTestCase {
 		$this->assertSame( 'Open: people sign in with a username and password.', $state['detail'] );
 	}
 
-	public function test_nobody_decided_reads_not_configured_with_what_wordpress_does(): void {
+	public function test_nothing_saved_reads_as_what_the_site_does(): void {
 		diluxone_users_delete_option( 'diluxone_users_login_method' );
 		diluxone_users_delete_option( 'diluxone_users_sso_login' );
 
 		$state = diluxone_users_login_state();
 
-		$this->assertSame( 'unset', $state['state'] );
+		$this->assertSame( 'active', $state['state'], 'a password opens the door, as WordPress has it' );
 		$this->assertSame( '', $state['why'] );
-		$this->assertSame( esc_html( 'Everybody signs in on wp-login.php with a username and password, as WordPress has it.' ), $state['detail'] );
+		$this->assertSame( esc_html( 'Open: people sign in with a username and password.' ), $state['detail'] );
 	}
 
 	public function test_the_tab_draws_the_rail_with_one_line(): void {

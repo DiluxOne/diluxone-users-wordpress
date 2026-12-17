@@ -19,12 +19,13 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Does the site offer any way in this column and this block are about?
  *
- * A second step, a social provider that works, or an add-on's way in. Until one of them
+ * A second step, a social provider the sign-in form offers (set up, working
+ * and ticked on Access › Ways in), or an add-on's way in. Until one of them
  * is turned on there is nothing of the plugin's to read on anybody, and
  * WordPress's Users list and profile stay exactly as WordPress draws them.
  */
 function diluxone_users_access_features_on(): bool {
-	if ( 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) || array() !== diluxone_users_sso_available() ) {
+	if ( 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) || array() !== diluxone_users_sso_for_login() ) {
 		return true;
 	}
 

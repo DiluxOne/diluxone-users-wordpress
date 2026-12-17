@@ -421,20 +421,17 @@ function diluxone_users_session_days_words( int $days ): string {
  *
  * Read by the tab's rail and by the summary's row, so the two cannot
  * disagree. With both numbers at 0 WordPress decides and the plugin changes
- * nothing — which is Not configured while nobody saved the numbers, and Off
- * ("WordPress decides") once somebody saved 0 and 0 on purpose.
+ * nothing: Off, with the word "WordPress decides", saved or not.
  *
  * @param int $long  With "remember me".
  * @param int $short Without it.
  * @return array{state: string, word: string, line: string}
  */
 function diluxone_users_sessions_today( int $long, int $short ): array {
-	$decided = diluxone_users_options_any_set( array( 'diluxone_users_session_long_days', 'diluxone_users_session_short_days' ) );
-
 	if ( $long <= 0 && $short <= 0 ) {
 		return array(
-			'state' => $decided ? 'off' : 'unset',
-			'word'  => $decided ? __( 'WordPress decides', 'diluxone-users' ) : '',
+			'state' => 'off',
+			'word'  => __( 'WordPress decides', 'diluxone-users' ),
 			'line'  => __( 'WordPress decides how long a session lasts: 2 days, or 14 with “remember me”. The plugin changes nothing.', 'diluxone-users' ),
 		);
 	}
@@ -488,17 +485,13 @@ function diluxone_users_sessions_summary_rows( array $rows ): array {
 
 	$rows[] = $row;
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_sessions_show',
-		array(
-			'label'  => __( 'Their own sessions', 'diluxone-users' ),
-			'state'  => $show ? 'active' : 'off',
-			'detail' => $show
-				? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
-				: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
-			'url'    => $tab,
-		),
-		esc_html__( 'They see nothing: WordPress shows nobody where they are signed in.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'Their own sessions', 'diluxone-users' ),
+		'state'  => $show ? 'active' : 'off',
+		'detail' => $show
+			? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
+			: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
+		'url'    => $tab,
 	);
 
 	// One row asked for, not a page of them: what is wanted here is the
