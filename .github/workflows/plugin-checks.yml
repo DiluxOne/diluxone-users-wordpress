@@ -66,8 +66,29 @@ jobs:
         [{"name":"single","site":"single","run":"npx playwright test","timeout":90},
          {"name":"network","site":"network","run":"npx playwright test -c playwright.network.config.ts","results":"build/e2e-network-results","timeout":60}]
 
+  # Activating the plugin changes nothing (tests/noop/activation-noop.sh): a
+  # clean wp-env site of its own fingerprinted before and after activation,
+  # once as it is and once with Google stored as a set-up provider (test
+  # values, outgoing HTTP blocked). No secret, read-only, bounded.
+  noop:
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: make test-noop
+
   weekly-failure:
-    needs: [checks, tests]
+    needs: [checks, tests, noop]
     if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
     permissions:
       contents: read
