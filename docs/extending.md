@@ -234,10 +234,11 @@ wp-login.php while no sign-in page is chosen, who the second step reaches
 while it is off — waits for it instead: `diluxone_users_ui_choices()` takes
 `$waits` (`why`, `name` of the control it waits on, `is` or `not` — the values
 of that control that end the wait, or keep it — and `waiting`, whether it waits
-as the page is drawn), and draws the group disabled with nothing chosen under
-one line saying what for (`diluxone_users_ui_waits( $why, $url, $go )`, with
-no pill). The admin script lets the group go the moment that control is given
-an answer on the same tab, and takes it back if the answer goes away. A
+as the page is drawn), and draws the group disabled with the value in force
+chosen, under one line saying what for (`diluxone_users_ui_waits( $why, $url,
+$go )`, with no pill). The admin script lets the group go the moment that
+control is given an answer on the same tab, and takes it back, with the value
+in force chosen again, if the answer goes away. A
 disabled control sends nothing, so the tab's save skips a key that did not
 arrive and the setting keeps what it had. `diluxone_users_scope_control()`
 takes the same `$waits`.

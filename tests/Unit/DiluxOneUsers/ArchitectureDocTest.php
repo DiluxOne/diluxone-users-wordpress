@@ -15,8 +15,8 @@ use PHPUnit\Framework\TestCase;
 
 class ArchitectureDocTest extends TestCase {
 
-	private function doc(): string {
-		$path = DILUXONE_USERS_DIR . 'docs/architecture.md';
+	private function doc( string $file = 'architecture.md' ): string {
+		$path = DILUXONE_USERS_DIR . 'docs/' . $file;
 
 		$this->assertFileExists( $path );
 		$contents = file_get_contents( $path );
@@ -39,5 +39,12 @@ class ArchitectureDocTest extends TestCase {
 
 		$this->assertStringNotContainsStringIgnoringCase( 'no box is ticked and no option chosen', $doc );
 		$this->assertDoesNotMatchRegularExpression( '/nobody saved[^.]*Not configured/i', $doc, 'an unsaved setting does not read Not configured' );
+	}
+
+	public function test_extending_says_a_waiting_group_keeps_the_value_in_force(): void {
+		$doc = $this->doc( 'extending.md' );
+
+		$this->assertStringNotContainsStringIgnoringCase( 'disabled with nothing chosen', $doc );
+		$this->assertMatchesRegularExpression( '/draws the group disabled with the value in force chosen/i', $doc );
 	}
 }
