@@ -93,8 +93,35 @@ class ReadmeListingTest extends TestCase {
 		$this->assertSame( array(), $fragments );
 	}
 
+	/**
+	 * README without its `== Changelog ==` section, from its heading up to
+	 * the next `== ... ==` heading or the end: the listing a visitor reads,
+	 * which the changelog, growing with each release, does not weigh on.
+	 */
+	private static function listing_outside_changelog( string $readme ): string {
+		$listing = preg_replace( '/^== Changelog ==\n.*?(?=^== .+ ==$|\z)/ms', '', $readme );
+
+		self::assertIsString( $listing );
+
+		return $listing;
+	}
+
 	public function test_c3_the_readme_is_short_enough_to_be_read(): void {
-		$this->assertLessThan( 14000, strlen( self::readme() ) );
+		$this->assertLessThan( 14000, strlen( self::listing_outside_changelog( self::readme() ) ) );
+	}
+
+	public function test_c3_a_long_changelog_entry_does_not_count_against_the_listing(): void {
+		$bullets = '';
+		for ( $i = 1; $i <= 60; $i++ ) {
+			$bullets .= "* A fix a release writes into the changelog, number {$i}, long enough to weigh on the file.\n";
+		}
+
+		$readme = preg_replace( '/^== Changelog ==\n/m', "== Changelog ==\n\n= 1.0.1 =\n\n" . $bullets . "\n", self::readme(), 1 );
+
+		$this->assertIsString( $readme );
+		$this->assertStringContainsString( '= 1.0.1 =', $readme );
+		$this->assertGreaterThan( 14000, strlen( $readme ) );
+		$this->assertLessThan( 14000, strlen( self::listing_outside_changelog( $readme ) ) );
 	}
 
 	/**
