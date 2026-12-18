@@ -4,7 +4,7 @@ Tags: users, login, passwordless, two-factor, account
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,8 +225,12 @@ can write.
 
 == Changelog ==
 
-= 1.0.0 =
 
+= 1.0.1 =
+* Every screen shows what the site does: with nothing saved, each choice is drawn at the value in force (WordPress's own behaviour), no Summary row reads "Not configured", and saving a tab without changing anything changes nothing. Setting up a social provider no longer puts its button on the sign-in form until "A social account" is ticked on Access › Ways in.
+* Reports › Open sessions uses the whole width of the screen, and its column headers, IP addresses and e-mail addresses are no longer cut in the middle of a word; no admin screen keeps an empty column beside it any more.
+
+= 1.0.0 =
 First public release.
 
 It needs PHP 8.3 and WordPress 6.2 or later.

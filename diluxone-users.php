@@ -3,7 +3,7 @@
  * Plugin Name:       DiluxOne Users+
  * Plugin URI:        https://diluxone.com/wordpress-plugins/users/
  * Description:       Custom user fields, a front-end account area, passwordless sign-in, social login, two-step verification and session control.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Author:            Pablo Ariel Di Loreto
  * Author URI:        https://diluxone.com/wordpress-plugins/
  * License:           GPLv2 or later
@@ -36,7 +36,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DILUXONE_USERS_VERSION', '1.0.0' );
+define( 'DILUXONE_USERS_VERSION', '1.0.1' );
 define( 'DILUXONE_USERS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DILUXONE_USERS_URL', plugin_dir_url( __FILE__ ) );
 define( 'DILUXONE_USERS_FILE', __FILE__ );
