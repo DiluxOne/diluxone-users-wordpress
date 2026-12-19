@@ -166,4 +166,57 @@ class MigrateNextendTest extends IntegrationTestCase {
 		$this->assertSame( '', get_user_meta( $user, 'diluxone_users_sso_paypal', true ) );
 		$this->assertSame( 1, diluxone_users_nextend_totals( $run )['invalid'], 'a type that would read as a legacy key is not written' );
 	}
+
+	/* ── C7: what is not written, and why ────────────────────────────── */
+
+	public function test_an_own_link_a_taken_identifier_and_a_missing_account_are_not_written_and_are_counted(): void {
+		NextendFixture::create();
+
+		$own = $this->make_user();
+		update_user_meta( $own, 'diluxone_users_sso_google', $this->id( 'own' ) );
+		NextendFixture::link( $own, 'google', $this->id( 'nextend-own' ) );
+
+		$holder = $this->make_user();
+		$asker  = $this->make_user();
+		update_user_meta( $holder, 'diluxone_users_sso_google', $this->id( 'shared' ) );
+		NextendFixture::link( $asker, 'google', $this->id( 'shared' ) );
+
+		// Gone from the network, not only from this site: on a network the
+		// account is the network's, and one still there gets its link.
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		$gone = $this->make_user();
+		if ( is_multisite() ) {
+			require_once ABSPATH . 'wp-admin/includes/ms.php';
+			wpmu_delete_user( $gone );
+		} else {
+			wp_delete_user( $gone );
+		}
+		clean_user_cache( $gone );
+		NextendFixture::link( $gone, 'google', $this->id( 'gone' ) );
+
+		$legacy = $this->make_user();
+		update_user_meta( $legacy, 'diluxone_users_sso_legacy_microsoft', $this->id( 'ms-own' ) );
+		NextendFixture::link( $legacy, 'microsoft', $this->id( 'ms-nextend' ) );
+
+		$run    = diluxone_users_nextend_run( false, false, false );
+		$totals = diluxone_users_nextend_totals( $run );
+
+		$this->assertSame( $this->id( 'own' ), get_user_meta( $own, 'diluxone_users_sso_google', true ), 'its own link kept' );
+		$this->assertSame( '', get_user_meta( $asker, 'diluxone_users_sso_google', true ), 'another account’s identifier not written' );
+		$this->assertSame( array(), get_user_meta( $gone ), 'nothing written for an account that is gone' );
+		$this->assertSame( $this->id( 'ms-own' ), get_user_meta( $legacy, 'diluxone_users_sso_legacy_microsoft', true ) );
+
+		$this->assertSame( 0, $totals['moved'] );
+		$this->assertSame( 2, $totals['has_own'] );
+		$this->assertSame( 1, $totals['taken'] );
+		$this->assertSame( 1, $totals['no_user'] );
+
+		$google = array_values( array_filter( diluxone_users_nextend_report( $run ), static fn( array $row ): bool => 'google' === $row['provider'] ) )[0];
+		$this->assertSame( array( 1, 1, 1 ), array( $google['has_own'], $google['taken'], $google['no_user'] ), 'each under its reason, per provider' );
+
+		$html = diluxone_users_nextend_report_html( $run );
+		foreach ( array( 'The account already has its own', 'Already linked to another account', 'The account no longer exists' ) as $reason ) {
+			$this->assertStringContainsString( $reason, $html );
+		}
+	}
 }
