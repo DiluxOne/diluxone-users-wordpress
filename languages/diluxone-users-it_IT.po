@@ -33,10 +33,20 @@ msgstr "%1$s fa, da %2$s (%3$s)"
 msgid "%1$s is also %2$s, which nobody can reach while the sign-in page answers there."
 msgstr "%1$s è anche l’indirizzo di %2$s, che nessuno può raggiungere finché la pagina di accesso risponde lì."
 
+#. translators: 1: links moved, 2: links not moved, 3: providers whose credentials were brought
+#, php-format
+msgid "%1$s links moved, %2$s not · credentials of %3$s providers"
+msgstr "%1$s collegamenti spostati, %2$s no · credenziali di %3$s provider"
+
 #. translators: 1: how many people, 2: how many accounts in total
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s su %2$s"
+
+#. translators: 1: links moved, 2: links read
+#, php-format
+msgid "%1$s of %2$s links moved."
+msgstr "%1$s collegamenti su %2$s spostati."
 
 #. translators: 1: number of people, 2: current page, 3: total pages
 #, php-format
@@ -513,6 +523,9 @@ msgstr "Aggiungi campi suggeriti"
 msgid "Add the ones ticked"
 msgstr "Aggiungi quelli selezionati"
 
+msgid "Add this address to the app, at the provider."
+msgstr "Aggiungi questo indirizzo all’app, presso il provider."
+
 msgid "Added by something else on this site"
 msgstr "Aggiunto da qualcos’altro in questo sito"
 
@@ -527,6 +540,9 @@ msgstr "Indirizzo"
 
 msgid "Afghanistan"
 msgstr "Afghanistan"
+
+msgid "After"
+msgstr "Dopo"
 
 msgid "After sign-in"
 msgstr "Dopo l’accesso"
@@ -569,6 +585,12 @@ msgstr "Quasi nulla: la maggior parte delle persone lo cambia una volta e mai pi
 
 msgid "Already have an account?"
 msgstr "Hai già un account?"
+
+msgid "Already linked to another account"
+msgstr "Già collegato a un altro account"
+
+msgid "Already there"
+msgstr "Già presente"
 
 msgid "Always in tabs"
 msgstr "Sempre in schede"
@@ -803,6 +825,9 @@ msgstr "Barbados"
 msgid "Becomes"
 msgstr "Diventa"
 
+msgid "Before"
+msgstr "Prima"
+
 msgid "Before what the plugin shows"
 msgstr "Prima di quello che mostra il plugin"
 
@@ -866,11 +891,20 @@ msgstr "Sotto"
 msgid "Brazil"
 msgstr "Brasile"
 
+msgid "Bring the client IDs and secrets"
+msgstr "Porta i client ID e i secret"
+
+msgid "Bring “Link accounts by email” and “Create accounts”"
+msgstr "Porta “Collega gli account tramite email” e “Crea account”"
+
 msgid "British Indian Ocean Territory"
 msgstr "Territorio britannico dell’Oceano Indiano"
 
 msgid "British Virgin Islands"
 msgstr "Isole Vergini britanniche"
+
+msgid "Brought"
+msgstr "Portate"
 
 msgid "Brunei"
 msgstr "Brunei"
@@ -904,6 +938,9 @@ msgstr "Per impostazione predefinita, niente. Restano le impostazioni, resta il 
 
 msgid "By invitation"
 msgstr "Su invito"
+
+msgid "Callback address"
+msgstr "Indirizzo di callback"
 
 msgid "Cambodia"
 msgstr "Cambogia"
@@ -1166,6 +1203,9 @@ msgstr "Isole Cook"
 msgid "Cookies"
 msgstr "Cookie"
 
+msgid "Copy"
+msgstr "Copia"
+
 msgid "Copy any file from the plugin’s templates/ folder into the folder below and edit it there. The plugin will use yours."
 msgstr "Copia qualunque file dalla cartella templates/ del plugin nella cartella qui sotto e modificalo lì. Il plugin userà il tuo."
 
@@ -1203,6 +1243,9 @@ msgstr "Prefisso del paese"
 
 msgid "Country selected by default"
 msgstr "Paese selezionato per impostazione predefinita"
+
+msgid "Create accounts"
+msgstr "Crea account"
 
 msgid "Create my account"
 msgstr "Crea il mio account"
@@ -2241,6 +2284,9 @@ msgstr "Se lo tieni, la richiesta resta non confermata: il link nell’e-mail fu
 msgid "Kenya"
 msgstr "Kenya"
 
+msgid "Kept"
+msgstr "Conservati"
+
 msgid "Kept as a second sign-in screen"
 msgstr "Mantenuto come seconda schermata di accesso"
 
@@ -2359,6 +2405,9 @@ msgstr "Allinearlo al sito"
 msgid "Link"
 msgstr "Collega"
 
+msgid "Link accounts by email"
+msgstr "Collega gli account tramite email"
+
 msgid "Linked"
 msgstr "Collegato"
 
@@ -2381,10 +2430,16 @@ msgstr "I provider collegati, per collegare o scollegare."
 msgid "Linked to your account"
 msgstr "Collegato al tuo account"
 
+msgid "Links"
+msgstr "Collegamenti"
+
 #. translators: %s: an example of a link, literal HTML
 #, php-format
 msgid "Links are allowed, and they are the point: %s"
 msgstr "I link sono ammessi, ed è proprio il punto: %s"
+
+msgid "Links kept from Nextend Social Login"
+msgstr "Collegamenti conservati da Nextend Social Login"
 
 msgid "Links to “my account” from the rest of the site go to the front page."
 msgstr "I link a “il mio account” dal resto del sito vanno alla pagina iniziale."
@@ -2529,11 +2584,26 @@ msgstr "Più forme per la pagina di accesso"
 msgid "Morocco"
 msgstr "Marocco"
 
+msgid "Move"
+msgstr "Sposta"
+
 msgid "Move down"
 msgstr "Sposta giù"
 
+msgid "Move from Nextend Social Login"
+msgstr "Passa da Nextend Social Login"
+
+msgid "Move them, and the people who signed in with a social account keep signing in to the same account."
+msgstr "Spostali, e chi accedeva con un account social continua ad accedere allo stesso account."
+
 msgid "Move up"
 msgstr "Sposta su"
+
+msgid "Moved"
+msgstr "Spostati"
+
+msgid "Moved from Nextend Social Login"
+msgstr "Spostato da Nextend Social Login"
 
 msgid "Mozambique"
 msgstr "Mozambico"
@@ -2628,6 +2698,9 @@ msgstr "Nuovo accesso al tuo account su %s"
 
 msgid "Next"
 msgstr "Avanti"
+
+msgid "Nextend Social Login’s links are here."
+msgstr "I collegamenti di Nextend Social Login sono qui."
 
 msgid "Nicaragua"
 msgstr "Nicaragua"
@@ -2809,6 +2882,15 @@ msgstr "Non viene chiesto"
 msgid "Not asked when they sign in."
 msgstr "Non richiesto all’accesso."
 
+msgid "Not brought: Nextend has no secret for it"
+msgstr "Non portate: Nextend non ha un secret per questo"
+
+msgid "Not brought: Users+ already has a client ID"
+msgstr "Non portate: Users+ ha già un client ID"
+
+msgid "Not brought: Users+ does not have this provider"
+msgstr "Non portate: Users+ non ha questo provider"
+
 msgid "Not configured"
 msgstr "Non configurato"
 
@@ -2843,6 +2925,9 @@ msgstr "Non offerta: su questo sito le persone accedono solo con la password."
 #, php-format
 msgid "Not on the list yet: %s."
 msgstr "Non ancora nell’elenco: %s."
+
+msgid "Not readable"
+msgstr "Non leggibile"
 
 msgid "Not rewritten for this version yet."
 msgstr "Non ancora riscritte per questa versione."
@@ -2942,6 +3027,14 @@ msgstr "Ancora niente da mostrare. Le sezioni qui sopra sono tutte tue."
 
 msgid "Nothing was added: no suggested field was ticked, or the ones ticked were already on the list."
 msgstr "Non è stato aggiunto nulla: nessun campo suggerito era selezionato, oppure quelli selezionati erano già nell’elenco."
+
+#. translators: 1: links that would be moved, 2: links read
+#, php-format
+msgid "Nothing was changed: moving would write %1$s of %2$s links."
+msgstr "Non è stato cambiato nulla: lo spostamento scriverebbe %1$s collegamenti su %2$s."
+
+msgid "Nothing was changed: this is what moving would do."
+msgstr "Non è stato cambiato nulla: ecco cosa farebbe lo spostamento."
 
 msgid "Nothing was saved: a phone number is not the right length for its country."
 msgstr "Non è stato salvato nulla: un numero di telefono non ha la lunghezza giusta per il suo paese."
@@ -3148,6 +3241,9 @@ msgstr "Aprilo in questo browser per confermare l’indirizzo e sei dentro. Scad
 msgid "Open it →"
 msgstr "Aprilo →"
 
+msgid "Open its console"
+msgstr "Apri la sua console"
+
 msgid "Open its dashboard"
 msgstr "Apri la sua bacheca"
 
@@ -3277,6 +3373,9 @@ msgstr "Incolla il client ID e il secret in Impostazioni, lancia il test dal viv
 msgid "Pending"
 msgstr "In attesa"
 
+msgid "People"
+msgstr "Persone"
+
 msgid "People can sign in with a social account"
 msgstr "Le persone possono accedere con un account social"
 
@@ -3367,6 +3466,9 @@ msgstr "Solo testo"
 msgid "Plugin version"
 msgstr "Versione del plugin"
 
+msgid "Plugins"
+msgstr "Plugin"
+
 msgid "Pointing these at the site’s own tokens, from the site’s own stylesheet, is almost always enough on its own — and unlike a sheet written by hand it survives the plugin growing a component next month. That is worth trying before this answer."
 msgstr "Puntare queste proprietà ai token del sito stesso, dal foglio di stile del sito, basta quasi sempre da solo — e, a differenza di un foglio scritto a mano, sopravvive al plugin che il mese prossimo aggiunge un componente. Vale la pena provarlo prima di questa risposta."
 
@@ -3393,6 +3495,9 @@ msgstr "Foto del profilo"
 
 msgid "Profile picture"
 msgstr "Foto del profilo"
+
+msgid "Provider"
+msgstr "Provider"
 
 msgid "Provider off."
 msgstr "Provider spento."
@@ -3588,6 +3693,9 @@ msgstr "Regole"
 
 msgid "Run the live test"
 msgstr "Lancia il test dal vivo"
+
+msgid "Run the live test."
+msgstr "Lancia il test dal vivo."
 
 msgid "Russia"
 msgstr "Russia"
@@ -4423,6 +4531,9 @@ msgstr "L’accento attenuato dietro al testo. Più silenzioso del pieno e più 
 msgid "The accent, with the plugin’s palette"
 msgstr "L’accento, con la tavolozza del plugin"
 
+msgid "The account already has its own"
+msgstr "L’account ha già il suo"
+
 msgid "The account area"
 msgstr "L'area account"
 
@@ -4442,6 +4553,9 @@ msgstr "L’area account con copertina"
 
 msgid "The account is closed"
 msgstr "L’account viene chiuso"
+
+msgid "The account no longer exists"
+msgstr "L’account non esiste più"
 
 msgid "The account page"
 msgstr "La pagina dell’account"
@@ -4480,6 +4594,9 @@ msgstr "L’indirizzo non è un indirizzo"
 #, php-format
 msgid "The address “%s” has to be one word, with no slashes: letters, numbers and dashes."
 msgstr "L’indirizzo «%s» deve essere una sola parola, senza barre: lettere, numeri e trattini."
+
+msgid "The app signs in people of one organisation only. Users+ signs in through “common”: in the app, allow accounts in any organisation and personal Microsoft accounts."
+msgstr "L’app fa accedere solo le persone di un’organizzazione. Users+ accede tramite “common”: nell’app, consenti gli account di qualsiasi organizzazione e gli account Microsoft personali."
 
 msgid "The assistant asks how people sign in, register and what they see, one question at a time, and saves nothing until you accept what changes."
 msgstr "L’assistente chiede come le persone accedono, si registrano e cosa vedono, una domanda alla volta, e non salva niente finché non accetti cosa cambia."
@@ -4806,6 +4923,9 @@ msgstr "La pagina"
 msgid "The page %s was created and chosen."
 msgstr "La pagina %s è stata creata e scelta."
 
+msgid "The page expired. Load it again."
+msgstr "La pagina è scaduta. Ricaricala."
+
 msgid "The page holding it"
 msgstr "La pagina che lo contiene"
 
@@ -4912,6 +5032,9 @@ msgstr "L’andata e ritorno con %s è fallita."
 #, php-format
 msgid "The round trip with %s finished correctly. You can enable the button now."
 msgstr "L’andata e ritorno con %s si è chiusa correttamente. Ora puoi attivare il pulsante."
+
+msgid "The run stopped. Start it again: what was already moved stays."
+msgstr "L’esecuzione si è interrotta. Riavviala: ciò che è già stato spostato resta."
 
 msgid "The same as on the sign-in page, on the registration form. It is a separate sentence because the two screens are allowed to speak differently."
 msgstr "Lo stesso che nella pagina di accesso, ma nel modulo di registrazione. È una frase a parte perché le due schermate possono parlare in modo diverso."
@@ -5228,6 +5351,9 @@ msgstr "Non c’è niente."
 msgid "There is nothing to choose here: this site decides what it sends. This is what reaches you."
 msgstr "Qui non c’è niente da scegliere: questo sito decide cosa manda. Questo è quello che ti arriva."
 
+msgid "There was nothing new to move."
+msgstr "Non c’era niente di nuovo da spostare."
+
 msgid "These apply to every provider. They decide what happens when someone comes back from a social network."
 msgstr "Questo vale per tutti i provider. Decide che cosa succede quando qualcuno torna da un social."
 
@@ -5392,6 +5518,9 @@ msgstr "Questo sito non ha un’area account."
 msgid "This site has registration closed: no door into an account is open, so nobody signs themselves up."
 msgstr "Questo sito ha la registrazione chiusa: non c’è nessuna porta aperta verso un account, quindi nessuno si iscrive da solo."
 
+msgid "This site has the links Nextend Social Login kept. Moving them lets the same people sign in to the same accounts here. Nothing of Nextend’s is changed or deleted, and it can be run again: a second run only writes what the first did not."
+msgstr "Questo sito ha i collegamenti conservati da Nextend Social Login. Spostarli permette alle stesse persone di accedere qui agli stessi account. Nulla di Nextend viene modificato o eliminato, e si può ripetere: una seconda volta scrive solo ciò che la prima non ha scritto."
+
 msgid "This site is by invitation"
 msgstr "Questo sito è su invito"
 
@@ -5499,6 +5628,9 @@ msgstr "Trinidad e Tobago"
 msgid "Trusted proxies"
 msgstr "Proxy fidati"
 
+msgid "Try it without changing anything"
+msgstr "Prova senza cambiare nulla"
+
 msgid "Tunisia"
 msgstr "Tunisia"
 
@@ -5527,6 +5659,9 @@ msgstr "Attiva"
 
 msgid "Turn it on →"
 msgstr "Accendilo →"
+
+msgid "Turn it on."
+msgstr "Attivalo."
 
 msgid "Turn the social buttons off in Network Admin › Social login: they are the network’s, and stay on until then."
 msgstr "Disattiva i pulsanti social in Amministrazione network › Login social: sono della rete, e restano attivi fino ad allora."
@@ -5886,6 +6021,9 @@ msgstr "Che cosa è successo su ogni sito della rete, dal più recente, con il s
 msgid "What happened on this site, newest first. It shows only what was being recorded at the time: a group ticked this morning has nothing in it from yesterday."
 msgstr "Che cosa è successo in questo sito, dal più recente. Mostra solo quello che era in registrazione in quel momento: un gruppo spuntato stamattina non ha nulla di ieri."
 
+msgid "What happens to them"
+msgstr "Cosa succede loro"
+
 msgid "What happens to wp-login.php"
 msgstr "Cosa succede a wp-login.php"
 
@@ -5999,6 +6137,9 @@ msgstr "Quando qualcuno entra nel mio account da un dispositivo nuovo"
 
 msgid "When something in my security changes"
 msgstr "Quando cambia qualcosa nella mia sicurezza"
+
+msgid "When the people who use it can sign in here, deactivate Nextend Social Login."
+msgstr "Quando chi lo usa può accedere qui, disattiva Nextend Social Login."
 
 msgid "When you carry it out"
 msgstr "Quando lo esegui tu"
@@ -6244,10 +6385,28 @@ msgstr "Il modulo di registrazione di WordPress"
 msgid "WordPress’s screen"
 msgstr "La schermata di WordPress"
 
+msgid "Work from the first sign-in"
+msgstr "Funzionano dal primo accesso"
+
+msgid "Work now"
+msgstr "Funzionano subito"
+
+msgid "Work with Users+ Pro"
+msgstr "Funzionano con Users+ Pro"
+
 #. translators: %s: providers working, comma separated
 #, php-format
 msgid "Working right now: %s. Off, the buttons go, and whoever already linked a social account keeps it."
 msgstr "Funzionanti adesso: %s. Spenti, i pulsanti spariscono, e chi ha già collegato un account social lo mantiene."
+
+msgid "Working…"
+msgstr "In corso…"
+
+msgid "Would be"
+msgstr "Sarebbe"
+
+msgid "Would be brought"
+msgstr "Sarebbero portate"
 
 msgid "Write these down now"
 msgstr "Annotali adesso"

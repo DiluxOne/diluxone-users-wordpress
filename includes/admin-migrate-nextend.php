@@ -115,14 +115,15 @@ function diluxone_users_nextend_post(): void {
 	);
 	$totals  = diluxone_users_nextend_totals( $run );
 
-	diluxone_users_tool_done(
-		sprintf(
-			/* translators: 1: links moved, 2: links read */
-			! empty( $run['dry'] ) ? __( 'Nothing was changed: moving would write %1$s of %2$s links.', 'diluxone-users' ) : __( '%1$s of %2$s links moved.', 'diluxone-users' ),
-			number_format_i18n( $totals['moved'] ),
-			number_format_i18n( $totals['links'] )
-		)
-	);
+	if ( ! empty( $run['dry'] ) ) {
+		/* translators: 1: links that would be moved, 2: links read */
+		$says = __( 'Nothing was changed: moving would write %1$s of %2$s links.', 'diluxone-users' );
+	} else {
+		/* translators: 1: links moved, 2: links read */
+		$says = __( '%1$s of %2$s links moved.', 'diluxone-users' );
+	}
+
+	diluxone_users_tool_done( sprintf( $says, number_format_i18n( $totals['moved'] ), number_format_i18n( $totals['links'] ) ) );
 }
 add_action( 'admin_post_diluxone_users_nextend', 'diluxone_users_nextend_post' );
 
