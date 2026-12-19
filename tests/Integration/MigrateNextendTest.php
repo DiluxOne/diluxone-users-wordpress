@@ -219,4 +219,79 @@ class MigrateNextendTest extends IntegrationTestCase {
 			$this->assertStringContainsString( $reason, $html );
 		}
 	}
+
+	/* ── C8: running it again ────────────────────────────────────────── */
+
+	public function test_a_second_run_writes_nothing_and_says_there_was_nothing_new(): void {
+		$this->a_site_from_nextend();
+
+		diluxone_users_nextend_run( false, false, false );
+		$before = $this->snapshot();
+
+		$again  = diluxone_users_nextend_run( false, false, false );
+		$totals = diluxone_users_nextend_totals( $again );
+
+		$this->assertEquals( $before['usermeta'], $this->snapshot()['usermeta'], 'nothing written' );
+		$this->assertSame( 0, $totals['moved'] );
+		$this->assertSame( 4, $totals['already'] );
+		$this->assertStringContainsString( 'There was nothing new to move.', diluxone_users_nextend_report_html( $again ) );
+	}
+
+	public function test_a_run_cut_short_after_its_first_batch_and_run_again_moves_each_link_once(): void {
+		global $wpdb;
+
+		NextendFixture::create();
+
+		$people = array();
+		for ( $n = 0; $n < 3; $n++ ) {
+			$people[] = $this->make_user();
+		}
+
+		// More rows than one batch: each person has many Nextend rows of
+		// providers nobody knows, so each is its own legacy key.
+		$rows = 0;
+		foreach ( $people as $p => $user ) {
+			for ( $n = 0; $n < 90; $n++ ) {
+				NextendFixture::link( $user, 'p' . $n, $this->id( 'u' . $p . '-' . $n ) );
+				++$rows;
+			}
+		}
+
+		$this->assertGreaterThan( DILUXONE_USERS_NEXTEND_BATCH, $rows );
+
+		$first = diluxone_users_nextend_batch( diluxone_users_nextend_start( false, false, false ) );
+		$this->assertFalse( $first['done'], 'cut short after the first batch' );
+		$this->assertSame( DILUXONE_USERS_NEXTEND_BATCH, diluxone_users_nextend_totals( $first )['moved'] );
+
+		$again  = diluxone_users_nextend_run( false, false, false );
+		$totals = diluxone_users_nextend_totals( $again );
+
+		$this->assertSame( $rows - DILUXONE_USERS_NEXTEND_BATCH, $totals['moved'] );
+		$this->assertSame( DILUXONE_USERS_NEXTEND_BATCH, $totals['already'] );
+
+		foreach ( $people as $p => $user ) {
+			for ( $n = 0; $n < 90; $n++ ) {
+				$this->assertSame( array( $this->id( 'u' . $p . '-' . $n ) ), get_user_meta( $user, 'diluxone_users_sso_legacy_p' . $n ), 'once' );
+			}
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertSame( (string) $rows, (string) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE %s AND user_id IN (" . implode( ',', array_map( 'intval', $people ) ) . ')', 'diluxone\\_users\\_sso\\_legacy\\_%' ) ), 'every link written once' );
+	}
+
+	public function test_a_run_resumed_from_where_it_stopped_ends_the_same(): void {
+		NextendFixture::create();
+		$user = $this->make_user();
+		for ( $n = 0; $n < 250; $n++ ) {
+			NextendFixture::link( $user, 'q' . $n, $this->id( 'r' . $n ) );
+		}
+
+		$run = diluxone_users_nextend_start( false, false, false );
+		$run = diluxone_users_nextend_batch( $run );
+		$this->assertSame( DILUXONE_USERS_NEXTEND_BATCH, $run['offset'] );
+
+		$run = diluxone_users_nextend_batch( $run );
+		$this->assertTrue( $run['done'] );
+		$this->assertSame( 250, diluxone_users_nextend_totals( $run )['moved'] );
+	}
 }
