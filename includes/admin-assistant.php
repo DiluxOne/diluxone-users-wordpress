@@ -284,7 +284,9 @@ function diluxone_users_assistant_own_steps(): array {
 			'current'   => static fn(): array => array( 'mode' => (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) ),
 			'sanitize'  => static fn( array $posted ): array => array( 'mode' => in_array( $posted['mode'] ?? '', array( 'off', 'optional', 'required' ), true ) ? (string) $posted['mode'] : (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) ),
 			'settings'  => 'diluxone_users_assistant_settings_second_step',
-			'complaint' => static fn( array $values ): string => false === diluxone_users_2fa_values( (string) ( $values['second-step']['mode'] ?? 'off' ), array() ) ? diluxone_users_2fa_needs_a_surface() : '',
+			// `required` with nowhere to answer it is refused, unless it is
+			// what the site already has: that is written nowhere.
+			'complaint' => static fn( array $values ): string => (string) ( $values['second-step']['mode'] ?? 'off' ) !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) && false === diluxone_users_2fa_values( (string) ( $values['second-step']['mode'] ?? 'off' ), array() ) ? diluxone_users_2fa_needs_a_surface() : '',
 		),
 		'look'         => array(
 			'title'    => __( 'How it looks', 'diluxone-users' ),
@@ -1218,6 +1220,15 @@ function diluxone_users_assistant_pages_select( string $name, int $selected ): v
 		)
 	);
 
+	// The page chosen is always among them, however many pages come first.
+	if ( $selected > 0 && ! in_array( $selected, array_map( static fn( WP_Post $p ): int => (int) $p->ID, $pages ), true ) ) {
+		$chosen = get_post( $selected );
+
+		if ( $chosen instanceof WP_Post && 'page' === $chosen->post_type ) {
+			array_unshift( $pages, $chosen );
+		}
+	}
+
 	printf( '<select name="%s" data-diluxone-users-page-select>', esc_attr( $name ) );
 	printf( '<option value="0">%s</option>', esc_html__( '— Choose a page —', 'diluxone-users' ) );
 
@@ -1664,8 +1675,9 @@ function diluxone_users_assistant_settings_registration( array $values ) {
 	$doors   = array();
 
 	foreach ( $keys as $answer => $key ) {
-		// Closed shuts every door; open touches only the ones offered.
-		if ( empty( $reg['open'] ) || ! empty( $offered[ $answer ] ) ) {
+		// Closed shuts every door; open touches the ones offered, and shuts
+		// any door the answer shuts, offered or not.
+		if ( empty( $reg['open'] ) || ! empty( $offered[ $answer ] ) || empty( $reg[ $answer ] ) ) {
 			$doors[ $key ] = (int) $reg[ $answer ];
 		}
 	}
