@@ -415,4 +415,68 @@ class MigrateNextendTest extends IntegrationTestCase {
 		$this->assertSame( '', diluxone_users_sso_credentials( 'google' )['id'] );
 		$this->assertSame( array(), $run['brought'] );
 	}
+
+	/* ── C10: the two settings ───────────────────────────────────────── */
+
+	public function test_nextend_s_linking_by_email_and_registration_off_turn_both_off_and_nothing_else_changes(): void {
+		$this->a_site_from_nextend();
+		NextendFixture::option(
+			'nsl_google',
+			array(
+				'client_id'     => 'nextend-google-client',
+				'client_secret' => 'nextend-google-secret',
+				'auto_link'     => 'disabled',
+			)
+		);
+		NextendFixture::option( 'nextend_social_login', array( 'allow_register' => 0 ) );
+
+		diluxone_users_update_option( 'diluxone_users_sso_link_by_email', 1 );
+		diluxone_users_update_option( 'diluxone_users_sso_register', 1 );
+
+		$others = array();
+		foreach ( array_keys( diluxone_users_option_defaults() ) as $key ) {
+			$others[ $key ] = diluxone_users_option( (string) $key );
+		}
+
+		$run = diluxone_users_nextend_run( false, false, true );
+
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_sso_link_by_email' ), 'Link accounts by email: off' );
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_sso_register' ), 'Create accounts: off' );
+
+		$this->assertSame(
+			array(
+				'diluxone_users_sso_link_by_email' => array(
+					'before' => 1,
+					'after'  => 0,
+				),
+				'diluxone_users_sso_register'      => array(
+					'before' => 1,
+					'after'  => 0,
+				),
+			),
+			$run['changed']
+		);
+
+		$page = diluxone_users_nextend_report_html( $run );
+		$this->assertStringContainsString( 'data-setting="diluxone_users_sso_link_by_email"', $page, 'before and after on the page' );
+		$this->assertStringContainsString( 'data-setting="diluxone_users_sso_register"', $page );
+
+		unset( $others['diluxone_users_sso_link_by_email'], $others['diluxone_users_sso_register'] );
+		foreach ( $others as $key => $value ) {
+			$this->assertSame( $value, diluxone_users_option( (string) $key ), $key . ' kept its value' );
+		}
+
+		$this->assertSame( 'not-configured', diluxone_users_sso_state( 'google' ), 'and without its tick, no credentials' );
+	}
+
+	public function test_a_dry_run_of_the_settings_says_them_and_writes_neither(): void {
+		$this->a_site_from_nextend();
+		NextendFixture::option( 'nextend_social_login', array( 'allow_register' => 1 ) );
+		diluxone_users_update_option( 'diluxone_users_sso_register', 0 );
+
+		$run = diluxone_users_nextend_run( true, false, true );
+
+		$this->assertSame( 1, $run['changed']['diluxone_users_sso_register']['after'] );
+		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_sso_register' ) );
+	}
 }
