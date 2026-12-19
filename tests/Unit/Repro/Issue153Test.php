@@ -49,6 +49,7 @@ class Issue153Test extends TestCase {
 		require_once DILUXONE_USERS_DIR . 'includes/log.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso-providers.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso-popup.php';
+		require_once DILUXONE_USERS_DIR . 'includes/sso-legacy.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso.php';
 
 		// WordPress, which the unit bootstrap does not stub.

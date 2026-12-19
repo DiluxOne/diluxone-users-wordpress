@@ -32,6 +32,7 @@ class FreeFixedBehaviourTest extends TestCase {
 		require_once DILUXONE_USERS_DIR . 'includes/auth-email.php';
 		require_once DILUXONE_USERS_DIR . 'includes/auth.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso-providers.php';
+		require_once DILUXONE_USERS_DIR . 'includes/sso-legacy.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso.php';
 		require_once DILUXONE_USERS_DIR . 'includes/handle.php';
 		require_once DILUXONE_USERS_DIR . 'includes/reset.php';

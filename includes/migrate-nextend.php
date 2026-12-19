@@ -368,7 +368,11 @@ function diluxone_users_nextend_start( bool $dry, bool $credentials, bool $setti
 	);
 }
 
-/** The reasons a row is counted under, in the order the report lists them. */
+/**
+ * The reasons a row is counted under, in the order the report lists them.
+ *
+ * @return array<string, string>
+ */
 function diluxone_users_nextend_reasons(): array {
 	return array(
 		'moved'   => __( 'Moved', 'diluxone-users' ),

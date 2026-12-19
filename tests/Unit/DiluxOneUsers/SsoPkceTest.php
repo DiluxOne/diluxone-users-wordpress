@@ -26,6 +26,7 @@ class SsoPkceTest extends TestCase {
 		require_once DILUXONE_USERS_DIR . 'includes/safe-mode.php';
 		require_once DILUXONE_USERS_DIR . 'includes/options-scope.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso-providers.php';
+		require_once DILUXONE_USERS_DIR . 'includes/sso-legacy.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso.php';
 	}
 
