@@ -214,6 +214,15 @@ header your proxy writes and list its addresses. Until then the plugin ignores
 every forwarding header, because a header nobody is writing is one a visitor
 can write.
 
+= I'm moving from Nextend Social Login. Do people keep their accounts? =
+
+Yes. On **Maintenance → Tools**, "Move from Nextend Social Login" counts the
+links Nextend kept, tries the move without changing anything, and moves them
+(or `wp diluxone-users migrate nextend`), with the client IDs and secrets and
+two settings if you tick them. Nothing of Nextend's is changed. A Microsoft
+link becomes a working link on that person's first sign-in; until then the
+plugin also asks Microsoft for `User.Read` and reads `graph.microsoft.com/v1.0/me` once.
+
 == Screenshots ==
 
 1. The sign-in page in the site's theme: social networks, a link by email or a password, a tab each.

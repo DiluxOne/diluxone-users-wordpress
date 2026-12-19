@@ -253,6 +253,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Status › Tools: export, import, close sessions, fresh code, rebuild, test message | `admin-tools` › Status › Tools |
 | Status › Tools: a file round trip keeps nested settings | `admin-tools` › …nested ones included |
 | Status › Lockout | renders (`admin-settings`); what it describes is the escape hatch, covered in `password-login` |
+| Status › Tools › Move from Nextend Social Login: the notice on Overview leads to the box, which counts each provider's links and people and what happens to them; neither drawn once the table is gone; "Move" writes each Google and LinkedIn link as a link and each Microsoft one as a legacy one, Nextend's table unchanged | `admin-migrate-nextend` · integration: `MigrateNextendScreenTest`, `MigrateNextendTest`, `MigrateNextendAccessTest`, `MigrateNextendCliTest`, `MigrateNextendPrivacyTest`, `SsoLegacyMicrosoftTest` |
 | Status › Tools › wipe on uninstall | not in a browser: it only takes effect when the plugin is deleted. Integration: `UninstallSiteTest` (single site, ticked and not) |
 | “Create the page”: made, chosen, announced, drawing its form; refused without the nonce | `create-page` |
 | Setup assistant: the invitation and its "Set up Users+" button (the only one while it is there) on Overview with nothing saved, opened on "Keep what the site has", the window filled with a Leave link; dismissed per person, and the standing button back; no invitation once a setting is saved | `admin-assistant` › C1 |
@@ -375,6 +376,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Scenario | Covered by |
 |---|---|
 | The six settings that became Users+ Pro's (#188): the network's previews setting draws them where their settings were (Network Admin's Security, Social login and User fields, the hub's Account area and Design), or none of them | `pro-previews` |
+| Move from Nextend Social Login: the notice and the box on the site whose table has links, neither on the site next door; a site's own administrator moves the links and is not offered the network's credentials or settings | `admin-migrate-nextend-network` · integration: `MigrateNextendAccessTest` › on a network a site administrator moves the links… |
 | A site that is not the hub draws doors to the hub's sign-in, registration and account, with the way back | `doors` › the pages that held the forms… |
 | From /beta/, through the hub, back on /beta/: password, e-mail link, social, second step, registration | `doors` › from /beta/: … (see “The hub” below) |
 | Member of /alpha/ signing in for /beta/ joins, under “every site”, only by opening the link | `doors` › …not a member there until they open the link |
