@@ -283,4 +283,48 @@ class SsoLegacyMicrosoftTest extends IntegrationTestCase {
 		$this->assertSame( '', get_user_meta( $one, 'diluxone_users_sso_microsoft', true ) );
 		$this->assertSame( '', get_user_meta( $two, 'diluxone_users_sso_microsoft', true ) );
 	}
+
+	/* ── C6: with no legacy link left, nothing more is asked ─────────── */
+
+	/** The scope an authorize request asked for. */
+	private function scope_asked( string $provider ): array {
+		wp_set_current_user( 0 );
+
+		return explode( ' ', $this->queryArg( $this->start( $provider )['url'], 'scope' ) );
+	}
+
+	public function test_with_no_legacy_link_the_authorize_request_asks_no_more_and_graph_is_not_called(): void {
+		$this->assertFalse( diluxone_users_sso_legacy_any( 'microsoft' ) );
+		$this->assertNotContains( 'User.Read', $this->scope_asked( 'microsoft' ) );
+
+		$this->profile( $this->id( 'sub' ), 'plain-' . $this->tag . '@example.test' );
+		$this->graph = array( 'id' => 'anything' );
+
+		$this->sign_in( 'microsoft' );
+
+		$this->assertGreaterThan( 0, get_current_user_id(), 'signed in as today' );
+		$this->assertSame( array(), $this->graph_asked, 'Graph never asked' );
+	}
+
+	public function test_while_a_legacy_link_waits_the_authorize_request_asks_for_user_read_for_microsoft_only(): void {
+		$this->moved( 'microsoft', $this->id( 'graph-id' ) );
+
+		$this->assertContains( 'User.Read', $this->scope_asked( 'microsoft' ) );
+		$this->assertNotContains( 'User.Read', $this->scope_asked( 'google' ) );
+	}
+
+	public function test_a_sub_already_linked_does_not_ask_graph(): void {
+		$this->moved( 'microsoft', $this->id( 'graph-id' ) );
+		$linked = $this->make_user();
+		update_user_meta( $linked, 'diluxone_users_sso_microsoft', $this->id( 'sub' ) );
+
+		$this->profile( $this->id( 'sub' ), 'linked-' . $this->tag . '@example.test' );
+		$this->graph = array( 'id' => $this->id( 'graph-id' ) );
+		wp_set_current_user( 0 );
+
+		$this->sign_in( 'microsoft' );
+
+		$this->assertSame( $linked, get_current_user_id() );
+		$this->assertSame( array(), $this->graph_asked );
+	}
 }
