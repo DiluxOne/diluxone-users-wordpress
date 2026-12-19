@@ -294,4 +294,125 @@ class MigrateNextendTest extends IntegrationTestCase {
 		$this->assertTrue( $run['done'] );
 		$this->assertSame( 250, diluxone_users_nextend_totals( $run )['moved'] );
 	}
+
+	/* ── C9: the credentials ─────────────────────────────────────────── */
+
+	/** The log's rows, as text. */
+	private function log_text(): string {
+		return (string) wp_json_encode( diluxone_users_log_search( array(), 1, 100 )['rows'] );
+	}
+
+	public function test_google_s_credentials_are_brought_off_until_tested_and_the_secret_is_never_shown(): void {
+		$this->a_site_from_nextend();
+		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'social' ) );
+		wp_set_current_user( 1 );
+		$secret = 'nextend-google-secret-' . $this->tag;
+
+		$run = diluxone_users_nextend_run( false, true, false );
+
+		$this->assertSame(
+			array(
+				'active' => false,
+				'id'     => 'nextend-google-client',
+				'secret' => $secret,
+			),
+			diluxone_users_sso_credentials( 'google' )
+		);
+		$this->assertSame( 'not-tested', diluxone_users_sso_state( 'google' ), 'off until its live test passes' );
+		$this->assertFalse( diluxone_users_sso_ready( 'google' ) );
+
+		$this->assertSame( 'brought', array_column( $run['brought'], 'status', 'provider' )['google'] );
+
+		$this->assertStringNotContainsString( $secret, (string) wp_json_encode( $run ), 'not in the run, which the screen keeps between batches' );
+		$this->assertStringNotContainsString( $secret, (string) wp_json_encode( diluxone_users_nextend_report( $run ) ), 'not in the report' );
+
+		$page = diluxone_users_nextend_report_html( $run );
+		$this->assertStringNotContainsString( $secret, $page, 'not on the page' );
+		$this->assertStringContainsString( esc_attr( diluxone_users_sso_redirect_uri( 'google' ) ), $page, 'the callback address to add at Google' );
+		$this->assertStringContainsString( esc_url( 'https://console.cloud.google.com/apis/credentials' ), $page, 'and the way to its console' );
+		$this->assertStringContainsString( 'plugins.php', $page, 'and the way to deactivate Nextend' );
+
+		$log = $this->log_text();
+		$this->assertStringContainsString( 'nextend_moved', $log, 'one line in the log' );
+		$this->assertStringNotContainsString( $secret, $log, 'not in the log' );
+	}
+
+	public function test_a_client_id_users_plus_already_has_is_not_changed(): void {
+		$this->a_site_from_nextend();
+		diluxone_users_sso_save_credentials(
+			'google',
+			array(
+				'id'     => 'own-client',
+				'secret' => 'own-secret',
+			)
+		);
+		diluxone_users_sso_set_tested( 'google', true );
+
+		$run = diluxone_users_nextend_run( false, true, false );
+
+		$this->assertSame( 'own-client', diluxone_users_sso_credentials( 'google' )['id'] );
+		$this->assertSame( 'own-secret', diluxone_users_sso_credentials( 'google' )['secret'] );
+		$this->assertTrue( diluxone_users_sso_tested( 'google' ), 'and its test kept' );
+		$this->assertSame( 'has_own', array_column( $run['brought'], 'status', 'provider' )['google'] );
+	}
+
+	public function test_a_provider_users_plus_does_not_have_is_not_brought_and_facebook_s_names_are_read(): void {
+		$this->a_site_from_nextend();
+		NextendFixture::option(
+			'nsl_facebook',
+			array(
+				'appid'  => 'fb-app',
+				'secret' => 'fb-secret',
+			)
+		);
+
+		$run = diluxone_users_nextend_run( false, true, false );
+
+		$this->assertSame( 'not_in_users', array_column( $run['brought'], 'status', 'provider' )['facebook'] );
+		$this->assertSame( '', diluxone_users_sso_credentials( 'facebook' )['id'] );
+
+		// The day an add-on adds it, it is brought.
+		$this->hook(
+			'diluxone_users_sso_providers',
+			static function ( array $providers ): array {
+				$providers['facebook'] = array( 'name' => 'Facebook' );
+
+				return $providers;
+			}
+		);
+
+		diluxone_users_nextend_run( false, true, false );
+
+		$this->assertSame( 'fb-app', diluxone_users_sso_credentials( 'facebook' )['id'] );
+		$this->assertSame( 'fb-secret', diluxone_users_sso_credentials( 'facebook' )['secret'] );
+	}
+
+	public function test_a_microsoft_app_of_one_tenant_is_brought_and_listed_as_left_to_do(): void {
+		$this->a_site_from_nextend();
+		NextendFixture::option(
+			'nsl_microsoft',
+			serialize(
+				array(
+					'client_id'     => 'ms-client',
+					'client_secret' => 'ms-secret',
+					'tenant'        => 'contoso.example',
+				)
+			)
+		);
+
+		$run = diluxone_users_nextend_run( false, true, false );
+
+		$this->assertSame( 'ms-client', diluxone_users_sso_credentials( 'microsoft' )['id'], 'read through a second serialization' );
+		$this->assertTrue( array_column( $run['brought'], 'tenant', 'provider' )['microsoft'] );
+		$this->assertStringContainsString( 'organisation', diluxone_users_nextend_report_html( $run ) );
+	}
+
+	public function test_without_the_tick_no_credentials_are_brought(): void {
+		$this->a_site_from_nextend();
+
+		$run = diluxone_users_nextend_run( false, false, false );
+
+		$this->assertSame( '', diluxone_users_sso_credentials( 'google' )['id'] );
+		$this->assertSame( array(), $run['brought'] );
+	}
 }
