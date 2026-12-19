@@ -1,0 +1,195 @@
+<?php
+/**
+ * Signing in with the links brought from Nextend Social Login.
+ *
+ * A Google link brought over is a link like any other: the same identifier
+ * opens the same account, whatever the e-mail says. A Microsoft one is kept
+ * as legacy and becomes a link on the first sign-in, when Graph's `/me` says
+ * the `sub` is that person's (sso-legacy.php).
+ *
+ * The round trip runs against MockProvider's endpoints, with Google's and
+ * Microsoft's rows pointed at them; Graph's `/me` is answered by this class.
+ */
+
+namespace Tests\Integration;
+
+use Tests\Integration\Support\MockProvider;
+use Tests\Integration\Support\NextendFixture;
+
+class SsoLegacyMicrosoftTest extends IntegrationTestCase {
+
+	/** @var array<string, mixed>|null What Graph's `/me` answers; null when it does not answer. */
+	private ?array $graph = null;
+
+	/** @var array<int, string> Every request to Graph. */
+	private array $graph_asked = array();
+
+	/** @var string Makes each test's identifiers its own. */
+	private string $tag = '';
+
+	protected function setUp(): void {
+		parent::setUp();
+		MockProvider::install();
+
+		$this->tag = strtolower( wp_generate_password( 6, false ) );
+
+		add_filter( 'diluxone_users_sso_providers', array( $this, 'providers' ), 20 );
+		add_filter( 'pre_http_request', array( $this, 'graph' ), 5, 3 );
+
+		$ready = array(
+			'active' => 1,
+			'id'     => 'client-id',
+			'secret' => 'client-secret',
+			'tested' => 1,
+		);
+
+		diluxone_users_update_option(
+			'diluxone_users_sso',
+			array(
+				'google'    => $ready,
+				'microsoft' => $ready,
+			)
+		);
+		diluxone_users_update_option( 'diluxone_users_sso_register', 1 );
+	}
+
+	protected function tearDown(): void {
+		remove_filter( 'diluxone_users_sso_providers', array( $this, 'providers' ), 20 );
+		remove_filter( 'pre_http_request', array( $this, 'graph' ), 5 );
+		MockProvider::remove();
+		NextendFixture::drop();
+		parent::tearDown();
+	}
+
+	private function id( string $what ): string {
+		return $what . '-' . $this->tag;
+	}
+
+	/**
+	 * Google's and Microsoft's rows, with MockProvider's endpoints.
+	 *
+	 * @param array<string, array<string, mixed>> $providers
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function providers( array $providers ): array {
+		foreach ( array( 'google', 'microsoft' ) as $id ) {
+			$providers[ $id ]['authorize'] = MockProvider::BASE . 'authorize';
+			$providers[ $id ]['token']     = MockProvider::BASE . 'token';
+			$providers[ $id ]['profile']   = MockProvider::BASE . 'profile';
+		}
+
+		return $providers;
+	}
+
+	/**
+	 * Graph's `/me`, answered here.
+	 *
+	 * @param mixed                $pre
+	 * @param array<string, mixed> $args
+	 * @return mixed
+	 */
+	public function graph( $pre, array $args, string $url ) {
+		if ( 0 !== strpos( $url, 'https://graph.microsoft.com/' ) ) {
+			return $pre;
+		}
+
+		$this->graph_asked[] = $url;
+
+		if ( null === $this->graph ) {
+			return new \WP_Error( 'http_request_failed', 'down' );
+		}
+
+		return array(
+			'headers'  => array(),
+			'body'     => (string) wp_json_encode( $this->graph ),
+			'response' => array(
+				'code'    => 200,
+				'message' => 'OK',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	}
+
+	/** @param array<string, string> $get */
+	private function request( array $get, array $cookie = array() ): void {
+		$_GET    = $get;
+		$_COOKIE = $cookie;
+		diluxone_users_sso_query_snapshot();
+	}
+
+	/**
+	 * Out to the provider.
+	 *
+	 * @return array{state: string, cookie: string, url: string}
+	 */
+	private function start( string $provider ): array {
+		$this->request(
+			array(
+				'diluxone_users_sso' => $provider,
+				'diluxone_users_go'  => '1',
+			)
+		);
+
+		$url = $this->expectRedirect( 'diluxone_users_sso_handle' );
+
+		return array(
+			'state'  => $this->queryArg( $url, 'state' ),
+			'cookie' => self::$cookies[ diluxone_users_sso_cookie() ]['value'] ?? '',
+			'url'    => $url,
+		);
+	}
+
+	/** A whole sign-in with a provider: out and back. Where it ended. */
+	private function sign_in( string $provider ): string {
+		$trip = $this->start( $provider );
+
+		$this->request(
+			array(
+				'diluxone_users_sso' => $provider,
+				'code'               => 'the-code',
+				'state'              => $trip['state'],
+			),
+			array( diluxone_users_sso_cookie() => $trip['cookie'] )
+		);
+
+		return $this->expectRedirect( 'diluxone_users_sso_handle' );
+	}
+
+	/** What the provider says about the person coming back. */
+	private function profile( string $sub, string $email ): void {
+		MockProvider::$profile = array(
+			'sub'            => $sub,
+			'email'          => $email,
+			'email_verified' => true,
+			'given_name'     => 'Ada',
+			'family_name'    => 'Lovelace',
+		);
+	}
+
+	/** One person's link moved from a made-up Nextend table. */
+	private function moved( string $type, string $identifier ): int {
+		$user = $this->make_user();
+
+		NextendFixture::create();
+		NextendFixture::link( $user, $type, $identifier );
+		diluxone_users_nextend_run( false, false, false );
+
+		return $user;
+	}
+
+	/* ── C4: a Google link brought over signs in ─────────────────────── */
+
+	public function test_a_google_link_brought_from_nextend_signs_in_to_the_same_account_whatever_the_email(): void {
+		$user = $this->moved( 'google', $this->id( 'g' ) );
+		$this->assertSame( $this->id( 'g' ), get_user_meta( $user, 'diluxone_users_sso_google', true ) );
+
+		$this->profile( $this->id( 'g' ), 'another-' . $this->tag . '@example.test' );
+		wp_set_current_user( 0 );
+
+		$this->sign_in( 'google' );
+
+		$this->assertSame( $user, get_current_user_id(), 'signed in to the account Nextend had linked' );
+		$this->assertFalse( get_user_by( 'email', 'another-' . $this->tag . '@example.test' ), 'and no account made for the other address' );
+	}
+}
