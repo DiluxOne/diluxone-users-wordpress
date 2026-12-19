@@ -192,4 +192,95 @@ class SsoLegacyMicrosoftTest extends IntegrationTestCase {
 		$this->assertSame( $user, get_current_user_id(), 'signed in to the account Nextend had linked' );
 		$this->assertFalse( get_user_by( 'email', 'another-' . $this->tag . '@example.test' ), 'and no account made for the other address' );
 	}
+
+	/* ── C5: a Microsoft legacy link becomes a link on the first sign-in ─ */
+
+	public function test_graph_saying_it_is_them_gives_the_account_its_sub_and_signs_them_in(): void {
+		$user = $this->moved( 'microsoft', $this->id( 'graph-id' ) );
+		$this->assertSame( $this->id( 'graph-id' ), get_user_meta( $user, 'diluxone_users_sso_legacy_microsoft', true ) );
+
+		$this->profile( $this->id( 'sub' ), 'elsewhere-' . $this->tag . '@example.test' );
+		$this->graph = array( 'id' => $this->id( 'graph-id' ) );
+		wp_set_current_user( 0 );
+
+		$this->sign_in( 'microsoft' );
+
+		$this->assertSame( $user, get_current_user_id(), 'signed in to the account Nextend had linked' );
+		$this->assertSame( $this->id( 'sub' ), get_user_meta( $user, 'diluxone_users_sso_microsoft', true ), 'the sub is its link now' );
+		$this->assertSame( '', get_user_meta( $user, 'diluxone_users_sso_legacy_microsoft', true ), 'and the legacy one is gone' );
+		$this->assertSame( array( 'https://graph.microsoft.com/v1.0/me' ), $this->graph_asked, 'Graph asked once' );
+	}
+
+	public function test_a_claimed_sign_in_still_meets_the_second_step(): void {
+		$user = $this->moved( 'microsoft', $this->id( 'graph-id' ) );
+		update_user_meta( $user, 'diluxone_users_totp', 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' );
+		update_user_meta( $user, 'diluxone_users_2fa_on', 1 );
+		diluxone_users_update_option( 'diluxone_users_2fa_mode', 'required' );
+		diluxone_users_update_option( 'diluxone_users_2fa_methods', array( 'totp' ) );
+
+		$this->profile( $this->id( 'sub' ), 'elsewhere-' . $this->tag . '@example.test' );
+		$this->graph = array( 'id' => $this->id( 'graph-id' ) );
+		wp_set_current_user( 0 );
+
+		$url = $this->sign_in( 'microsoft' );
+
+		$this->assertSame( (string) $user, $this->queryArg( $url, 'diluxone_users_2fa' ), 'sent to the second step' );
+		$this->assertSame( 0, get_current_user_id() );
+	}
+
+	public function test_an_id_graph_gives_that_no_legacy_link_holds_changes_nothing_and_the_sign_in_goes_on_as_today(): void {
+		$user = $this->moved( 'microsoft', $this->id( 'graph-id' ) );
+
+		$email = 'newcomer-' . $this->tag . '@example.test';
+		$this->profile( $this->id( 'sub' ), $email );
+		$this->graph = array( 'id' => $this->id( 'somebody-else' ) );
+		wp_set_current_user( 0 );
+
+		$this->sign_in( 'microsoft' );
+
+		$this->assertSame( $this->id( 'graph-id' ), get_user_meta( $user, 'diluxone_users_sso_legacy_microsoft', true ), 'the legacy link as it was' );
+		$this->assertSame( '', get_user_meta( $user, 'diluxone_users_sso_microsoft', true ) );
+
+		$made = get_user_by( 'email', $email );
+		$this->assertInstanceOf( \WP_User::class, $made, 'as today: a new account, the site makes them' );
+		$this->assertSame( $made->ID, get_current_user_id() );
+		$this->assertNotSame( $user, get_current_user_id() );
+	}
+
+	public function test_graph_not_answering_changes_nothing(): void {
+		$user = $this->moved( 'microsoft', $this->id( 'graph-id' ) );
+
+		$this->profile( $this->id( 'sub' ), 'down-' . $this->tag . '@example.test' );
+		$this->graph = null;
+		wp_set_current_user( 0 );
+
+		$this->sign_in( 'microsoft' );
+
+		$this->assertSame( $this->id( 'graph-id' ), get_user_meta( $user, 'diluxone_users_sso_legacy_microsoft', true ) );
+		$this->assertNotSame( $user, get_current_user_id() );
+	}
+
+	public function test_an_account_with_its_own_microsoft_link_is_not_given_another(): void {
+		$user = $this->moved( 'microsoft', $this->id( 'graph-id' ) );
+		update_user_meta( $user, 'diluxone_users_sso_microsoft', $this->id( 'own-sub' ) );
+
+		$this->graph = array( 'id' => $this->id( 'graph-id' ) );
+
+		$this->assertSame( 0, diluxone_users_sso_legacy_claim( $this->id( 'sub' ), 'token' ) );
+		$this->assertSame( $this->id( 'own-sub' ), get_user_meta( $user, 'diluxone_users_sso_microsoft', true ) );
+		$this->assertSame( $this->id( 'graph-id' ), get_user_meta( $user, 'diluxone_users_sso_legacy_microsoft', true ) );
+	}
+
+	public function test_an_id_two_accounts_hold_gives_it_to_neither(): void {
+		$one = $this->make_user();
+		$two = $this->make_user();
+		update_user_meta( $one, 'diluxone_users_sso_legacy_microsoft', $this->id( 'twice' ) );
+		update_user_meta( $two, 'diluxone_users_sso_legacy_microsoft', $this->id( 'twice' ) );
+
+		$this->graph = array( 'id' => $this->id( 'twice' ) );
+
+		$this->assertSame( 0, diluxone_users_sso_legacy_claim( $this->id( 'sub' ), 'token' ) );
+		$this->assertSame( '', get_user_meta( $one, 'diluxone_users_sso_microsoft', true ) );
+		$this->assertSame( '', get_user_meta( $two, 'diluxone_users_sso_microsoft', true ) );
+	}
 }
