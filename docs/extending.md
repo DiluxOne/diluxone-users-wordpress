@@ -1426,6 +1426,16 @@ review is accepted. Its steps, in order: `start` (the preset, position 10),
 and `look` (80), then the review and `done`, which always close it and are
 not steps of the list.
 
+On a network, Network Admin's assistant runs `providers` and `second-step`,
+with no presets and a link to the hub's; there `providers` is always asked
+and carries the network's social-buttons switch, the one thing it saves. The
+hub's runs `start`, `ways`, `registration`, `signin-page`, `account` and
+`look`: its `ways` asks for the social buttons but never writes the network's
+switch (the review says they wait for Network Admin, and `done` says where),
+and while that switch is off they count as no way to register. What a preset
+fills in for a `network` step is listed in `done`, with a link to Network
+Admin for whoever can open it. Any other site has no assistant (403).
+
 `diluxone_users_assistant_steps` (filter) receives and returns the steps by
 id. A step is an array:
 

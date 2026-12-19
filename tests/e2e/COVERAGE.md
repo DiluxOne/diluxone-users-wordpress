@@ -262,6 +262,7 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Setup assistant: the five presets set what they name and keep every other setting; a chosen sign-in page is kept, never duplicated; "Passwordless with Google and Microsoft" end to end, Google's button once set up | `admin-assistant-presets` |
 | Setup assistant: `done` lists a provider not set up, a draft page, e-mail never tested, each with its link; "Nothing is left to do" | `admin-assistant-done` |
 | Setup assistant: an add-on's step at its position, in the review, saved only on accepting | `admin-assistant-hook` |
+| Setup assistant on a network: Network Admin asks only `providers` (with the network's social-buttons switch, the one thing it saves) and `second-step`, with a link to the hub's; the hub asks only its own steps, never writes the switch (the review says it waits, `done` links to Network Admin) and refuses a registration open only to social buttons that are off; another site has no button and answers 403 | `network/admin-assistant-network` › C7 |
 | Setup assistant: refused without the nonce, without the capability, off the hub; a role not offered never saved | unit: `AssistantSaveTest` |
 | User fields: add, show, delete | `admin-tools` › User fields |
 | User fields › Suggested fields: seeded names only, the rest added from the tab | `coexistence` › A fresh site asks for a name… |

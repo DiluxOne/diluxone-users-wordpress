@@ -151,9 +151,11 @@ add_action( 'admin_enqueue_scripts', 'diluxone_users_assistant_assets', 20 );
  * is asked at all) and `complaint( array $values ): string` (why it cannot be
  * passed yet, '' when it can). `$values` is every step's answers, by step id.
  *
+ * @param string $context Where they run, one of diluxone_users_admin_context()'s
+ *                        answers; here when left out.
  * @return array<string, array<string, mixed>> Id => step, sorted by position.
  */
-function diluxone_users_assistant_steps(): array {
+function diluxone_users_assistant_steps( string $context = '' ): array {
 	/**
 	 * Filters the steps of the setup assistant.
 	 *
@@ -191,7 +193,7 @@ function diluxone_users_assistant_steps(): array {
 			}
 		}
 
-		if ( ! diluxone_users_admin_owns( (string) $step['scope'] ) ) {
+		if ( ! diluxone_users_admin_owns( (string) $step['scope'], $context ) ) {
 			continue;
 		}
 
@@ -230,6 +232,7 @@ function diluxone_users_assistant_own_steps(): array {
 			'current'  => 'diluxone_users_assistant_current_ways',
 			'sanitize' => 'diluxone_users_assistant_sanitize_ways',
 			'settings' => 'diluxone_users_assistant_settings_ways',
+			'pending'  => 'diluxone_users_assistant_pending_ways',
 		),
 		'providers'    => array(
 			'title'    => __( 'Social buttons', 'diluxone-users' ),
@@ -238,10 +241,11 @@ function diluxone_users_assistant_own_steps(): array {
 			'render'   => 'diluxone_users_assistant_render_providers',
 			'current'  => 'diluxone_users_assistant_current_providers',
 			'sanitize' => 'diluxone_users_assistant_sanitize_providers',
-			'review'   => static fn( array $values ): array => array(),
-			'save'     => static function ( array $values ): void {},
+			'settings' => 'diluxone_users_assistant_settings_providers',
 			'pending'  => 'diluxone_users_assistant_pending_providers',
-			'shown'    => static fn( array $values ): bool => ! empty( $values['ways']['sso'] ?? diluxone_users_option( 'diluxone_users_sso_login' ) ),
+			// In Network Admin it is where the social buttons are switched on,
+			// so it is always asked there; elsewhere only when they are on.
+			'shown'    => static fn( array $values ): bool => 'network' === diluxone_users_admin_context() || diluxone_users_assistant_sso_answer( $values ),
 		),
 		'registration' => array(
 			'title'     => __( 'Who can create an account', 'diluxone-users' ),
@@ -461,17 +465,46 @@ function diluxone_users_assistant_presets(): array {
 /* ── The answers ───────────────────────────────────────────────────── */
 
 /**
+ * What the form brought back: the answers as posted, the step it was on and
+ * the button pressed. Nothing at all unless the navigation nonce is valid
+ * (diluxone_users_assistant_load() has already refused the request when it is
+ * not; this asks again so that nothing here is read without it).
+ *
+ * @return array{answers: array<string, mixed>, at: string, go: string}
+ */
+function diluxone_users_assistant_request(): array {
+	$nothing = array(
+		'answers' => array(),
+		'at'      => '',
+		'go'      => '',
+	);
+
+	if ( 'POST' !== strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) ) {
+		return $nothing;
+	}
+
+	$nonce = isset( $_POST['diluxone_users_assistant_step_nonce'] ) && is_string( $_POST['diluxone_users_assistant_step_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['diluxone_users_assistant_step_nonce'] ) ) : '';
+
+	if ( ! wp_verify_nonce( $nonce, 'diluxone_users_assistant_step' ) ) {
+		return $nothing;
+	}
+
+	return array(
+		'answers' => isset( $_POST['diluxone_users_assistant'] ) && is_array( $_POST['diluxone_users_assistant'] ) ? (array) map_deep( wp_unslash( $_POST['diluxone_users_assistant'] ), 'sanitize_text_field' ) : array(),
+		'at'      => isset( $_POST['diluxone_users_assistant_at'] ) && is_string( $_POST['diluxone_users_assistant_at'] ) ? sanitize_key( wp_unslash( $_POST['diluxone_users_assistant_at'] ) ) : '',
+		'go'      => isset( $_POST['diluxone_users_assistant_go'] ) && is_string( $_POST['diluxone_users_assistant_go'] ) ? sanitize_key( wp_unslash( $_POST['diluxone_users_assistant_go'] ) ) : '',
+	);
+}
+
+/**
  * The answers that came back in the form, by step, each through its step's
  * sanitize. Only steps the person has seen: each one drawn leaves a `_seen`.
- *
- * Read only after the navigation nonce was checked (diluxone_users_assistant_load()).
  *
  * @param array<string, array<string, mixed>> $steps The steps.
  * @return array<string, array<string, mixed>>
  */
 function diluxone_users_assistant_posted( array $steps ): array {
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in diluxone_users_assistant_load() and diluxone_users_assistant_save_request(), before this is called.
-	$raw    = isset( $_POST['diluxone_users_assistant'] ) && is_array( $_POST['diluxone_users_assistant'] ) ? map_deep( wp_unslash( $_POST['diluxone_users_assistant'] ), 'sanitize_text_field' ) : array();
+	$raw    = diluxone_users_assistant_request()['answers'];
 	$posted = array();
 
 	foreach ( $steps as $id => $step ) {
@@ -879,6 +912,34 @@ function diluxone_users_assistant_pending( array $steps, array $values, array $s
 		}
 	}
 
+	// On the hub, what the preset would have set that is the network's.
+	if ( 'hub' === diluxone_users_admin_context() ) {
+		$presets = diluxone_users_assistant_presets();
+		$fill    = $presets[ (string) ( $values['start']['preset'] ?? 'keep' ) ]['values'] ?? array();
+
+		foreach ( diluxone_users_assistant_steps( 'network' ) as $id => $step ) {
+			if ( ! isset( $fill[ $id ] ) ) {
+				continue;
+			}
+
+			$now  = (array) call_user_func( $step['current'] );
+			$want = (array) call_user_func( $step['sanitize'], array_merge( $now, $fill[ $id ] ) );
+
+			if ( diluxone_users_assistant_same( (array) call_user_func( $step['sanitize'], $now ), $want ) ) {
+				continue;
+			}
+
+			$items[] = array(
+				'label' => sprintf(
+					/* translators: %s: the title of a step of the assistant, e.g. "Social buttons" */
+					__( '%s: what the preset asks for is the network’s, and is answered in Network Admin’s assistant.', 'diluxone-users' ),
+					(string) $step['title']
+				),
+				'url'   => is_multisite() && current_user_can( DILUXONE_USERS_NETWORK_CAP ) ? network_admin_url( 'admin.php?page=' . DILUXONE_USERS_ASSISTANT ) : '',
+			);
+		}
+	}
+
 	// E-mail that has never been seen to go out, while something sends it.
 	$mails = diluxone_users_login_has_link() || ( 'off' !== (string) diluxone_users_option( 'diluxone_users_2fa_mode' ) && in_array( 'email', array_map( 'strval', (array) diluxone_users_option( 'diluxone_users_2fa_methods' ) ), true ) );
 
@@ -923,19 +984,13 @@ function diluxone_users_assistant_pending_page( string $option ): array {
 function diluxone_users_screen_assistant(): void {
 	$steps  = diluxone_users_assistant_steps();
 	$result = $GLOBALS['diluxone_users_assistant_result'] ?? null;
-	$posted = array();
-	$at     = '';
-	$go     = '';
 	$error  = '';
 
-	// The navigation nonce was checked on load, before any of this is read.
-	// phpcs:disable WordPress.Security.NonceVerification.Missing
-	if ( 'POST' === strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) ) {
-		$posted = diluxone_users_assistant_posted( $steps );
-		$at     = sanitize_key( wp_unslash( $_POST['diluxone_users_assistant_at'] ?? '' ) );
-		$go     = sanitize_key( wp_unslash( $_POST['diluxone_users_assistant_go'] ?? '' ) );
-	}
-	// phpcs:enable WordPress.Security.NonceVerification.Missing
+	// Nothing of it without a valid navigation nonce (checked on load too).
+	$request = diluxone_users_assistant_request();
+	$posted  = diluxone_users_assistant_posted( $steps );
+	$at      = $request['at'];
+	$go      = $request['go'];
 
 	// Leaving the first step is choosing a preset: what the steps after it
 	// were filled in with before is filled in again from the new one.
@@ -1093,6 +1148,17 @@ function diluxone_users_assistant_render_review( array $steps, array $values, ar
 	echo '<section class="du-assistant__step" data-diluxone-users-step="review">';
 	printf( '<h1>%s</h1>', esc_html__( 'What changes', 'diluxone-users' ) );
 
+	// The network's switch is not changed from the hub: the review never
+	// says the buttons will be on (or off) when it is not this save's to do.
+	if ( diluxone_users_assistant_sso_waits( $values ) ) {
+		printf(
+			'<div class="notice notice-info inline" data-diluxone-users-waits-network><p>%s</p></div>',
+			empty( $values['ways']['sso'] )
+				? esc_html__( 'Social buttons: they stay on, since they are switched for the whole network, in Network Admin. Where is listed when you are done.', 'diluxone-users' )
+				: esc_html__( 'Social buttons: they wait for Network Admin, where they are switched on for the whole network. Until then they are not shown. Where is listed when you are done.', 'diluxone-users' )
+		);
+	}
+
 	if ( array() === $lines ) {
 		// Accepting still answers, and says the same: nothing is written.
 		printf( '<p data-diluxone-users-nothing>%s</p></section>', esc_html__( 'Nothing to change: every answer is what the site already has.', 'diluxone-users' ) );
@@ -1156,6 +1222,12 @@ function diluxone_users_assistant_render_done( array $steps, array $result ): vo
 		printf( '<h2>%s</h2><ul class="du-assistant__left">', esc_html__( 'What is left to do', 'diluxone-users' ) );
 
 		foreach ( $items as $item ) {
+			// A place this person cannot open is named, not linked.
+			if ( '' === $item['url'] ) {
+				printf( '<li data-diluxone-users-pending>%s</li>', esc_html( $item['label'] ) );
+				continue;
+			}
+
 			printf(
 				'<li data-diluxone-users-pending>%1$s <a href="%2$s">%3$s</a></li>',
 				esc_html( $item['label'] ),
@@ -1366,6 +1438,28 @@ function diluxone_users_assistant_settings_ways( array $values ): array {
 	return diluxone_users_login_ways_values( $ways, ! empty( $values['ways']['sso'] ) );
 }
 
+/**
+ * On the hub, the social buttons answered otherwise than the network has
+ * them: that switch is changed in Network Admin.
+ *
+ * @param array<string, array<string, mixed>> $values Every step's answers.
+ * @return array<int, array{label: string, url: string}>
+ */
+function diluxone_users_assistant_pending_ways( array $values ): array {
+	if ( ! diluxone_users_assistant_sso_waits( $values ) ) {
+		return array();
+	}
+
+	return array(
+		array(
+			'label' => empty( $values['ways']['sso'] )
+				? __( 'Turn the social buttons off in Network Admin › Social login: they are the network’s, and stay on until then.', 'diluxone-users' )
+				: __( 'Turn the social buttons on in Network Admin › Social login: they are the network’s, and are not shown until then.', 'diluxone-users' ),
+			'url'   => diluxone_users_assistant_network_social_url(),
+		),
+	);
+}
+
 /* ── providers ──────────────────────────────────────────────────────── */
 
 /**
@@ -1385,25 +1479,99 @@ function diluxone_users_assistant_providers(): array {
 	return $names;
 }
 
-/** @return array{providers: array<int, string>} */
+/**
+ * The social buttons' switch and the providers set up. The switch is the
+ * network's: on a network it is asked here, in Network Admin, and only here
+ * written; on a single site `ways` asks and writes it.
+ *
+ * @return array{sso: int, providers: array<int, string>}
+ */
 function diluxone_users_assistant_current_providers(): array {
-	return array( 'providers' => array_values( array_filter( array_keys( diluxone_users_assistant_providers() ), 'diluxone_users_sso_configured' ) ) );
+	return array(
+		'sso'       => (int) (bool) diluxone_users_option( 'diluxone_users_sso_login' ),
+		'providers' => array_values( array_filter( array_keys( diluxone_users_assistant_providers() ), 'diluxone_users_sso_configured' ) ),
+	);
 }
 
 /**
  * @param array<string, mixed> $posted What was posted.
- * @return array{providers: array<int, string>}
+ * @return array{sso: int, providers: array<int, string>}
  */
 function diluxone_users_assistant_sanitize_providers( array $posted ): array {
 	$known = array_keys( diluxone_users_assistant_providers() );
 
-	return array( 'providers' => array_values( array_intersect( $known, array_map( 'strval', (array) ( $posted['providers'] ?? array() ) ) ) ) );
+	return array(
+		// Social login's own check: on or off, nothing else.
+		'sso'       => array_key_exists( 'sso', $posted ) ? (int) ! empty( $posted['sso'] ) : (int) (bool) diluxone_users_option( 'diluxone_users_sso_login' ),
+		'providers' => array_values( array_intersect( $known, array_map( 'strval', (array) ( $posted['providers'] ?? array() ) ) ) ),
+	);
+}
+
+/**
+ * Whether the answers have the social buttons on: Network Admin's switch
+ * there, `ways`'s answer on a single site and on the hub.
+ *
+ * @param array<string, array<string, mixed>> $values Every step's answers.
+ */
+function diluxone_users_assistant_sso_answer( array $values ): bool {
+	if ( 'network' === diluxone_users_admin_context() ) {
+		return ! empty( $values['providers']['sso'] ?? diluxone_users_option( 'diluxone_users_sso_login' ) );
+	}
+
+	return ! empty( $values['ways']['sso'] ?? diluxone_users_option( 'diluxone_users_sso_login' ) );
+}
+
+/**
+ * Whether the social buttons are answered on the hub, where the network's
+ * switch is read and never written, and the answer differs from it.
+ *
+ * @param array<string, array<string, mixed>> $values Every step's answers.
+ */
+function diluxone_users_assistant_sso_waits( array $values ): bool {
+	return 'hub' === diluxone_users_admin_context()
+		&& isset( $values['ways']['sso'] )
+		&& (bool) $values['ways']['sso'] !== (bool) diluxone_users_option( 'diluxone_users_sso_login' );
+}
+
+/**
+ * Network Admin's Social login, for whoever can open it; '' for anybody else.
+ */
+function diluxone_users_assistant_network_social_url(): string {
+	return is_multisite() && current_user_can( DILUXONE_USERS_NETWORK_CAP ) ? network_admin_url( 'admin.php?page=diluxone-users-social' ) : '';
+}
+
+/**
+ * What the providers step writes: the switch, in Network Admin only.
+ *
+ * @param array<string, array<string, mixed>> $values Every step's answers.
+ * @return array<string, int>
+ */
+function diluxone_users_assistant_settings_providers( array $values ): array {
+	if ( 'network' !== diluxone_users_admin_context() ) {
+		return array();
+	}
+
+	return array( 'diluxone_users_sso_login' => empty( $values['providers']['sso'] ) ? 0 : 1 );
 }
 
 /**
  * @param array<string, array<string, mixed>> $values Every step's answers.
  */
 function diluxone_users_assistant_render_providers( array $values ): void {
+	if ( 'network' === diluxone_users_admin_context() ) {
+		printf( '<h2>%s</h2>', esc_html__( 'Buttons to sign in with a Google or Microsoft account, on every site of the network?', 'diluxone-users' ) );
+		diluxone_users_assistant_cards(
+			'providers',
+			'sso',
+			(string) (int) ! empty( $values['providers']['sso'] ),
+			array(
+				'0' => array( 'title' => __( 'No', 'diluxone-users' ) ),
+				'1' => array( 'title' => __( 'Yes', 'diluxone-users' ) ),
+			)
+		);
+		printf( '<h2>%s</h2>', esc_html__( 'Which providers', 'diluxone-users' ) );
+	}
+
 	echo '<p>' . esc_html__( 'Tick the ones the buttons should offer. Nothing is set up here: what a provider needs is entered on Social login, and the ones left to set up are listed at the end.', 'diluxone-users' ) . '</p>';
 
 	$choices = array();
@@ -1429,6 +1597,11 @@ function diluxone_users_assistant_render_providers( array $values ): void {
 function diluxone_users_assistant_pending_providers( array $values ): array {
 	$items = array();
 	$names = diluxone_users_assistant_providers();
+
+	// With the buttons off, a provider ticked is shown nowhere.
+	if ( ! diluxone_users_assistant_sso_answer( $values ) ) {
+		return $items;
+	}
 
 	foreach ( (array) ( $values['providers']['providers'] ?? array() ) as $id ) {
 		if ( isset( $names[ $id ] ) && ! diluxone_users_sso_configured( (string) $id ) ) {
@@ -1651,6 +1824,17 @@ function diluxone_users_assistant_complaint_registration( array $values ): strin
 
 	if ( ! empty( $reg['open'] ) && false === diluxone_users_assistant_settings_registration( $values ) ) {
 		return diluxone_users_register_needs_one();
+	}
+
+	// On the hub, while the network's switch is off, the social buttons are no
+	// way in: open only through them is open to nobody until Network Admin
+	// turns them on.
+	if ( ! empty( $reg['open'] ) && ! empty( $reg['social'] ) && 'hub' === diluxone_users_admin_context() && ! diluxone_users_option( 'diluxone_users_sso_login' ) ) {
+		$offered = diluxone_users_assistant_registration_offered( $values );
+
+		if ( empty( $reg['wp'] ) && empty( $reg['form'] ) && ( empty( $offered['link'] ) || empty( $reg['link'] ) ) ) {
+			return __( 'The social buttons are off for the whole network until Network Admin turns them on, and until then nobody can create an account with them. Tick another way too, or close registration.', 'diluxone-users' );
+		}
 	}
 
 	if ( ! empty( $reg['open'] ) && ! empty( $reg['form'] ) && 'choose' === $reg['page_choice'] && (int) $reg['page'] <= 0 ) {
