@@ -1624,12 +1624,19 @@ function diluxone_users_assistant_page_choice( string $step, string $key, string
 
 /**
  * Open with no way to register is not an answer; nor is a page to use that
- * was not picked.
+ * was not picked. The answer the site already has always is.
  *
  * @param array<string, array<string, mixed>> $values Every step's answers.
  */
 function diluxone_users_assistant_complaint_registration( array $values ): string {
 	$reg = $values['registration'];
+
+	// The answer the site has is written nowhere, so it is not refused either:
+	// a site open only through a door the other answers no longer offer keeps
+	// it as it is, rather than being stopped here.
+	if ( diluxone_users_assistant_same( diluxone_users_assistant_sanitize_registration( diluxone_users_assistant_current_registration() ), $reg ) ) {
+		return '';
+	}
 
 	if ( ! empty( $reg['open'] ) && false === diluxone_users_assistant_settings_registration( $values ) ) {
 		return diluxone_users_register_needs_one();

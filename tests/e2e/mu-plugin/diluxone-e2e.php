@@ -305,16 +305,18 @@ function diluxone_e2e_menu_forget(): WP_REST_Response {
 function diluxone_e2e_page( WP_REST_Request $request ): WP_REST_Response {
 	$slug    = 'e2e-' . sanitize_title( (string) $request->get_param( 'slug' ) );
 	$content = (string) $request->get_param( 'content' );
+	$status  = 'draft' === $request->get_param( 'status' ) ? 'draft' : 'publish';
 	$page    = get_page_by_path( $slug );
 
 	if ( $page instanceof WP_Post ) {
 		$id = (int) $page->ID;
 
-		if ( $content !== $page->post_content ) {
+		if ( $content !== $page->post_content || $status !== $page->post_status ) {
 			wp_update_post(
 				array(
 					'ID'           => $id,
 					'post_content' => $content,
+					'post_status'  => $status,
 				)
 			);
 		}
@@ -324,7 +326,7 @@ function diluxone_e2e_page( WP_REST_Request $request ): WP_REST_Response {
 				'post_title'   => $slug,
 				'post_name'    => $slug,
 				'post_content' => $content,
-				'post_status'  => 'publish',
+				'post_status'  => $status,
 				'post_type'    => 'page',
 			)
 		);
