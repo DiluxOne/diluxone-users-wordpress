@@ -27,7 +27,11 @@ class NextendReadTest extends TestCase {
 			}
 		);
 
-		require_once DILUXONE_USERS_DIR . 'includes/migrate-nextend.php';
+		// Asserted, not required blindly: without the move's reader the test
+		// fails on this assertion instead of stopping on a missing file.
+		$reader = DILUXONE_USERS_DIR . 'includes/migrate-nextend.php';
+		$this->assertFileExists( $reader, 'the move from Nextend has its reader' );
+		require_once $reader;
 	}
 
 	protected function tearDown(): void {
