@@ -1092,12 +1092,12 @@ function diluxone_users_assistant_render_review( array $steps, array $values, ar
 	printf( '<h1>%s</h1>', esc_html__( 'What changes', 'diluxone-users' ) );
 
 	if ( array() === $lines ) {
-		printf( '<p data-diluxone-users-nothing>%s</p>', esc_html__( 'Nothing to change: every answer is what the site already has.', 'diluxone-users' ) );
-		echo '</section>';
+		// Accepting still answers, and says the same: nothing is written.
+		printf( '<p data-diluxone-users-nothing>%s</p></section>', esc_html__( 'Nothing to change: every answer is what the site already has.', 'diluxone-users' ) );
+		wp_nonce_field( 'diluxone_users_assistant_save', 'diluxone_users_assistant_save_nonce' );
 		printf(
-			'<p><a class="button button-primary" href="%1$s" data-diluxone-users-finish>%2$s</a></p>',
-			esc_url( diluxone_users_assistant_leave_url() ),
-			esc_html__( 'Finish', 'diluxone-users' )
+			'<p><button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="save">%s</button></p>',
+			esc_html__( 'Accept', 'diluxone-users' )
 		);
 
 		return;

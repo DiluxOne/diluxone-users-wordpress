@@ -1,6 +1,6 @@
 import { test, expect } from '../support/fixtures';
 import { adminUrl } from '../support/ui';
-import { answer, expectStep, nothingSaved, undismiss } from '../support/assistant';
+import { accept, answer, assistantUrl, expectStep, fingerprint, next, nothingSaved, undismiss } from '../support/assistant';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -81,5 +81,80 @@ test.describe('Reaching it', () => {
 		const answer403 = await page.goto('/wp-admin/admin-post.php?action=diluxone_users_assistant_dismiss');
 
 		expect(answer403?.status()).toBe(403);
+	});
+});
+
+test.describe('Running it again', () => {
+	test('C4: every step starts from what the site has, and accepting it unchanged writes nothing', async ({ page, request, site, options }) => {
+		await options.set({
+			diluxone_users_login_method: 'both',
+			diluxone_users_sso_login: 1,
+			diluxone_users_2fa_mode: 'optional',
+			diluxone_users_styles: 1,
+			diluxone_users_colors_theme: 0,
+			diluxone_users_style_accent: '#15803d',
+			diluxone_users_register_form: 1,
+			diluxone_users_login_register: 0,
+			diluxone_users_sso_register: 1,
+			diluxone_users_login_role: 'subscriber',
+		});
+
+		const now = await site.getOptions(['diluxone_users_login_page', 'diluxone_users_account_page', 'diluxone_users_register_page']);
+		const checked = (stepId: string, key: string, value: string) => expect(answer(page, stepId, key, value), `${stepId} › ${key} = ${value}`).toBeChecked();
+
+		await page.goto(assistantUrl());
+		await checked('start', 'preset', 'keep');
+		await next(page);
+
+		await expectStep(page, 'ways');
+		await checked('ways', 'method', 'both');
+		await checked('ways', 'sso', '1');
+		await next(page);
+
+		await expectStep(page, 'providers');
+		await next(page);
+
+		await expectStep(page, 'registration');
+		await checked('registration', 'open', '1');
+		await checked('registration', 'form', '1');
+		await checked('registration', 'social', '1');
+		await expect(answer(page, 'registration', 'link', '1')).not.toBeChecked();
+		await expect(page.locator('select[name="diluxone_users_assistant[registration][role]"]')).toHaveValue('subscriber');
+		await checked('registration', 'page_choice', 'choose');
+		await expect(page.locator('select[name="diluxone_users_assistant[registration][page]"]')).toHaveValue(String(now.diluxone_users_register_page));
+		await next(page);
+
+		await expectStep(page, 'signin-page');
+		await checked('signin-page', 'choice', 'choose');
+		await expect(page.locator('select[name="diluxone_users_assistant[signin-page][page]"]')).toHaveValue(String(now.diluxone_users_login_page));
+		await next(page);
+
+		await expectStep(page, 'account');
+		await checked('account', 'choice', 'choose');
+		await expect(page.locator('select[name="diluxone_users_assistant[account][page]"]')).toHaveValue(String(now.diluxone_users_account_page));
+		await next(page);
+
+		await expectStep(page, 'second-step');
+		await checked('second-step', 'mode', 'optional');
+		await next(page);
+
+		await expectStep(page, 'look');
+		await checked('look', 'look', 'own');
+		await checked('look', 'accent', '#15803d');
+		await next(page);
+
+		await expectStep(page, 'review');
+		await expect(page.locator('[data-diluxone-users-nothing]')).toBeVisible();
+		await expect(page.locator('[data-diluxone-users-line]')).toHaveCount(0);
+
+		const before = await fingerprint(request);
+
+		await accept(page);
+		await expect(page.locator('[data-diluxone-users-result="nothing"]')).toBeVisible();
+
+		const after = await fingerprint(request);
+
+		expect(after.options).toEqual(before.options);
+		expect(after.posts).toEqual(before.posts);
 	});
 });
