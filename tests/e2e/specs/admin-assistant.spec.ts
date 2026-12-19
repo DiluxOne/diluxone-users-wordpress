@@ -1,6 +1,6 @@
 import { test, expect } from '../support/fixtures';
 import { adminUrl } from '../support/ui';
-import { accept, answer, assistantUrl, choose, expectStep, fingerprint, next, nothingSaved, undismiss } from '../support/assistant';
+import { accept, answer, assistantUrl, choose, expectStep, fingerprint, next, nextUntilReview, nothingSaved, undismiss } from '../support/assistant';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -34,8 +34,9 @@ test.describe('Reaching it', () => {
 		await expect(invitation).toBeVisible();
 		await expect(invitation.locator('a[data-diluxone-users-assistant]')).toHaveText(/Set up Users\+/);
 		await expect(invitation.locator('a[data-diluxone-users-dismiss]')).toBeVisible();
-		// And the button that is always there, outside the invitation.
-		await expect(page.locator('a[data-diluxone-users-assistant]').filter({ hasNotText: /^$/ })).toHaveCount(2);
+		// While the invitation is there its button is the only one: the
+		// standing one comes back once it is dismissed or something is saved.
+		await expect(page.locator('a[data-diluxone-users-assistant]')).toHaveCount(1);
 
 		await Promise.all([
 			page.waitForURL(/page=diluxone-users-assistant/),
@@ -241,3 +242,147 @@ test.describe('Moving through it', () => {
 		expect(back!.x).toBeLessThan(forward!.x);
 	});
 });
+
+test.describe('Only what the answers so far ask', () => {
+	const role = (page: import('@playwright/test').Page) => page.locator('select[name="diluxone_users_assistant[registration][role]"]');
+	const pageList = (page: import('@playwright/test').Page, stepId: string) => page.locator(`select[name="diluxone_users_assistant[${stepId}][page]"]`);
+
+	test('registration: with "Nobody" the ways, the page and the role are not on screen; the page only with the site\'s own form', async ({ page, options }) => {
+		await options.set({
+			diluxone_users_login_method: 'both',
+			diluxone_users_sso_login: 0,
+			diluxone_users_register_form: 0,
+			diluxone_users_login_register: 0,
+			diluxone_users_register_page: 0,
+			users_can_register: 0,
+		});
+		await page.goto(assistantUrl());
+		await next(page);
+		await next(page);
+		await expectStep(page, 'registration');
+
+		await choose(page, 'registration', 'open', '0');
+		await expect(answer(page, 'registration', 'form', '1')).toBeHidden();
+		await expect(answer(page, 'registration', 'page_choice', 'create')).toBeHidden();
+		await expect(role(page)).toBeHidden();
+
+		await choose(page, 'registration', 'open', '1');
+		await expect(page.locator('label.du-choice', { has: answer(page, 'registration', 'form', '1') })).toBeVisible();
+		await expect(role(page)).toBeVisible();
+		await expect(page.locator('label.du-choice', { has: answer(page, 'registration', 'page_choice', 'create') })).toBeHidden();
+
+		await page.locator('label.du-choice', { has: answer(page, 'registration', 'form', '1') }).click();
+		await expect(page.locator('label.du-choice', { has: answer(page, 'registration', 'page_choice', 'create') })).toBeVisible();
+		// The list of pages only with "Use a page the site has", under its card.
+		await choose(page, 'registration', 'page_choice', 'create');
+		await expect(pageList(page, 'registration')).toBeHidden();
+		await choose(page, 'registration', 'page_choice', 'choose');
+		await expect(pageList(page, 'registration')).toBeVisible();
+	});
+
+	test('signin-page and account: the list of pages only with "Use a page the site has"', async ({ page, options }) => {
+		await options.set({ diluxone_users_login_method: 'both', diluxone_users_sso_login: 0, diluxone_users_login_page: 0, diluxone_users_account_page: 0, diluxone_users_login_template: 'plain' });
+		await page.goto(assistantUrl());
+		await next(page);
+		await next(page);
+		await next(page);
+		await expectStep(page, 'signin-page');
+		await expect(pageList(page, 'signin-page')).toBeHidden();
+		await choose(page, 'signin-page', 'choice', 'create');
+		await expect(pageList(page, 'signin-page')).toBeHidden();
+		await choose(page, 'signin-page', 'choice', 'choose');
+		await expect(pageList(page, 'signin-page')).toBeVisible();
+		await choose(page, 'signin-page', 'choice', 'wp');
+		await next(page);
+
+		await expectStep(page, 'account');
+		await expect(answer(page, 'account', 'choice', 'none')).toBeChecked();
+		await expect(pageList(page, 'account')).toBeHidden();
+		await choose(page, 'account', 'choice', 'create');
+		await expect(pageList(page, 'account')).toBeHidden();
+		await choose(page, 'account', 'choice', 'choose');
+		await expect(pageList(page, 'account')).toBeVisible();
+	});
+
+	test('look: the accents only with the plugin\'s palette, each with its colour', async ({ page, options }) => {
+		await options.set({ diluxone_users_styles: 1, diluxone_users_colors_theme: 1 });
+		await page.goto(assistantUrl());
+		await nextUntil(page, 'look');
+
+		const swatches = page.locator('[data-diluxone-users-answer="accent"] .du-swatch');
+
+		await expect(swatches.first()).toBeHidden();
+		await choose(page, 'look', 'look', 'site');
+		await expect(swatches.first()).toBeHidden();
+		await choose(page, 'look', 'look', 'own');
+		await expect(swatches).toHaveCount(8);
+
+		for (let at = 0; at < 8; at += 1) {
+			const swatch = swatches.nth(at);
+			const value = (await swatch.locator('input').getAttribute('value')) ?? '';
+
+			await expect(swatch).toBeVisible();
+			await expect(swatch.locator('.du-swatch__chip')).toHaveAttribute('style', `background-color:${value}`);
+			await expect(swatch.locator('.du-swatch__name')).not.toBeEmpty();
+		}
+	});
+
+	test('review: "Accept and save" is where Next is, and the way forward is the form\'s first button, so Enter never goes Back', async ({ page, options }) => {
+		await options.set({ diluxone_users_2fa_mode: 'off' });
+		await page.goto(assistantUrl());
+		await nextUntil(page, 'second-step');
+		await choose(page, 'second-step', 'mode', 'optional');
+
+		// On every step, Enter submits the first submit button: forward.
+		await expect(page.locator('.du-assistant__form button[type="submit"]').first()).toHaveAttribute('value', 'next');
+
+		await nextUntilReview(page);
+
+		const save = page.locator('.du-assistant__nav button[value="save"]');
+		const backButton = page.locator('.du-assistant__nav button[value="back"]');
+
+		await expect(save).toHaveText('Accept and save');
+		await expect(page.locator('.du-assistant__form button[type="submit"]').first()).toHaveAttribute('value', 'save');
+
+		const saveBox = await save.boundingBox();
+		const backBox = await backButton.boundingBox();
+
+		expect(saveBox && backBox && saveBox.x > backBox.x, 'Accept on the right of Back').toBeTruthy();
+		expect(saveBox && backBox && Math.abs(saveBox.y - backBox.y) < 4, 'on one line').toBeTruthy();
+	});
+
+	test.describe('without JavaScript', () => {
+		test.use({ javaScriptEnabled: false });
+
+		test('every question stays on screen and the steps still go forward', async ({ page, options }) => {
+			await options.set({ diluxone_users_login_method: 'both', diluxone_users_sso_login: 0, diluxone_users_register_form: 0, diluxone_users_login_register: 0, users_can_register: 0, diluxone_users_styles: 1, diluxone_users_colors_theme: 1 });
+			await page.goto(assistantUrl());
+			await next(page);
+			await next(page);
+			await expectStep(page, 'registration');
+			await choose(page, 'registration', 'open', '0');
+			await expect(role(page)).toBeVisible();
+			await expect(pageList(page, 'registration')).toBeVisible();
+			await next(page);
+			await expectStep(page, 'signin-page');
+			await expect(pageList(page, 'signin-page')).toBeVisible();
+			await nextUntil(page, 'look');
+			await expect(page.locator('[data-diluxone-users-answer="accent"] .du-swatch').first()).toBeVisible();
+			await next(page);
+			await expectStep(page, 'review');
+		});
+	});
+});
+
+/** Next until the step with this id is on screen. */
+async function nextUntil(page: import('@playwright/test').Page, id: string): Promise<void> {
+	for (let at = 0; at < 10; at += 1) {
+		if (id === (await page.locator('[data-diluxone-users-step]').getAttribute('data-diluxone-users-step'))) {
+			return;
+		}
+
+		await next(page);
+	}
+
+	throw new Error(`no ${id} step`);
+}

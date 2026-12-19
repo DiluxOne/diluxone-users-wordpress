@@ -36,7 +36,7 @@ body.diluxone-users-assistant-open #wpbody-content {
 
 .du-assistant__count {
 	color: var(--du-muted);
-	margin-bottom: 4px;
+	margin-bottom: var(--du-1);
 }
 
 .du-assistant__step h1 {
@@ -52,15 +52,24 @@ body.diluxone-users-assistant-open #wpbody-content {
 
 .du-assistant__nav {
 	display: flex;
-	/* Next is first in the form (Enter presses it) and drawn on the right. */
-	flex-direction: row-reverse;
 	justify-content: space-between;
 	gap: 12px;
 	margin-top: 28px;
 }
 
-.du-assistant__nav .button:not(.button-primary) {
-	margin-right: auto;
+/* Forward comes first in the form, so Enter goes forward; on screen it sits
+   on the right and Back on the left. */
+.du-assistant__nav .du-assistant__forward {
+	order: 2;
+	margin-left: auto;
+}
+
+.du-assistant__nav .du-assistant__back {
+	order: 1;
+}
+
+.du-assistant__when[hidden] {
+	display: none;
 }
 
 .du-assistant__review th[scope="row"] {
@@ -74,7 +83,7 @@ body.diluxone-users-assistant-open #wpbody-content {
 .du-assistant-invitation {
 	margin: 16px 0;
 	padding: 12px 16px;
-	border-left: 4px solid var(--du-accent, #2271b1);
+	border-left: var(--du-1) solid var(--du-accent, #2271b1);
 	background: var(--du-ground);
 }
 

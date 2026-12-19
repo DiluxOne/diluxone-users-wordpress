@@ -1044,6 +1044,10 @@ function diluxone_users_screen_assistant(): void {
 	}
 
 	$position = (int) array_search( $here, $order, true );
+	$forward  = array(
+		'value' => 'next',
+		'label' => __( 'Next', 'diluxone-users' ),
+	);
 
 	printf(
 		'<form method="post" class="du-assistant__form" action="%s">',
@@ -1074,7 +1078,12 @@ function diluxone_users_screen_assistant(): void {
 	);
 
 	if ( 'review' === $here ) {
-		diluxone_users_assistant_render_review( $steps, $values, $shown );
+		$forward = array(
+			'value' => 'save',
+			'label' => diluxone_users_assistant_render_review( $steps, $values, $shown )
+				? __( 'Accept and save', 'diluxone-users' )
+				: __( 'Accept', 'diluxone-users' ),
+		);
 	} else {
 		$step = $steps[ $here ];
 
@@ -1095,19 +1104,39 @@ function diluxone_users_screen_assistant(): void {
 		echo '</section>';
 	}
 
-	// Next comes first in the form, so it is the button Enter presses; the
-	// stylesheet draws Back on the left all the same.
-	echo '<p class="du-assistant__nav">';
-
-	if ( 'review' !== $here ) {
-		printf( '<button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="next">%s</button> ', esc_html__( 'Next', 'diluxone-users' ) );
-	}
+	// The way forward comes first, so Enter in a field goes forward, never
+	// back; the stylesheet puts Back on the left, where it is read first.
+	printf(
+		'<p class="du-assistant__nav"><button type="submit" class="button button-primary du-assistant__forward" name="diluxone_users_assistant_go" value="%1$s">%2$s</button>',
+		esc_attr( $forward['value'] ),
+		esc_html( $forward['label'] )
+	);
 
 	if ( $position > 0 ) {
-		printf( '<button type="submit" class="button" name="diluxone_users_assistant_go" value="back" formnovalidate>%s</button>', esc_html__( 'Back', 'diluxone-users' ) );
+		printf( ' <button type="submit" class="button du-assistant__back" name="diluxone_users_assistant_go" value="back" formnovalidate>%s</button>', esc_html__( 'Back', 'diluxone-users' ) );
 	}
 
 	echo '</p></form></div>';
+}
+
+/**
+ * Opens a block the script shows only while an answer is one of some values.
+ *
+ * Without the script it is always on screen: what it holds is never required
+ * while it would be hidden, and never changes what is saved then.
+ *
+ * @param string             $step The step id.
+ * @param string             $key  The answer's key.
+ * @param array<int, string> $is   The values it is shown with.
+ * @param string             $tag  The element.
+ */
+function diluxone_users_assistant_when( string $step, string $key, array $is, string $tag = 'div' ): void {
+	printf(
+		'<%1$s class="du-assistant__when" data-diluxone-users-when="%2$s" data-diluxone-users-when-is="%3$s">',
+		tag_escape( $tag ),
+		esc_attr( 'diluxone_users_assistant[' . $step . '][' . $key . ']' ),
+		esc_attr( implode( ' ', $is ) )
+	);
 }
 
 /**
@@ -1134,13 +1163,15 @@ function diluxone_users_assistant_hidden( string $name, $value ): void {
 
 /**
  * The review: what changes, each with the value now and the new one, and the
- * pages that will be created. "Accept" is the one button that writes.
+ * pages that will be created. "Accept", drawn where Next is on every other
+ * step, is the one button that writes.
  *
  * @param array<string, array<string, mixed>> $steps  The steps.
  * @param array<string, array<string, mixed>> $values Every step's answers.
  * @param array<int, string>                  $shown  The steps asked.
+ * @return bool Whether anything changes.
  */
-function diluxone_users_assistant_render_review( array $steps, array $values, array $shown ): void {
+function diluxone_users_assistant_render_review( array $steps, array $values, array $shown ): bool {
 	$lines = array();
 
 	foreach ( $shown as $id ) {
@@ -1165,12 +1196,8 @@ function diluxone_users_assistant_render_review( array $steps, array $values, ar
 		// Accepting still answers, and says the same: nothing is written.
 		printf( '<p data-diluxone-users-nothing>%s</p></section>', esc_html__( 'Nothing to change: every answer is what the site already has.', 'diluxone-users' ) );
 		wp_nonce_field( 'diluxone_users_assistant_save', 'diluxone_users_assistant_save_nonce' );
-		printf(
-			'<p><button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="save">%s</button></p>',
-			esc_html__( 'Accept', 'diluxone-users' )
-		);
 
-		return;
+		return false;
 	}
 
 	printf(
@@ -1193,10 +1220,8 @@ function diluxone_users_assistant_render_review( array $steps, array $values, ar
 	echo '</tbody></table></section>';
 
 	wp_nonce_field( 'diluxone_users_assistant_save', 'diluxone_users_assistant_save_nonce' );
-	printf(
-		'<p><button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="save">%s</button></p>',
-		esc_html__( 'Accept and save', 'diluxone-users' )
-	);
+
+	return true;
 }
 
 /**
@@ -1718,6 +1743,9 @@ function diluxone_users_assistant_render_registration( array $values ): void {
 		)
 	);
 
+	// What follows is asked only of a site open to registration.
+	diluxone_users_assistant_when( 'registration', 'open', array( '1' ) );
+
 	printf( '<h2>%s</h2>', esc_html__( 'How, when it is open', 'diluxone-users' ) );
 
 	$doors = array(
@@ -1758,8 +1786,10 @@ function diluxone_users_assistant_render_registration( array $values ): void {
 		}
 	}
 
+	diluxone_users_assistant_when( 'registration', 'form', array( '1' ) );
 	printf( '<h2>%s</h2>', esc_html__( 'The site’s registration form, on which page', 'diluxone-users' ) );
 	diluxone_users_assistant_page_choice( 'registration', 'page_choice', (string) $reg['page_choice'], (int) $reg['page'], array() );
+	echo '</div>';
 
 	printf( '<h2><label for="du-assistant-role">%s</label></h2>', esc_html__( 'A new account gets the role', 'diluxone-users' ) );
 	echo '<select id="du-assistant-role" name="diluxone_users_assistant[registration][role]">';
@@ -1768,7 +1798,7 @@ function diluxone_users_assistant_render_registration( array $values ): void {
 		printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $role ), selected( (string) $reg['role'], $role, false ), esc_html( $name ) );
 	}
 
-	echo '</select>';
+	echo '</select></div>';
 }
 
 /**
@@ -1803,9 +1833,10 @@ function diluxone_users_assistant_page_choice( string $step, string $key, string
 		);
 	}
 
-	echo '</div><p>';
+	// The list of pages, right under the card it belongs to.
+	diluxone_users_assistant_when( $step, $key, array( 'choose' ), 'p' );
 	diluxone_users_assistant_pages_select( 'diluxone_users_assistant[' . $step . '][page]', $page );
-	echo '</p>';
+	echo '</p></div>';
 }
 
 /**
@@ -2172,15 +2203,19 @@ function diluxone_users_assistant_render_look( array $values ): void {
 		)
 	);
 
+	diluxone_users_assistant_when( 'look', 'look', array( 'own' ) );
 	printf( '<h2>%s</h2>', esc_html__( 'The accent, with the plugin’s palette', 'diluxone-users' ) );
 
-	$choices = array();
+	// Each one with its colour on it, as on the Design screen.
+	echo '<div class="du-swatches" data-diluxone-users-answer="accent">';
 
 	foreach ( diluxone_users_accent_palette() as $color ) {
-		$choices[ strtolower( $color['color'] ) ] = array( 'title' => $color['name'] );
+		$hex = strtolower( (string) $color['color'] );
+
+		diluxone_users_ui_swatch( 'diluxone_users_assistant[look][accent]', $hex, (string) $color['name'], $hex === (string) $values['look']['accent'] );
 	}
 
-	diluxone_users_assistant_cards( 'look', 'accent', (string) $values['look']['accent'], $choices );
+	echo '</div></div>';
 }
 
 /**
@@ -2243,6 +2278,10 @@ function diluxone_users_assistant_summary(): void {
 			esc_url( $dismiss ),
 			esc_html__( 'Dismiss', 'diluxone-users' )
 		);
+
+		// The invitation's button is the one: the standing one comes back
+		// once it is dismissed or something is saved.
+		return;
 	}
 
 	printf( '<p class="du-assistant-button">%s</p>', wp_kses( $button, diluxone_users_allowed_html() ) );
