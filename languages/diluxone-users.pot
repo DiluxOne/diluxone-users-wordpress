@@ -2,15 +2,15 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: DiluxOne Users+ 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/diluxone-users\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 1970-01-01 00:00+0000\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: 1970-01-01 00:00+0000\n"
+"POT-Creation-Date: 1970-01-01 00:00+0000\n"
+"Project-Id-Version: DiluxOne Users+ 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/diluxone-users\n"
 "X-Domain: diluxone-users\n"
 
 #. translators: 1: sections shown, 2: sections there are
@@ -171,6 +171,11 @@ msgstr ""
 msgid "%s, whichever door they came through."
 msgstr ""
 
+#. translators: %s: the title of a step of the assistant, e.g. "Social buttons"
+#, php-format
+msgid "%s: what the preset asks for is the network’s, and is answered in Network Admin’s assistant."
+msgstr ""
+
 #. translators: Accessibility text.
 msgid "(opens in a new tab)"
 msgstr ""
@@ -272,6 +277,12 @@ msgstr ""
 msgid "A line under the open section. Down the side it becomes a bar down the left, because a line under a stacked item runs across the whole menu."
 msgstr ""
 
+msgid "A link by e-mail"
+msgstr ""
+
+msgid "A link by e-mail, or a Google or Microsoft account. Passwords are not a way in."
+msgstr ""
+
 msgid "A link e-mailed to the address on the account"
 msgstr ""
 
@@ -284,9 +295,20 @@ msgstr ""
 msgid "A menu down the side"
 msgstr ""
 
+msgid "A new account gets the role"
+msgstr ""
+
 #. translators: %s: the e-mail address of a new account
 #, php-format
 msgid "A new account, %s, on every site"
+msgstr ""
+
+msgid "A new page, published when you accept the review."
+msgstr ""
+
+#. translators: %s: the title of the page to be created
+#, php-format
+msgid "A new page, “%s”"
 msgstr ""
 
 msgid "A new password signs the account out on every other device, as WordPress does, and the list forgets them."
@@ -300,10 +322,22 @@ msgstr ""
 msgid "A page of its own, at %s."
 msgstr ""
 
+msgid "A page where people see and change their own details, their sessions and their second step."
+msgstr ""
+
 msgid "A panel in the page, the way a settings screen looks. It sits quietly inside whatever the theme already draws."
 msgstr ""
 
+msgid "A password or a link by e-mail"
+msgstr ""
+
+msgid "A password, or a link when they would rather not type one."
+msgstr ""
+
 msgid "A phone number of the wrong length"
+msgstr ""
+
+msgid "A preset fills in the steps after this one. Every step can still be changed, and nothing is saved until you accept the review."
 msgstr ""
 
 msgid "A registration form of the site’s own"
@@ -313,6 +347,9 @@ msgid "A screen of its own at an address you choose, with your mark and colours 
 msgstr ""
 
 msgid "A screen that comes back from a refused attempt ignores this and shows the way in that was refused, whatever it says here: a message about an address, read over a password form, explains nothing."
+msgstr ""
+
+msgid "A second step after signing in"
 msgstr ""
 
 msgid "A second step is asked, as set on Security."
@@ -341,6 +378,9 @@ msgstr ""
 msgid "A social account only signs in people who already have one here."
 msgstr ""
 
+msgid "A social button makes the account of somebody new"
+msgstr ""
+
 msgid "A soft box in the colour of what it says"
 msgstr ""
 
@@ -353,6 +393,12 @@ msgid "A test message is on its way to %s. If it does not arrive, nothing else w
 msgstr ""
 
 msgid "A username and a password"
+msgstr ""
+
+msgid "A username and password"
+msgstr ""
+
+msgid "A username and password on wp-login.php, no account area, no second step. Pages already made are not deleted."
 msgstr ""
 
 msgid "A web address cannot have spaces, so one of the two has to happen. The first is what almost everybody expects; the second is for a site that would rather nobody ends up with a name they did not type."
@@ -382,6 +428,12 @@ msgid "Accent"
 msgstr ""
 
 msgid "Accent colour"
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Accept and save"
 msgstr ""
 
 msgid "Access"
@@ -536,6 +588,12 @@ msgstr ""
 msgid "An account belongs to the whole network; being a member of a site — having a role on it — is each site’s. This decides which sites an account is a member of, for every site of the network."
 msgstr ""
 
+msgid "An account made by a social button"
+msgstr ""
+
+msgid "An account made by the e-mail link"
+msgstr ""
+
 msgid "An account with admin permissions cannot ask for its own deletion."
 msgstr ""
 
@@ -593,6 +651,9 @@ msgstr ""
 msgid "Any of these opens this same account. Unlink the ones you do not use."
 msgstr ""
 
+msgid "Anybody can create an account"
+msgstr ""
+
 #. translators: %s: the account page, as a link
 #, php-format
 msgid "Anybody sent to their account lands on %s."
@@ -626,6 +687,11 @@ msgid "Aruba"
 msgstr ""
 
 msgid "As WordPress ships it"
+msgstr ""
+
+#. translators: %s: the address
+#, php-format
+msgid "As it is, at %s."
 msgstr ""
 
 msgid "As many as fit"
@@ -698,6 +764,12 @@ msgstr ""
 msgid "Azerbaijan"
 msgstr ""
 
+msgid "Back"
+msgstr ""
+
+msgid "Back to Users+"
+msgstr ""
+
 msgid "Back to all providers"
 msgstr ""
 
@@ -726,6 +798,9 @@ msgid "Bangladesh"
 msgstr ""
 
 msgid "Barbados"
+msgstr ""
+
+msgid "Becomes"
 msgstr ""
 
 msgid "Before what the plugin shows"
@@ -813,6 +888,12 @@ msgid "Burundi"
 msgstr ""
 
 msgid "Buttons"
+msgstr ""
+
+msgid "Buttons to sign in with a Google or Microsoft account, on every site of the network?"
+msgstr ""
+
+msgid "Buttons to sign in with a Google or Microsoft account?"
 msgstr ""
 
 msgid "By default, deleting the plugin removes nothing. The settings stay, every site’s activity log stays, and so does everything in people’s profiles — their details, their public names, the ways in they set up and their second factors. A plugin deleted by accident, or deleted to be installed again, should not be what loses somebody their account."
@@ -914,6 +995,12 @@ msgstr ""
 msgid "Choose the account page"
 msgstr ""
 
+msgid "Choose the page people sign in on, or create one."
+msgstr ""
+
+msgid "Choose the page, or create one."
+msgstr ""
+
 msgid "Choose the sign-in page"
 msgstr ""
 
@@ -987,6 +1074,9 @@ msgid "Cocos (Keeling) Islands"
 msgstr ""
 
 msgid "Colombia"
+msgstr ""
+
+msgid "Colours"
 msgstr ""
 
 msgid "Colours of the button"
@@ -1259,13 +1349,22 @@ msgstr ""
 msgid "Discard the changes"
 msgstr ""
 
+msgid "Dismiss"
+msgstr ""
+
 msgid "Djibouti"
+msgstr ""
+
+msgid "Do it →"
 msgstr ""
 
 msgid "Dominica"
 msgstr ""
 
 msgid "Dominican Republic"
+msgstr ""
+
+msgid "Done"
 msgstr ""
 
 msgid "Done."
@@ -1318,10 +1417,16 @@ msgstr ""
 msgid "Each one gets you in once, if you lose the phone or the email. They are shown only this time: we keep them scrambled, so nobody —including us— can read them back."
 msgstr ""
 
+msgid "Each person can turn on a code by e-mail for their own account."
+msgstr ""
+
 msgid "Each person sees where they are signed in, and can close it"
 msgstr ""
 
 msgid "Each person sees where they are signed in, from their account, and can close it."
+msgstr ""
+
+msgid "Each provider is set up on Social login."
 msgstr ""
 
 msgid "Ecuador"
@@ -1340,6 +1445,9 @@ msgid "Edit the page →"
 msgstr ""
 
 msgid "Egypt"
+msgstr ""
+
+msgid "Either"
 msgstr ""
 
 msgid "El Salvador"
@@ -1489,6 +1597,9 @@ msgstr ""
 msgid "Every social network this site can sign people in with and the rules they follow, read from the settings the other tabs write. Nothing is edited here."
 msgstr ""
 
+msgid "Every step starts from the settings in force. Nothing changes unless you change it."
+msgstr ""
+
 msgid "Every suggested field is already on the list."
 msgstr ""
 
@@ -1505,6 +1616,9 @@ msgid "Everybody"
 msgstr ""
 
 msgid "Everybody is a member of every live site now."
+msgstr ""
+
+msgid "Everybody it applies to is asked for a code after signing in."
 msgstr ""
 
 msgid "Everybody on every site"
@@ -1833,6 +1947,9 @@ msgstr ""
 msgid "How everything the plugin draws looks, read from the settings the other tabs write. Nothing is edited here."
 msgstr ""
 
+msgid "How it looks"
+msgstr ""
+
 msgid "How long a session lasts"
 msgstr ""
 
@@ -1843,6 +1960,9 @@ msgid "How many times"
 msgstr ""
 
 msgid "How often it can change"
+msgstr ""
+
+msgid "How people sign in"
 msgstr ""
 
 msgid "How round every panel, field and button is. 0 for a design with straight edges, 12 for the plugin’s own, more for a site whose own cards are round."
@@ -1882,6 +2002,9 @@ msgid "How your people get in"
 msgstr ""
 
 msgid "How “Sign in” looks"
+msgstr ""
+
+msgid "How, when it is open"
 msgstr ""
 
 msgid "However you identify. Write anything you like, or leave it empty."
@@ -2096,10 +2219,22 @@ msgstr ""
 msgid "Keep it at hand: one of the steps below asks for it, and it has to be pasted exactly as it is."
 msgstr ""
 
+msgid "Keep the page of its own"
+msgstr ""
+
+msgid "Keep what the site has"
+msgstr ""
+
+msgid "Keep wp-login.php"
+msgstr ""
+
 msgid "Keeping it leaves the request unconfirmed: the link in the e-mail works until it expires."
 msgstr ""
 
 msgid "Kenya"
+msgstr ""
+
+msgid "Kept as a second sign-in screen"
 msgstr ""
 
 msgid "Kept out"
@@ -2152,6 +2287,9 @@ msgid "Layout"
 msgstr ""
 
 msgid "Learn about Users+ Pro"
+msgstr ""
+
+msgid "Leave"
 msgstr ""
 
 msgid "Leave it as WordPress ships it"
@@ -2247,6 +2385,9 @@ msgstr ""
 msgid "Lithuania"
 msgstr ""
 
+msgid "Loaded"
+msgstr ""
+
 msgid "Loading…"
 msgstr ""
 
@@ -2336,6 +2477,9 @@ msgstr ""
 msgid "Membership"
 msgstr ""
 
+msgid "Members’ site with an account area"
+msgstr ""
+
 msgid "Message"
 msgstr ""
 
@@ -2420,6 +2564,9 @@ msgstr ""
 msgid "Netherlands"
 msgstr ""
 
+msgid "Network Admin sets what is the network’s: the social providers and the second step. How people sign in, register and what they see is the main site’s."
+msgstr ""
+
 msgid "Network Admin › Membership →"
 msgstr ""
 
@@ -2470,6 +2617,9 @@ msgstr ""
 #. translators: %s: site name
 #, php-format
 msgid "New sign-in to your account on %s"
+msgstr ""
+
+msgid "Next"
 msgstr ""
 
 msgid "Nicaragua"
@@ -2526,6 +2676,9 @@ msgstr ""
 msgid "No page holds it yet, so nobody can reach it."
 msgstr ""
 
+msgid "No password: a single-use link to their address."
+msgstr ""
+
 msgid "No provider has been set up yet."
 msgstr ""
 
@@ -2536,6 +2689,9 @@ msgid "No section offers a card yet, so the front page is empty. Sections bring 
 msgstr ""
 
 msgid "No spaces: this goes in a web address. Letters, numbers, dots, dashes and underscores."
+msgstr ""
+
+msgid "No stylesheet"
 msgstr ""
 
 msgid "No stylesheet of the plugin’s: the theme draws everything."
@@ -2590,7 +2746,13 @@ msgstr ""
 msgid "Nobody signs in with a password on this site, so wp-login.php has nothing left to offer and everybody is sent to the sign-in page. What is chosen here applies the day a password is a way in again."
 msgstr ""
 
+msgid "Nobody: accounts are made by an administrator"
+msgstr ""
+
 msgid "Non-binary"
+msgstr ""
+
+msgid "None"
 msgstr ""
 
 msgctxt "the public name of one account"
@@ -2664,6 +2826,9 @@ msgstr ""
 msgid "Not linked"
 msgstr ""
 
+msgid "Not loaded: the site styles the forms"
+msgstr ""
+
 msgid "Not offered: people sign in to this site with a password only."
 msgstr ""
 
@@ -2673,6 +2838,12 @@ msgid "Not on the list yet: %s."
 msgstr ""
 
 msgid "Not rewritten for this version yet."
+msgstr ""
+
+msgid "Not set up yet."
+msgstr ""
+
+msgid "Not shown"
 msgstr ""
 
 #. translators: %s: the address of the registration form on the sign-in page of its own
@@ -2716,10 +2887,16 @@ msgstr ""
 msgid "Nothing is being recorded on this site."
 msgstr ""
 
+msgid "Nothing is left to do."
+msgstr ""
+
 msgid "Nothing is registered: beyond the sign-in e-mail, this site tells nobody anything."
 msgstr ""
 
 msgid "Nothing is reset and the password is left as it was. On a site where a link already opens the door, a reset asks for the same address to send a second e-mail doing what the first one does."
+msgstr ""
+
+msgid "Nothing is set up yet."
 msgstr ""
 
 #. translators: %s: the address this site sees for the person reading the screen
@@ -2741,6 +2918,12 @@ msgstr ""
 msgid "Nothing ticked and the strip stays for everybody, which is the same as the first answer."
 msgstr ""
 
+msgid "Nothing to change: every answer is what the site already has."
+msgstr ""
+
+msgid "Nothing to change: nothing was written."
+msgstr ""
+
 msgid "Nothing to do."
 msgstr ""
 
@@ -2760,6 +2943,9 @@ msgid "Notices"
 msgstr ""
 
 msgid "Notifications"
+msgstr ""
+
+msgid "Now"
 msgstr ""
 
 msgid "Nowhere yet: this site has no account area, so sending people to theirs does nothing until it has one."
@@ -2813,6 +2999,9 @@ msgid "On a full background"
 msgstr ""
 
 msgid "On a network it is the network’s: Network Admin → Settings → “Allow new registrations” opens and closes it for every site."
+msgstr ""
+
+msgid "On a page of the site, with the fields you ask for."
 msgstr ""
 
 msgid "On a site without passwords and without outgoing mail, an expired session leaves you outside. There are two ways back that do not depend on either."
@@ -2989,6 +3178,9 @@ msgstr ""
 msgid "Opening it lands them on the account page. One screen for their details, and it is the one this plugin knows the rules of."
 msgstr ""
 
+msgid "Optional"
+msgstr ""
+
 msgid "Optional. One sentence saying what this section is for, under its title."
 msgstr ""
 
@@ -3063,6 +3255,12 @@ msgstr ""
 msgid "Password changed"
 msgstr ""
 
+msgid "Passwordless"
+msgstr ""
+
+msgid "Passwordless with Google and Microsoft"
+msgstr ""
+
 msgid "Paste one of the lines below into that block — the square brackets included, and nothing else with them."
 msgstr ""
 
@@ -3085,6 +3283,15 @@ msgid "People go straight to where they were going, whatever their account is mi
 msgstr ""
 
 msgid "People have to sign in again on these sites: a session opened on the rest of the network does not reach a domain of its own. That is not supported in this version."
+msgstr ""
+
+msgid "People keep WordPress’s profile screen."
+msgstr ""
+
+msgid "People sign in with a link sent by e-mail, on a sign-in page of the site."
+msgstr ""
+
+msgid "People sign up on the site’s own form, sign in with a password or a link, and have an account area. A second step they can turn on."
 msgstr ""
 
 msgid "People still land on wp-login.php, and it has the site’s logo and colour on it."
@@ -3198,6 +3405,11 @@ msgstr ""
 msgid "Publish the page and open it the way a visitor would. What the line stands for is what you see."
 msgstr ""
 
+#. translators: %s: the page's title
+#, php-format
+msgid "Publish the page “%s”: until it is, nobody can reach it."
+msgstr ""
+
 msgid "Puerto Rico"
 msgstr ""
 
@@ -3277,6 +3489,9 @@ msgstr ""
 msgid "Registration is shut"
 msgstr ""
 
+msgid "Registration page"
+msgstr ""
+
 msgid "Registration › Summary →"
 msgstr ""
 
@@ -3341,6 +3556,9 @@ msgid "Right now"
 msgstr ""
 
 msgid "Right now it is not being asked anywhere: the only way in you have is the link we email you, and the second step would be another code to that same inbox — it would not prove anything new."
+msgstr ""
+
+msgid "Role of a new account"
 msgstr ""
 
 msgid "Role of new accounts"
@@ -3433,6 +3651,9 @@ msgstr ""
 msgid "Saved."
 msgstr ""
 
+msgid "Saved. Every screen of Users+ now shows these answers."
+msgstr ""
+
 msgid "Saved: every door of this plugin is shut. The network still lets people sign up through WordPress’s own form, so registration stays open until that changes in Network Admin."
 msgstr ""
 
@@ -3440,6 +3661,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Search for a country or a code"
+msgstr ""
+
+msgid "Second step"
 msgstr ""
 
 msgid "Second step refused"
@@ -3479,6 +3703,9 @@ msgctxt "the address this site sees for the person reading"
 msgid "Seen"
 msgstr ""
 
+msgid "Send a test e-mail: sign-in links and codes go out by e-mail, and this site has not been seen to send one yet."
+msgstr ""
+
 msgid "Send a test message"
 msgstr ""
 
@@ -3507,6 +3734,9 @@ msgid "Send someone a fresh code"
 msgstr ""
 
 msgid "Send the code"
+msgstr ""
+
+msgid "Sends people to the sign-in page"
 msgstr ""
 
 msgid "Sends people to their account on the site."
@@ -3589,7 +3819,24 @@ msgstr ""
 msgid "Set to “Plain”. The account area needs pretty permalinks to route its sections."
 msgstr ""
 
+#. translators: %s: provider name, e.g. Google
+#, php-format
+msgid "Set up %s: its button appears once it is."
+msgstr ""
+
+msgid "Set up Users+"
+msgstr ""
+
 msgid "Set up a way of getting the code that is not an email, below, and it starts being asked with the link too."
+msgstr ""
+
+msgid "Set up the main site →"
+msgstr ""
+
+msgid "Set up."
+msgstr ""
+
+msgid "Setting"
 msgstr ""
 
 msgid "Settings"
@@ -3632,6 +3879,9 @@ msgid "Show where a Users+ Pro feature would go"
 msgstr ""
 
 msgid "Showing"
+msgstr ""
+
+msgid "Shown"
 msgstr ""
 
 msgctxt "the WordPress toolbar, on the summary of the account area"
@@ -3752,6 +4002,9 @@ msgstr ""
 msgid "Signing in across the network"
 msgstr ""
 
+msgid "Signing in is one step, as WordPress does it."
+msgstr ""
+
 msgid "Signing in proves the account as well as the e-mail. By itself is how WordPress does it: whoever opens the e-mail confirms."
 msgstr ""
 
@@ -3823,6 +4076,15 @@ msgid "So we can wish you a happy birthday."
 msgstr ""
 
 msgid "Social account"
+msgstr ""
+
+msgid "Social buttons"
+msgstr ""
+
+msgid "Social buttons: they stay on, since they are switched for the whole network, in Network Admin. Where is listed when you are done."
+msgstr ""
+
+msgid "Social buttons: they wait for Network Admin, where they are switched on for the whole network. Until then they are not shown. Where is listed when you are done."
 msgstr ""
 
 msgid "Social login"
@@ -3929,6 +4191,11 @@ msgid "Stacked with two ways in or fewer, tabs from three. Two doors read better
 msgstr ""
 
 msgid "Status"
+msgstr ""
+
+#. translators: 1: the step's number, 2: how many there are
+#, php-format
+msgid "Step %1$d of %2$d"
 msgstr ""
 
 #. translators: %s: provider name
@@ -4138,6 +4405,9 @@ msgstr ""
 msgid "The accent washed down behind the text. Quieter than filled and steadier than an outline."
 msgstr ""
 
+msgid "The accent, with the plugin’s palette"
+msgstr ""
+
 msgid "The account area"
 msgstr ""
 
@@ -4194,6 +4464,9 @@ msgstr ""
 #. translators: %s: what was typed
 #, php-format
 msgid "The address “%s” has to be one word, with no slashes: letters, numbers and dashes."
+msgstr ""
+
+msgid "The assistant asks how people sign in, register and what they see, one question at a time, and saves nothing until you accept what changes."
 msgstr ""
 
 msgid "The black strip across the top of the site. Hiding it locks nobody out — /wp-admin stays open — which is why this is a choice and not a rule."
@@ -4279,6 +4552,9 @@ msgid "The e-mail link is not one of the ways in on this site, so nobody follows
 msgstr ""
 
 msgid "The e-mail link is the only way in, and mail is failing. Nobody can sign in."
+msgstr ""
+
+msgid "The e-mail link makes the account of somebody new"
 msgstr ""
 
 msgid "The e-mail link only: no passwords on this site."
@@ -4370,6 +4646,12 @@ msgid "The form takes an address and sends a single-use link. Nothing to remembe
 msgstr ""
 
 msgid "The form where the theme put it, with nothing around it. For a site that already designed this page."
+msgstr ""
+
+msgid "The forms are drawn by the plugin in an accent you pick below."
+msgstr ""
+
+msgid "The forms are drawn by the plugin in the colours of the theme."
 msgstr ""
 
 msgid "The four the plugin writes: the link expired, that address is not valid, a network failed, something went wrong. The colour is the notice’s own either way — green when it went well, red when it did not."
@@ -4544,6 +4826,12 @@ msgid "The plugin paints itself with the palette your theme publishes, and goes 
 msgstr ""
 
 msgid "The plugin’s own colours"
+msgstr ""
+
+msgid "The plugin’s palette"
+msgstr ""
+
+msgid "The plugin’s stylesheet"
 msgstr ""
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
@@ -4749,6 +5037,9 @@ msgstr ""
 msgid "The site looks the same signed in as signed out. The dashboard keeps its own toolbar."
 msgstr ""
 
+msgid "The site styles the forms itself."
+msgstr ""
+
 msgid "The site writes it"
 msgstr ""
 
@@ -4761,10 +5052,22 @@ msgstr ""
 msgid "The site’s own form"
 msgstr ""
 
+msgid "The site’s own registration form"
+msgstr ""
+
 msgid "The site’s own switch"
 msgstr ""
 
 msgid "The site’s own switch needs what the page has when the site is dark: a class, as .is-dark, or an attribute, as data-theme=\"dark\". Nothing was changed in how dark mode is told."
+msgstr ""
+
+msgid "The site’s registration form"
+msgstr ""
+
+msgid "The site’s registration form, on which page"
+msgstr ""
+
+msgid "The social buttons are off for the whole network until Network Admin turns them on, and until then nobody can create an account with them. Tick another way too, or close registration."
 msgstr ""
 
 msgid "The social network did not confirm your email, so we sent a link to"
@@ -4793,6 +5096,9 @@ msgid "The text of “Sign in” would not read on its background or on its hove
 msgstr ""
 
 msgid "The theme’s"
+msgstr ""
+
+msgid "The theme’s colours"
 msgstr ""
 
 msgid "The theme’s follow its light and dark schemes. Yours are one set for both, and the text has to read on them."
@@ -5116,6 +5422,9 @@ msgstr ""
 msgid "Tick it and save: whatever is written above is dropped and this goes back to what the plugin says in this language — which is also what an update of the plugin can go on improving."
 msgstr ""
 
+msgid "Tick the ones the buttons should offer. Nothing is set up here: what a provider needs is entered on Social login, and the ones left to set up are listed at the end."
+msgstr ""
+
 msgid "Ticked here, it goes when the profile is saved."
 msgstr ""
 
@@ -5190,6 +5499,12 @@ msgid "Turn it on"
 msgstr ""
 
 msgid "Turn it on →"
+msgstr ""
+
+msgid "Turn the social buttons off in Network Admin › Social login: they are the network’s, and stay on until then."
+msgstr ""
+
+msgid "Turn the social buttons on in Network Admin › Social login: they are the network’s, and are not shown until then."
 msgstr ""
 
 msgid "Turn them into dashes: “Ana Gómez” becomes ana-gomez"
@@ -5306,6 +5621,9 @@ msgid "Use PKCE"
 msgstr ""
 
 msgid "Use a different address"
+msgstr ""
+
+msgid "Use a page the site has"
 msgstr ""
 
 msgid "Use another address"
@@ -5467,6 +5785,9 @@ msgstr ""
 msgid "Ways in →"
 msgstr ""
 
+msgid "Ways of sending the code"
+msgstr ""
+
 msgid "We could not check it right now."
 msgstr ""
 
@@ -5511,10 +5832,16 @@ msgstr ""
 msgid "Western Sahara"
 msgstr ""
 
+msgid "What WordPress does."
+msgstr ""
+
 msgid "What a name may be"
 msgstr ""
 
 msgid "What a shortcode is, if you have never used one"
+msgstr ""
+
+msgid "What changes"
 msgstr ""
 
 msgid "What each block is called on the account’s “Your details” tab. Left empty, it keeps the title shown in grey."
@@ -5542,6 +5869,9 @@ msgid "What is asked of them"
 msgstr ""
 
 msgid "What is being asked of somebody who already reached the sign-in form, and how long they stay in once they are. Every line is read from the settings the other tabs write, and nothing is edited here."
+msgstr ""
+
+msgid "What is left to do"
 msgstr ""
 
 msgid "What is stored in the activity log"
@@ -5675,6 +6005,9 @@ msgstr ""
 msgid "Where it sits"
 msgstr ""
 
+msgid "Where people sign in"
+msgstr ""
+
 msgid "Where the accounts live"
 msgstr ""
 
@@ -5682,6 +6015,9 @@ msgid "Where the menu sits"
 msgstr ""
 
 msgid "Where the plugin’s look comes from"
+msgstr ""
+
+msgid "Where to start"
 msgstr ""
 
 msgid "Where you are signed in"
@@ -5700,6 +6036,9 @@ msgid "Which menu"
 msgstr ""
 
 msgid "Which page is “my account”. Declaring it here is what lets everything else on the site — a course, a forum, a certificate — send people to the right place."
+msgstr ""
+
+msgid "Which providers"
 msgstr ""
 
 msgid "Which tab opens"
@@ -5724,6 +6063,9 @@ msgid "White with a border"
 msgstr ""
 
 msgid "Who can change it"
+msgstr ""
+
+msgid "Who can create an account"
 msgstr ""
 
 msgid "Who can create an account on this site, and what that account is once it exists. First whether anybody can at all; then, if they can, through which doors — they are independent, and a site can open as many as it likes."
@@ -5776,6 +6118,9 @@ msgstr ""
 msgid "With a cover"
 msgstr ""
 
+msgid "With at least one of the ways below."
+msgstr ""
+
 msgid "With country code. Only for notifications you ask for."
 msgstr ""
 
@@ -5783,6 +6128,9 @@ msgid "With logo only, the name is still there for screen readers."
 msgstr ""
 
 msgid "With none chosen, everybody signs in on wp-login.php and nothing below applies."
+msgstr ""
+
+msgid "With only the e-mail link, people sign in on a page of the site: wp-login.php has no form for it."
 msgstr ""
 
 msgid "With plain permalinks the sections go as ?section=…; turn on pretty permalinks in Settings → Permalinks and they become /page/section/ on their own."
@@ -5803,6 +6151,9 @@ msgstr ""
 msgid "With what"
 msgstr ""
 
+msgid "With what do people who have an account sign in?"
+msgstr ""
+
 msgid "With what somebody who already has an account gets in. Every way in is a box: tick the ones this site offers. What each one does once it is on is set where that feature lives, and who gets an account at all is the Registration screen."
 msgstr ""
 
@@ -5819,6 +6170,9 @@ msgid "Woman"
 msgstr ""
 
 msgid "WordPress"
+msgstr ""
+
+msgid "WordPress as it is"
 msgstr ""
 
 msgid "WordPress decides"
@@ -5848,10 +6202,16 @@ msgstr ""
 msgid "WordPress’s own picture, as it has it."
 msgstr ""
 
+msgid "WordPress’s own screen, as it is."
+msgstr ""
+
 msgid "WordPress’s own sign-in screen carries your mark and your colour."
 msgstr ""
 
 msgid "WordPress’s own sign-in screen keeps its look."
+msgstr ""
+
+msgid "WordPress’s registration form"
 msgstr ""
 
 msgid "WordPress’s screen"
@@ -6401,6 +6761,9 @@ msgstr ""
 msgid "while you sign in, short-lived cookies hold the progress of the attempt: a social sign-in, a password reset, the address you asked a link for, the request you are signing in to confirm. If you ask not to be asked for the second step again on a browser, a cookie remembers that browser for the number of days this site sets. And a cookie remembers which way of signing in you used last, so the sign-in page opens on it."
 msgstr ""
 
+msgid "wp-login.php"
+msgstr ""
+
 msgid "wp-login.php is the sign-in screen WordPress brings with it, at /wp-login.php: the grey box with the logo on it that everybody has seen. It keeps working whatever is chosen here — what changes is whether anybody still lands on it."
 msgstr ""
 
@@ -6424,6 +6787,9 @@ msgid "you@example.com"
 msgstr ""
 
 msgid "your password"
+msgstr ""
+
+msgid "— Choose a page —"
 msgstr ""
 
 msgid "— Choose one —"

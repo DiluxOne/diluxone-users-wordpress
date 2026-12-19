@@ -113,6 +113,47 @@ function diluxone_users_create_page_link( string $option ): void {
 }
 
 /**
+ * The page of one of the plugin's roles: the one chosen, or a new one.
+ *
+ * A page already chosen is the answer, and nothing is made: two clicks, or the
+ * button and the setup assistant, never leave two "Sign in" pages behind. A new
+ * one is published with the role's title and shortcode, chosen, and the
+ * rewrite rules are said to be out of date, the way every save of a page
+ * setting does: a new page is new addresses (/my-account/details/,
+ * /register/). The caller has already asked for the nonce and the capability.
+ *
+ * @param string $option One of diluxone_users_page_roles().
+ * @return int|WP_Error The page's ID; a WP_Error when WordPress refused it.
+ */
+function diluxone_users_create_page_for( string $option ) {
+	$roles = diluxone_users_page_roles();
+	$now   = (int) diluxone_users_option( $option );
+
+	if ( ! isset( $roles[ $option ] ) || $now > 0 ) {
+		return $now;
+	}
+
+	$id = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => $roles[ $option ]['title'],
+			'post_content' => '<!-- wp:shortcode -->[' . $roles[ $option ]['shortcode'] . ']<!-- /wp:shortcode -->',
+		),
+		true
+	);
+
+	if ( is_wp_error( $id ) ) {
+		return $id;
+	}
+
+	diluxone_users_update_option( $option, (int) $id );
+	diluxone_users_delete_option( 'diluxone_users_rewrite_version' );
+
+	return (int) $id;
+}
+
+/**
  * Creates the page, chooses it, and goes back to where the click came from.
  *
  * The link's nonce and the capability are checked before anything is read;
@@ -138,27 +179,13 @@ function diluxone_users_create_page(): void {
 
 	// Somebody else may have chosen one in the meantime: that one stays.
 	if ( (int) diluxone_users_option( $option ) <= 0 ) {
-		$id = wp_insert_post(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => $roles[ $option ]['title'],
-				'post_content' => '<!-- wp:shortcode -->[' . $roles[ $option ]['shortcode'] . ']<!-- /wp:shortcode -->',
-			),
-			true
-		);
+		$id = diluxone_users_create_page_for( $option );
 
 		if ( is_wp_error( $id ) ) {
 			wp_die( esc_html( $id->get_error_message() ) );
 		}
 
-		diluxone_users_update_option( $option, (int) $id );
-		$back = add_query_arg( 'diluxone_users_created', (int) $id, $back );
-
-		// A new page is new addresses (/my-account/details/, /register/), and
-		// the rewrite rules are rebuilt the way every save of a page setting
-		// does: by saying they are out of date.
-		diluxone_users_delete_option( 'diluxone_users_rewrite_version' );
+		$back = add_query_arg( 'diluxone_users_created', $id, $back );
 	}
 
 	wp_safe_redirect( $back );

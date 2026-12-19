@@ -20,6 +20,13 @@ and everybody's profile stay exactly as WordPress has them, nothing is recorded
 and nothing is sent anywhere, until an administrator turns each feature on.
 Only the plugin's own screens appear, in the dashboard.
 
+* **A setup assistant**, opened from Overview whenever you want it: one
+  question per step — how people sign in, who can register, the sign-in and
+  account pages, the second step, the look — starting from what the site has
+  or from a preset (WordPress as it is, passwordless, passwordless with Google
+  and Microsoft, a members' site). Nothing is saved until you accept the list
+  of what changes, and the end says what is left to do. It never opens by
+  itself.
 * **User fields** defined from the dashboard: type, whether it is required,
   where it shows and who can change it, and how many times. A new site asks
   for WordPress's own first and last name only; a country, a date of birth, a

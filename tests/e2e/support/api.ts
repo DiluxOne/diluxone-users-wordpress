@@ -103,9 +103,9 @@ export class Site {
 		return this.call('delete', '/menu');
 	}
 
-	/** A page of the spec's own, `e2e-<slug>`, drawing `content`; made once, rewritten when it changes. */
-	page(slug: string, content: string): Promise<{ id: number; url: string }> {
-		return this.call('post', '/page', { slug, content });
+	/** A page of the spec's own, `e2e-<slug>`, drawing `content` (published, or a draft); made once, rewritten when it changes. */
+	page(slug: string, content: string, status: 'publish' | 'draft' = 'publish'): Promise<{ id: number; url: string }> {
+		return this.call('post', '/page', { slug, content, status });
 	}
 
 	/** That page, deleted. */

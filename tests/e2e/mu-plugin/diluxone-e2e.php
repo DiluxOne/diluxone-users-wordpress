@@ -305,16 +305,18 @@ function diluxone_e2e_menu_forget(): WP_REST_Response {
 function diluxone_e2e_page( WP_REST_Request $request ): WP_REST_Response {
 	$slug    = 'e2e-' . sanitize_title( (string) $request->get_param( 'slug' ) );
 	$content = (string) $request->get_param( 'content' );
+	$status  = 'draft' === $request->get_param( 'status' ) ? 'draft' : 'publish';
 	$page    = get_page_by_path( $slug );
 
 	if ( $page instanceof WP_Post ) {
 		$id = (int) $page->ID;
 
-		if ( $content !== $page->post_content ) {
+		if ( $content !== $page->post_content || $status !== $page->post_status ) {
 			wp_update_post(
 				array(
 					'ID'           => $id,
 					'post_content' => $content,
+					'post_status'  => $status,
 				)
 			);
 		}
@@ -324,7 +326,7 @@ function diluxone_e2e_page( WP_REST_Request $request ): WP_REST_Response {
 				'post_title'   => $slug,
 				'post_name'    => $slug,
 				'post_content' => $content,
-				'post_status'  => 'publish',
+				'post_status'  => $status,
 				'post_type'    => 'page',
 			)
 		);
@@ -2196,6 +2198,142 @@ add_action(
 				'methods'             => array( 'POST', 'DELETE' ),
 				'permission_callback' => 'diluxone_e2e_allowed',
 				'callback'            => 'diluxone_e2e_h4_media',
+			)
+		);
+	}
+);
+
+/* ── The setup assistant ───────────────────────────────────────────── */
+
+/**
+ * Every setting the plugin knows, by name: what "no setting saved" means for
+ * the invitation on Summary, and what a preset leaves alone.
+ */
+function diluxone_e2e_assistant_settings(): WP_REST_Response {
+	return new WP_REST_Response( array_keys( diluxone_users_option_defaults() ) );
+}
+
+/** The invitation's "Dismiss", forgotten for every account. */
+function diluxone_e2e_assistant_undismiss(): WP_REST_Response {
+	delete_metadata( 'user', 0, 'diluxone_users_assistant_dismissed', '', true );
+
+	return new WP_REST_Response( array( 'ok' => true ) );
+}
+
+/**
+ * What the site holds, in one answer to compare with another: every option
+ * but the transients and `cron`, every user meta but the session tokens and
+ * WordPress's own screen preferences, the posts, and the list of tables.
+ */
+function diluxone_e2e_assistant_fingerprint(): WP_REST_Response {
+	global $wpdb;
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery
+	$options = $wpdb->get_results(
+		"SELECT option_name, option_value FROM {$wpdb->options}
+		  WHERE option_name NOT LIKE '\\_transient\\_%' AND option_name NOT LIKE '\\_site\\_transient\\_%'
+		    AND option_name <> 'cron' ORDER BY option_name",
+		ARRAY_A
+	);
+	$meta    = $wpdb->get_results(
+		"SELECT user_id, meta_key, meta_value FROM {$wpdb->usermeta}
+		  WHERE meta_key NOT IN ('session_tokens') AND meta_key NOT LIKE '%meta-box-order%'
+		    AND meta_key NOT LIKE '%metaboxhidden%' AND meta_key NOT LIKE '%closedpostboxes%'
+		    AND meta_key NOT LIKE '%user-settings%' AND meta_key NOT LIKE '%user-settings-time%'
+		    AND meta_key NOT LIKE '%dashboard_quick_press_last_post_id%'
+		  ORDER BY umeta_id",
+		ARRAY_A
+	);
+	$posts   = $wpdb->get_results( "SELECT ID, post_type, post_status, post_title, post_modified_gmt FROM {$wpdb->posts} ORDER BY ID", ARRAY_A );
+	$tables  = $wpdb->get_col( 'SHOW TABLES' );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
+
+	return new WP_REST_Response(
+		array(
+			'options' => $options,
+			'meta'    => $meta,
+			'posts'   => $posts,
+			'tables'  => $tables,
+		)
+	);
+}
+
+/*
+ * An add-on's step, for the hook's test: drawn while the option
+ * `diluxone_e2e_assistant_step` is 1, at position 35 (between `providers` and
+ * `registration`). Its one answer is a word; its `save` writes the word it was
+ * given to `diluxone_e2e_assistant_saved`, which is how the test knows it ran
+ * and when.
+ */
+add_filter(
+	'diluxone_users_assistant_steps',
+	static function ( $steps ) {
+		if ( 1 !== (int) get_option( 'diluxone_e2e_assistant_step' ) ) {
+			return $steps;
+		}
+
+		$steps['e2e-addon'] = array(
+			'title'    => 'An add-on’s question',
+			'position' => 35,
+			'scope'    => 'hub',
+			'current'  => static fn(): array => array( 'word' => (string) get_option( 'diluxone_e2e_assistant_word', 'before' ) ),
+			'sanitize' => static fn( array $posted ): array => array( 'word' => in_array( $posted['word'] ?? '', array( 'before', 'after' ), true ) ? (string) $posted['word'] : 'before' ),
+			'render'   => static function ( array $values ): void {
+				foreach ( array( 'before', 'after' ) as $word ) {
+					printf(
+						'<label><input type="radio" name="diluxone_users_assistant[e2e-addon][word]" value="%1$s"%2$s> %1$s</label> ',
+						esc_attr( $word ),
+						checked( $values['e2e-addon']['word'] ?? '', $word, false )
+					);
+				}
+			},
+			'review'   => static fn( array $values ): array => array(
+				array(
+					'label' => 'The add-on’s word',
+					'now'   => (string) get_option( 'diluxone_e2e_assistant_word', 'before' ),
+					'new'   => (string) ( $values['e2e-addon']['word'] ?? '' ),
+				),
+			),
+			'save'     => static function ( array $values ): void {
+				update_option( 'diluxone_e2e_assistant_word', (string) ( $values['e2e-addon']['word'] ?? '' ) );
+				update_option( 'diluxone_e2e_assistant_saved', (string) ( $values['e2e-addon']['word'] ?? '' ) );
+			},
+		);
+
+		return $steps;
+	}
+);
+
+add_action(
+	'rest_api_init',
+	static function (): void {
+		register_rest_route(
+			DILUXONE_E2E_NS,
+			'/assistant/settings',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => 'diluxone_e2e_allowed',
+				'callback'            => 'diluxone_e2e_assistant_settings',
+			)
+		);
+
+		register_rest_route(
+			DILUXONE_E2E_NS,
+			'/assistant/undismiss',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => 'diluxone_e2e_allowed',
+				'callback'            => 'diluxone_e2e_assistant_undismiss',
+			)
+		);
+
+		register_rest_route(
+			DILUXONE_E2E_NS,
+			'/assistant/fingerprint',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => 'diluxone_e2e_allowed',
+				'callback'            => 'diluxone_e2e_assistant_fingerprint',
 			)
 		);
 	}

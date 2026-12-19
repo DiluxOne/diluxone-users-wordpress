@@ -446,6 +446,8 @@ function diluxone_users_screen_home(): void {
 	</div>
 
 	<?php
+	diluxone_users_assistant_summary();
+
 	diluxone_users_ui_wide_open();
 	diluxone_users_ui_cards_open();
 

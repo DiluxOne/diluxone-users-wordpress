@@ -537,6 +537,20 @@ const ROWS: Row[] = [
 		}),
 	},
 	{
+		id: 'the setup assistant’s invitation dismissed (admin_post_diluxone_users_assistant_dismiss)',
+		method: 'GET',
+		url: () => `${ADMIN_POST}?action=diluxone_users_assistant_dismiss`,
+		nonce: { field: '_wpnonce', action: 'diluxone_users_assistant_dismiss' },
+		actor: 'admin',
+		lacking: 'editor',
+		expect: ADMIN,
+		// Remembered per person: whoever knocked, nobody's is written.
+		probe: async (w) => ({
+			admin: await metaOf(w.door, w.admin.email, ['diluxone_users_assistant_dismissed']),
+			editor: await metaOf(w.door, w.editor.email, ['diluxone_users_assistant_dismissed']),
+		}),
+	},
+	{
 		id: 'the preview’s "Try" token (admin_post_diluxone_users_preview_try)',
 		method: 'GET',
 		url: () => `${ADMIN_POST}?action=diluxone_users_preview_try&screen=diluxone-users-design&panel=wp`,

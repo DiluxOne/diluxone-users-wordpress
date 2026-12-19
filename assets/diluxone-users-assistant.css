@@ -1,0 +1,98 @@
+/**
+ * The setup assistant fills the window: WordPress's menu, toolbar and footer
+ * are hidden while it is open, and its own "Leave" link is the way out.
+ */
+html.wp-toolbar:has(body.diluxone-users-assistant-open) {
+	padding-top: 0;
+}
+
+body.diluxone-users-assistant-open #adminmenumain,
+body.diluxone-users-assistant-open #wpadminbar,
+body.diluxone-users-assistant-open #wpfooter,
+body.diluxone-users-assistant-open #screen-meta,
+body.diluxone-users-assistant-open #screen-meta-links {
+	display: none;
+}
+
+body.diluxone-users-assistant-open #wpcontent,
+body.diluxone-users-assistant-open #wpbody-content {
+	margin-left: 0;
+	padding-left: 0;
+}
+
+.du-assistant {
+	box-sizing: border-box;
+	max-width: 760px;
+	margin: 24px auto;
+	padding: 0 20px 40px;
+}
+
+.du-assistant__top {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+}
+
+.du-assistant__count {
+	color: var(--du-muted);
+	margin-bottom: var(--du-1);
+}
+
+.du-assistant__step h1 {
+	margin: 0 0 16px;
+	font-size: 1.6em;
+	line-height: 1.3;
+}
+
+.du-assistant__step h2 {
+	margin: 24px 0 8px;
+	font-size: 1.1em;
+}
+
+.du-assistant__nav {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 28px;
+}
+
+/* Forward comes first in the form, so Enter goes forward; on screen it sits
+   on the right and Back on the left. */
+.du-assistant__nav .du-assistant__forward {
+	order: 2;
+	margin-left: auto;
+}
+
+.du-assistant__nav .du-assistant__back {
+	order: 1;
+}
+
+.du-assistant__when[hidden] {
+	display: none;
+}
+
+/* The list of pages sits in the cards' column, right under the card it
+   belongs to: the column's gap is the room above it, not a margin besides. */
+.du-choices > .du-assistant__when {
+	margin: 0;
+}
+
+.du-assistant__review th[scope="row"] {
+	font-weight: 600;
+}
+
+.du-assistant__left li {
+	margin-bottom: 8px;
+}
+
+.du-assistant-invitation {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border-left: var(--du-1) solid var(--du-accent, #2271b1);
+	background: var(--du-ground);
+}
+
+.du-assistant-button {
+	margin: 12px 0;
+}

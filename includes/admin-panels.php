@@ -283,6 +283,12 @@ function diluxone_users_screen_panels( string $screen, string $title ): void {
 
 	diluxone_users_screen_open( $title, $screen, count( $labels ) > 1 ? $labels : array(), $current );
 
+	// Network Admin's Summary carries the setup assistant's button, as a
+	// site's does (diluxone_users_screen_home()).
+	if ( DILUXONE_USERS_MENU === $screen && 'network' === diluxone_users_admin_context() ) {
+		diluxone_users_assistant_summary();
+	}
+
 	$form    = ! empty( $panel['form'] ) && is_callable( $panel['save'] );
 	$preview = is_callable( $panel['preview'] ) || '' !== $panel['preview_src'];
 

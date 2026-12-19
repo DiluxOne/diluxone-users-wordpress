@@ -28,6 +28,36 @@ function diluxone_users_screen_design(): void {
 /* ── Your brand ────────────────────────────────────────────────────── */
 
 
+/**
+ * The settings an answer to "how does it look" comes to.
+ *
+ * One question, two settings underneath it: whether the stylesheet is loaded,
+ * and where its colours come from. `theme` and `own` both load it, with the
+ * theme's colours or the plugin's own; `site` leaves it off and the colour
+ * answer as it was, so a site that tries "the site writes it" and comes back
+ * finds its colours kept. The accent is one of the palette's, the colour
+ * already stored coming back as it went out, or any colour while any colour
+ * is an answer ('' when none of those).
+ *
+ * Shared by Design › Your brand and the setup assistant.
+ *
+ * @param string $look   'theme', 'own' or 'site'.
+ * @param string $accent The accent asked for, as a hex.
+ * @return array<string, int|string> Setting => value.
+ */
+function diluxone_users_look_values( string $look, string $accent ): array {
+	$values = array();
+
+	if ( 'theme' === $look || 'own' === $look ) {
+		$values['diluxone_users_colors_theme'] = 'theme' === $look ? 1 : 0;
+	}
+
+	$values['diluxone_users_styles']       = 'site' === $look ? 0 : 1;
+	$values['diluxone_users_style_accent'] = diluxone_users_color_answer( $accent, (string) diluxone_users_option( 'diluxone_users_style_accent' ), diluxone_users_accent_palette(), diluxone_users_any_color() );
+
+	return $values;
+}
+
 /** Saves it. */
 function diluxone_users_design_brand_save(): void {
 	check_admin_referer( 'diluxone_users_panel_' . DILUXONE_USERS_DESIGN, 'diluxone_users_panel_nonce' );
@@ -42,20 +72,12 @@ function diluxone_users_design_brand_save(): void {
 	 */
 	$look   = sanitize_key( wp_unslash( $_POST['diluxone_users_look'] ?? '' ) );
 	$accent = isset( $_POST['diluxone_users_style_accent'] ) && is_string( $_POST['diluxone_users_style_accent'] ) ? sanitize_text_field( wp_unslash( $_POST['diluxone_users_style_accent'] ) ) : '';
-	$colors = array();
-
-	if ( 'theme' === $look || 'own' === $look ) {
-		$colors['diluxone_users_colors_theme'] = 'theme' === $look ? 1 : 0;
-	}
+	$colors = diluxone_users_look_values( $look, $accent );
 
 	diluxone_users_save_options(
 		diluxone_users_panel_drawn(
 			DILUXONE_USERS_DESIGN,
 			$colors + array(
-				'diluxone_users_styles'        => 'site' === $look ? 0 : 1,
-				// One of the palette's, the colour already stored coming back as
-				// it went out, or any colour while any colour is an answer.
-				'diluxone_users_style_accent'  => diluxone_users_color_answer( $accent, (string) diluxone_users_option( 'diluxone_users_style_accent' ), diluxone_users_accent_palette(), diluxone_users_any_color() ),
 				'diluxone_users_style_radius'  => sanitize_text_field( wp_unslash( $_POST['diluxone_users_style_radius'] ?? '' ) ),
 				'diluxone_users_style_control' => sanitize_text_field( wp_unslash( $_POST['diluxone_users_style_control'] ?? '' ) ),
 				'diluxone_users_style_border'  => sanitize_text_field( wp_unslash( $_POST['diluxone_users_style_border'] ?? '' ) ),

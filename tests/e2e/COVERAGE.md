@@ -255,6 +255,16 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Status › Lockout | renders (`admin-settings`); what it describes is the escape hatch, covered in `password-login` |
 | Status › Tools › wipe on uninstall | not in a browser: it only takes effect when the plugin is deleted. Integration: `UninstallSiteTest` (single site, ticked and not) |
 | “Create the page”: made, chosen, announced, drawing its form; refused without the nonce | `create-page` |
+| Setup assistant: the invitation and its "Set up Users+" button (the only one while it is there) on Overview with nothing saved, opened on "Keep what the site has", the window filled with a Leave link; dismissed per person, and the standing button back; no invitation once a setting is saved | `admin-assistant` › C1 |
+| Setup assistant: only what the answers ask is on screen (registration's ways, page and role only when open, its page only with the site's form; the list of pages only with "Use a page the site has"; the accents, each with its swatch, only with the plugin's palette); without JavaScript all of it stays and the steps go forward; "Accept and save" where Next is, and the way forward first in the form so Enter never goes Back | `admin-assistant` › Only what the answers so far ask |
+| Setup assistant: a second run starts from what the site has, and an unchanged review writes nothing | `admin-assistant` › C4 |
+| Setup assistant: only the e-mail link offers no wp-login.php, and the sign-in page step is not passed without a page (in the browser and by the server) | `admin-assistant` › C9 |
+| Setup assistant: walking every step and leaving writes no option, user meta, post or table | `admin-assistant-untouched` |
+| Setup assistant: the five presets set what they name and keep every other setting; a chosen sign-in page is kept, never duplicated; "Passwordless with Google and Microsoft" end to end, Google's button once set up | `admin-assistant-presets` |
+| Setup assistant: `done` lists a provider not set up, a draft page, e-mail never tested, each with its link; "Nothing is left to do" | `admin-assistant-done` |
+| Setup assistant: an add-on's step at its position, in the review, saved only on accepting | `admin-assistant-hook` |
+| Setup assistant on a network: Network Admin asks only `providers` (with the network's social-buttons switch, the one thing it saves) and `second-step`, with a link to the hub's; the hub asks only its own steps, never writes the switch (the review says it waits, `done` links to Network Admin) and refuses a registration open only to social buttons that are off; another site has no button and answers 403 | `network/admin-assistant-network` › C7 |
+| Setup assistant: refused without the nonce, without the capability, off the hub; a role not offered never saved | unit: `AssistantSaveTest` |
 | User fields: add, show, delete | `admin-tools` › User fields |
 | User fields › Suggested fields: seeded names only, the rest added from the tab | `coexistence` › A fresh site asks for a name… |
 | The wordpress.org listing screenshots | `listing-screenshots` (`make screenshots`, writes files) |
@@ -682,6 +692,7 @@ its row, and its spec, in the same pull request.
 | admin-post | `diluxone_users_confirm_close` | `specs/account-area` › deleting the account…; `network/account-closing`; `specs/refusals` (every refusal) |
 | admin-post | `diluxone_users_sso_unlink` | `specs/sso` › linking from the account area, and unlinking again; `specs/refusals` (every refusal) |
 | admin-post | `diluxone_users_create_page` | `specs/create-page`; `specs/refusals` (every refusal) |
+| admin-post | `diluxone_users_assistant_dismiss` | `specs/admin-assistant` › C1: dismissing the invitation…; `specs/refusals` (every refusal) |
 | admin-post | `diluxone_users_preview_try` | `specs/preview` › what was chosen, without saving it; `specs/refusals` (every refusal) |
 | admin-post | `diluxone_users_tools` | `specs/admin-tools` › Status › Tools; `network/network-admin`; `specs/refusals` (every refusal) |
 | admin-post | `diluxone_users_mail_test` | `specs/admin-tools` › the test message…; `specs/refusals` (every refusal) |

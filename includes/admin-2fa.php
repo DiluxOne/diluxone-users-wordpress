@@ -77,6 +77,44 @@ function diluxone_users_2fa_methods_offered(): array {
 }
 
 /**
+ * The settings an answer to "when is the second step asked" comes to.
+ *
+ * Shared by Security › Two-step and the setup assistant. The mode is one of
+ * the three the screen offers (anything else is `optional`, as the screen has
+ * it); the methods are the ones offered today, with any stored by something
+ * that is not running now kept — this screen did not draw them, so it cannot
+ * take them away. A mode other than `off` with no method on gets the e-mail
+ * code, the one that needs nothing installed: a step on with no way of
+ * sending the code is a site whose people get as far as the second screen
+ * and no further. (The screen refuses that answer before asking this, and
+ * says why; the assistant, which never asks for the methods, fills it in.)
+ *
+ * @param string             $mode    'off', 'optional' or 'required'.
+ * @param array<int, string> $methods The methods asked for.
+ * @return array{diluxone_users_2fa_mode: string, diluxone_users_2fa_methods: array<int, string>}|false
+ *         False when `required` has nowhere to be answered.
+ */
+function diluxone_users_2fa_values( string $mode, array $methods ) {
+	$offered = array_keys( diluxone_users_2fa_methods_offered() );
+	$mode    = in_array( $mode, array( 'off', 'optional', 'required' ), true ) ? $mode : 'optional';
+	$methods = array_values( array_intersect( array_map( 'strval', $methods ), $offered ) );
+	$kept    = diluxone_users_unknown_entries( (array) diluxone_users_raw_get( 'diluxone_users_2fa_methods', array() ), $offered );
+
+	if ( 'required' === $mode && '' === diluxone_users_2fa_surface() ) {
+		return false;
+	}
+
+	if ( 'off' !== $mode && array() === $methods && in_array( 'email', $offered, true ) ) {
+		$methods[] = 'email';
+	}
+
+	return array(
+		'diluxone_users_2fa_mode'    => $mode,
+		'diluxone_users_2fa_methods' => array_values( array_unique( array_merge( $methods, $kept ) ) ),
+	);
+}
+
+/**
  * Saves it.
  *
  * @return bool False when the second step is on with no way of sending the
@@ -110,10 +148,9 @@ function diluxone_users_2fa_save(): bool {
 	// registered was a method the site said it had.
 	$mode    = in_array( $mode, array( 'off', 'optional', 'required' ), true ) ? $mode : 'optional';
 	$methods = array_values( array_intersect( $methods, array_keys( diluxone_users_2fa_methods_offered() ) ) );
-	// Kept, and kept out of the question below: a method stored by something
-	// that is not running now is not one this screen drew, so it is not one
-	// it can take away — and it sends no code today, so it answers nothing.
-	$kept = diluxone_users_unknown_entries( (array) diluxone_users_raw_get( 'diluxone_users_2fa_methods', array() ), array_keys( diluxone_users_2fa_methods_offered() ) );
+	// A method stored by something that is not running now is kept out of
+	// the question below — it sends no code today, so it answers nothing —
+	// and kept in what is written (diluxone_users_2fa_values()).
 
 	/*
 	 * Off is the one mode where none of them is an answer: nothing is asked,
@@ -145,14 +182,19 @@ function diluxone_users_2fa_save(): bool {
 		return false;
 	}
 
-	$saved = array();
+	$values = diluxone_users_2fa_values( $mode, $methods );
+	$saved  = array();
+
+	if ( false === $values ) {
+		return false;
+	}
 
 	if ( $chose_mode ) {
-		$saved['diluxone_users_2fa_mode'] = $mode;
+		$saved['diluxone_users_2fa_mode'] = $values['diluxone_users_2fa_mode'];
 	}
 
 	if ( $asked_methods ) {
-		$saved['diluxone_users_2fa_methods'] = array_values( array_unique( array_merge( $methods, $kept ) ) );
+		$saved['diluxone_users_2fa_methods'] = $values['diluxone_users_2fa_methods'];
 	}
 
 	diluxone_users_save_options( $saved );
