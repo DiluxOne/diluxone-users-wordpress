@@ -306,9 +306,6 @@ msgstr "Una página propia, en %s."
 msgid "A panel in the page, the way a settings screen looks. It sits quietly inside whatever the theme already draws."
 msgstr "Un panel dentro de la página, como se ve una pantalla de ajustes. Se queda quieta dentro de lo que ya dibuja el tema."
 
-msgid "A panel in the page, with tabs across the top."
-msgstr "Un panel en la página, con pestañas arriba."
-
 msgid "A phone number of the wrong length"
 msgstr "Un teléfono con un número de cifras incorrecto"
 
@@ -1324,9 +1321,6 @@ msgstr "Avisos por correo"
 msgid "Each brand’s colour"
 msgstr "El color de cada marca"
 
-msgid "Each brand’s colour."
-msgstr "El color de cada marca."
-
 msgid "Each language keeps its own wording, and one nobody has touched sends the text the plugin ships. Moving to another one here does not save what is on screen."
 msgstr "Cada idioma guarda su propia redacción, y el que nadie ha tocado envía el texto que trae el plugin. Pasar a otro desde aquí no guarda lo que hay en pantalla."
 
@@ -1760,9 +1754,6 @@ msgstr "Se consulta a Gravatar: un hash de la dirección de correo de cada visit
 
 msgid "Gravatar is not asked: no address is sent anywhere to ask whether there is a picture for it."
 msgstr "No se consulta a Gravatar: ninguna dirección se envía a ningún sitio para preguntar si hay una foto."
-
-msgid "Gravatar, and their initials when there is none, as WordPress does."
-msgstr "Gravatar, y sus iniciales cuando no hay, como hace WordPress."
 
 msgid "Greece"
 msgstr "Grecia"
@@ -4385,9 +4376,6 @@ msgstr "El acabado"
 msgid "The finish of the buttons on the sign-in page."
 msgstr "El acabado de los botones de la página de acceso."
 
-msgid "The first and last name, as the plugin starts with them."
-msgstr "El nombre y los apellidos, tal como los trae el plugin al empezar."
-
 msgid "The first one in the order above"
 msgstr "La primera del orden de arriba"
 
@@ -4413,9 +4401,6 @@ msgstr "El formulario en una caja en el centro de la página. La respuesta segur
 
 msgid "The form takes an address and sends a single-use link. Nothing to remember, and nothing on the site worth stealing."
 msgstr "El formulario toma una dirección y envía un enlace de un solo uso. Nada que recordar, y nada en el sitio que valga la pena robar."
-
-msgid "The form where the theme put it, with nothing around it."
-msgstr "El formulario donde lo puso el tema, sin nada alrededor."
 
 msgid "The form where the theme put it, with nothing around it. For a site that already designed this page."
 msgstr "El formulario donde lo puso el tema, sin nada alrededor. Para un sitio que ya ha diseñado esta página."
@@ -4596,9 +4581,6 @@ msgstr "Los colores propios del plugin"
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "La hoja de estilos del plugin no se carga y el plugin no pinta nada: sus paneles, campos y botones salen sin estilo y los viste la hoja de estilos del sitio. La que más trabajo da, y la única forma de ajustarse a un diseño al milímetro."
-
-msgid "The plugin’s stylesheet, in its own blue."
-msgstr "La hoja de estilos del plugin, en su propio azul."
 
 msgid "The plugin’s stylesheet, in your colour."
 msgstr "La hoja de estilos del plugin, en tu color."
@@ -5476,6 +5458,9 @@ msgstr "Users+ Pro te permite elegir qué color de la paleta de tu tema hace cad
 
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro en estas pantallas"
+
+msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
+msgstr "Users+ Pro pinta el plugin con la paleta que publica tu tema, o con los colores que pinta en el sitio, y sigue al tema en su propio modo oscuro."
 
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "Users+ Pro fija los días entre un cambio y el siguiente: un nombre que cambia cada día no identifica a nadie, y la dirección antigua deja de funcionar cada vez."

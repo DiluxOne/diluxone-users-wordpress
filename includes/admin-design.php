@@ -443,82 +443,58 @@ function diluxone_users_screen_design_summary(): void {
 	diluxone_users_summary_table(
 		array_merge(
 			array(
-				diluxone_users_summary_row(
-					array( 'diluxone_users_styles', 'diluxone_users_style_accent' ),
-					array(
-						'label'  => __( 'Your brand', 'diluxone-users' ),
-						'state'  => $styles ? 'active' : 'off',
-						'word'   => $styles ? $name : __( 'The site’s own', 'diluxone-users' ),
-						'detail' => $styles
-							? esc_html__( 'The plugin’s stylesheet, in your colour.', 'diluxone-users' )
-							: esc_html__( 'No stylesheet of the plugin’s: the theme draws everything.', 'diluxone-users' ),
-						'url'    => $tab( 'brand' ),
-					),
-					esc_html__( 'The plugin’s stylesheet, in its own blue.', 'diluxone-users' )
+				array(
+					'label'  => __( 'Your brand', 'diluxone-users' ),
+					'state'  => $styles ? 'active' : 'off',
+					'word'   => $styles ? $name : __( 'The site’s own', 'diluxone-users' ),
+					'detail' => $styles
+						? esc_html__( 'The plugin’s stylesheet, in your colour.', 'diluxone-users' )
+						: esc_html__( 'No stylesheet of the plugin’s: the theme draws everything.', 'diluxone-users' ),
+					'url'    => $tab( 'brand' ),
 				),
-				diluxone_users_summary_row(
-					'diluxone_users_login_template',
-					array(
-						'label'  => __( 'The sign-in page', 'diluxone-users' ),
-						'state'  => 'active',
-						'word'   => (string) ( diluxone_users_login_templates()[ $login ]['label'] ?? $login ),
-						'detail' => esc_html( (string) ( diluxone_users_login_templates()[ $login ]['help'] ?? '' ) ),
-						'url'    => $tab( 'login' ),
-					),
-					esc_html__( 'The form where the theme put it, with nothing around it.', 'diluxone-users' )
+				array(
+					'label'  => __( 'The sign-in page', 'diluxone-users' ),
+					'state'  => 'active',
+					'word'   => (string) ( diluxone_users_login_templates()[ $login ]['label'] ?? $login ),
+					'detail' => esc_html( (string) ( diluxone_users_login_templates()[ $login ]['help'] ?? '' ) ),
+					'url'    => $tab( 'login' ),
 				),
-				diluxone_users_summary_row(
-					array( 'diluxone_users_account_template', 'diluxone_users_account_layout' ),
-					array(
-						'label'  => __( 'Account area', 'diluxone-users' ),
-						'state'  => 'active',
-						'word'   => (string) ( diluxone_users_account_templates()[ $account ]['label'] ?? $account ),
-						'detail' => esc_html( (string) ( diluxone_users_account_layouts()[ diluxone_users_account_layout() ] ?? '' ) ),
-						'url'    => $tab( 'account' ),
-					),
-					esc_html__( 'A panel in the page, with tabs across the top.', 'diluxone-users' )
+				array(
+					'label'  => __( 'Account area', 'diluxone-users' ),
+					'state'  => 'active',
+					'word'   => (string) ( diluxone_users_account_templates()[ $account ]['label'] ?? $account ),
+					'detail' => esc_html( (string) ( diluxone_users_account_layouts()[ diluxone_users_account_layout() ] ?? '' ) ),
+					'url'    => $tab( 'account' ),
 				),
-				diluxone_users_summary_row(
-					'diluxone_users_sso_button_skin',
-					array(
-						'label'  => __( 'Social login', 'diluxone-users' ),
-						'state'  => 'active',
-						'word'   => (string) ( $skins[ $skin ] ?? $skins['brand'] ),
-						'detail' => esc_html__( 'The finish of the buttons on the sign-in page.', 'diluxone-users' ),
-						'url'    => $tab( 'social' ),
-					),
-					esc_html__( 'Each brand’s colour.', 'diluxone-users' )
+				array(
+					'label'  => __( 'Social login', 'diluxone-users' ),
+					'state'  => 'active',
+					'word'   => (string) ( $skins[ $skin ] ?? $skins['brand'] ),
+					'detail' => esc_html__( 'The finish of the buttons on the sign-in page.', 'diluxone-users' ),
+					'url'    => $tab( 'social' ),
 				),
-				diluxone_users_summary_row(
-					array( 'diluxone_users_avatar_upload', 'diluxone_users_avatar_gravatar', 'diluxone_users_avatar_initials' ),
-					array(
-						'label'  => __( 'Profile photo', 'diluxone-users' ),
-						'state'  => array() !== $sources ? 'active' : 'off',
-						'detail' => array() !== $sources
-							? esc_html(
-								sprintf(
-									/* translators: %s: where the photo comes from, comma separated */
-									__( 'From %s.', 'diluxone-users' ),
-									implode( ', ', $sources )
-								)
+				array(
+					'label'  => __( 'Profile photo', 'diluxone-users' ),
+					'state'  => array() !== $sources ? 'active' : 'off',
+					'detail' => array() !== $sources
+						? esc_html(
+							sprintf(
+								/* translators: %s: where the photo comes from, comma separated */
+								__( 'From %s.', 'diluxone-users' ),
+								implode( ', ', $sources )
 							)
-							: esc_html__( 'WordPress’s own picture, as it has it.', 'diluxone-users' ),
-						'url'    => $tab( 'photo' ),
-					),
-					esc_html__( 'Gravatar, and their initials when there is none, as WordPress does.', 'diluxone-users' )
+						)
+						: esc_html__( 'WordPress’s own picture, as it has it.', 'diluxone-users' ),
+					'url'    => $tab( 'photo' ),
 				),
-				diluxone_users_summary_row(
-					'diluxone_users_wp_login_brand',
-					array(
-						'label'  => 'wp-login.php',
-						'state'  => $wp_brand ? 'active' : 'off',
-						'word'   => $wp_brand ? __( 'Your brand', 'diluxone-users' ) : __( 'As WordPress ships it', 'diluxone-users' ),
-						'detail' => $wp_brand
-							? esc_html__( 'WordPress’s own sign-in screen carries your mark and your colour.', 'diluxone-users' )
-							: esc_html__( 'WordPress’s own sign-in screen keeps its look.', 'diluxone-users' ),
-						'url'    => $tab( 'wp' ),
-					),
-					esc_html__( 'WordPress’s own sign-in screen keeps its look.', 'diluxone-users' )
+				array(
+					'label'  => 'wp-login.php',
+					'state'  => $wp_brand ? 'active' : 'off',
+					'word'   => $wp_brand ? __( 'Your brand', 'diluxone-users' ) : __( 'As WordPress ships it', 'diluxone-users' ),
+					'detail' => $wp_brand
+						? esc_html__( 'WordPress’s own sign-in screen carries your mark and your colour.', 'diluxone-users' )
+						: esc_html__( 'WordPress’s own sign-in screen keeps its look.', 'diluxone-users' ),
+					'url'    => $tab( 'wp' ),
 				),
 			),
 			diluxone_users_summary_pro_rows(

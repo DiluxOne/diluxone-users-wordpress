@@ -306,9 +306,6 @@ msgstr "Una pagina a sé, su %s."
 msgid "A panel in the page, the way a settings screen looks. It sits quietly inside whatever the theme already draws."
 msgstr "Un pannello dentro la pagina, come appare una schermata di impostazioni. Sta tranquilla dentro a ciò che il tema già disegna."
 
-msgid "A panel in the page, with tabs across the top."
-msgstr "Un pannello nella pagina, con le schede in alto."
-
 msgid "A phone number of the wrong length"
 msgstr "Un numero di telefono della lunghezza sbagliata"
 
@@ -1324,9 +1321,6 @@ msgstr "Avvisi via e-mail"
 msgid "Each brand’s colour"
 msgstr "Il colore di ogni marchio"
 
-msgid "Each brand’s colour."
-msgstr "Il colore di ogni marchio."
-
 msgid "Each language keeps its own wording, and one nobody has touched sends the text the plugin ships. Moving to another one here does not save what is on screen."
 msgstr "Ogni lingua tiene la sua formulazione, e quella che nessuno ha toccato manda il testo che il plugin porta con sé. Passare a un’altra da qui non salva quello che c’è sullo schermo."
 
@@ -1760,9 +1754,6 @@ msgstr "Gravatar viene interrogato: un hash dell’indirizzo e-mail di ogni visi
 
 msgid "Gravatar is not asked: no address is sent anywhere to ask whether there is a picture for it."
 msgstr "Gravatar non viene interrogato: nessun indirizzo è inviato da nessuna parte per chiedere se c’è una foto."
-
-msgid "Gravatar, and their initials when there is none, as WordPress does."
-msgstr "Gravatar, e le loro iniziali quando non c’è, come fa WordPress."
 
 msgid "Greece"
 msgstr "Grecia"
@@ -4385,9 +4376,6 @@ msgstr "La finitura"
 msgid "The finish of the buttons on the sign-in page."
 msgstr "La finitura dei pulsanti nella pagina di accesso."
 
-msgid "The first and last name, as the plugin starts with them."
-msgstr "Il nome e il cognome, così come il plugin parte con loro."
-
 msgid "The first one in the order above"
 msgstr "Il primo nell’ordine qui sopra"
 
@@ -4413,9 +4401,6 @@ msgstr "Il modulo in un riquadro al centro della pagina. La risposta sicura quan
 
 msgid "The form takes an address and sends a single-use link. Nothing to remember, and nothing on the site worth stealing."
 msgstr "Il modulo prende un indirizzo e manda un link usa e getta. Niente da ricordare, e sul sito niente che valga la pena rubare."
-
-msgid "The form where the theme put it, with nothing around it."
-msgstr "Il modulo dove l’ha messo il tema, senza niente intorno."
 
 msgid "The form where the theme put it, with nothing around it. For a site that already designed this page."
 msgstr "Il modulo dove lo ha messo il tema, senza nulla attorno. Per un sito che questa pagina l'ha già disegnata."
@@ -4596,9 +4581,6 @@ msgstr "I colori propri del plugin"
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "Il foglio di stile del plugin non viene caricato e il plugin non colora nulla: i suoi pannelli, campi e pulsanti escono spogli e il foglio di stile del sito li veste. Il lavoro maggiore, e l’unico modo per seguire esattamente un design."
-
-msgid "The plugin’s stylesheet, in its own blue."
-msgstr "Il foglio di stile del plugin, nel suo blu."
 
 msgid "The plugin’s stylesheet, in your colour."
 msgstr "Il foglio di stile del plugin, nel tuo colore."
@@ -5476,6 +5458,9 @@ msgstr "Users+ Pro ti lascia scegliere quale colore della tavolozza del tuo tema
 
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro in queste schermate"
+
+msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
+msgstr "Users+ Pro colora il plugin con la palette che il tuo tema pubblica, o con i colori che applica al sito, e segue il tema nella sua modalità scura."
 
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "Users+ Pro fissa i giorni tra una modifica e la successiva: un nome che cambia ogni giorno non identifica nessuno, e il vecchio indirizzo smette di funzionare ogni volta."

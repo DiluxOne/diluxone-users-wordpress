@@ -95,8 +95,9 @@ add_action( 'diluxone_users_register_panels', 'diluxone_users_social_panels' );
  *
  * A network's own state is never undecided: no app is a state of its own,
  * Pending, with what is missing beside it. The rules are settings, and read
- * Not configured until somebody decides them. Whether a network creates the
- * account is the hub's, so in Network Admin it is left to the hub's screens.
+ * their effective value, saved or not: a rule nobody saved is its default.
+ * Whether a network creates the account is the hub's, so in Network Admin it
+ * is left to the hub's screens.
  */
 function diluxone_users_screen_social_summary(): void {
 	$rules = diluxone_users_admin_url( 'diluxone-users-social', array( 'tab' => 'general' ) );
@@ -117,47 +118,35 @@ function diluxone_users_screen_social_summary(): void {
 
 	if ( diluxone_users_admin_owns( 'hub' ) ) {
 		$creates = (bool) diluxone_users_option( 'diluxone_users_sso_register' );
-		$rows[]  = diluxone_users_summary_row(
-			'diluxone_users_sso_register',
-			array(
-				'label'  => __( 'Creating accounts', 'diluxone-users' ),
-				'state'  => $creates ? 'active' : 'off',
-				'detail' => $creates
-					? esc_html__( 'Signing in with a social account creates the account when there is none.', 'diluxone-users' )
-					: esc_html__( 'A social account only signs in people who already have one here.', 'diluxone-users' ),
-				'url'    => diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'who' ) ),
-			),
-			esc_html__( 'A social account only signs in people who already have one here.', 'diluxone-users' )
+		$rows[]  = array(
+			'label'  => __( 'Creating accounts', 'diluxone-users' ),
+			'state'  => $creates ? 'active' : 'off',
+			'detail' => $creates
+				? esc_html__( 'Signing in with a social account creates the account when there is none.', 'diluxone-users' )
+				: esc_html__( 'A social account only signs in people who already have one here.', 'diluxone-users' ),
+			'url'    => diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'who' ) ),
 		);
 	}
 
 	$links  = (bool) diluxone_users_option( 'diluxone_users_sso_link_by_email' );
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_sso_link_by_email',
-		array(
-			'label'  => __( 'An e-mail already registered', 'diluxone-users' ),
-			'state'  => $links ? 'active' : 'off',
-			'word'   => $links ? __( 'Linked', 'diluxone-users' ) : __( 'Kept out', 'diluxone-users' ),
-			'detail' => $links
-				? esc_html__( 'The network is added to the account that has that address.', 'diluxone-users' )
-				: esc_html__( 'Someone whose e-mail is already registered cannot get in with a network.', 'diluxone-users' ),
-			'url'    => $rules,
-		),
-		esc_html__( 'The network is added to the account that has that address.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'An e-mail already registered', 'diluxone-users' ),
+		'state'  => $links ? 'active' : 'off',
+		'word'   => $links ? __( 'Linked', 'diluxone-users' ) : __( 'Kept out', 'diluxone-users' ),
+		'detail' => $links
+			? esc_html__( 'The network is added to the account that has that address.', 'diluxone-users' )
+			: esc_html__( 'Someone whose e-mail is already registered cannot get in with a network.', 'diluxone-users' ),
+		'url'    => $rules,
 	);
 
 	$verified = (bool) diluxone_users_option( 'diluxone_users_sso_verified_only' );
-	$rows[]   = diluxone_users_summary_row(
-		'diluxone_users_sso_verified_only',
-		array(
-			'label'  => __( 'Only verified addresses', 'diluxone-users' ),
-			'state'  => $verified ? 'active' : 'off',
-			'detail' => $verified
-				? esc_html__( 'An address the provider does not vouch for is confirmed by mail first.', 'diluxone-users' )
-				: esc_html__( 'An address the provider does not vouch for can create an account straight away.', 'diluxone-users' ),
-			'url'    => $rules,
-		),
-		esc_html__( 'An address the provider does not vouch for is confirmed by mail first.', 'diluxone-users' )
+	$rows[]   = array(
+		'label'  => __( 'Only verified addresses', 'diluxone-users' ),
+		'state'  => $verified ? 'active' : 'off',
+		'detail' => $verified
+			? esc_html__( 'An address the provider does not vouch for is confirmed by mail first.', 'diluxone-users' )
+			: esc_html__( 'An address the provider does not vouch for can create an account straight away.', 'diluxone-users' ),
+		'url'    => $rules,
 	);
 
 	diluxone_users_summary_table(

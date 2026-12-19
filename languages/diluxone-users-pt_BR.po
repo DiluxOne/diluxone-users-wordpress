@@ -306,9 +306,6 @@ msgstr "Uma página própria, em %s."
 msgid "A panel in the page, the way a settings screen looks. It sits quietly inside whatever the theme already draws."
 msgstr "Um painel dentro da página, do jeito que uma tela de configurações se parece. Fica quieta dentro do que o tema já desenha."
 
-msgid "A panel in the page, with tabs across the top."
-msgstr "Um painel dentro da página, com abas no topo."
-
 msgid "A phone number of the wrong length"
 msgstr "Um telefone com o número de dígitos errado"
 
@@ -1324,9 +1321,6 @@ msgstr "Avisos por e-mail"
 msgid "Each brand’s colour"
 msgstr "A cor de cada marca"
 
-msgid "Each brand’s colour."
-msgstr "A cor de cada marca."
-
 msgid "Each language keeps its own wording, and one nobody has touched sends the text the plugin ships. Moving to another one here does not save what is on screen."
 msgstr "Cada idioma guarda a própria redação, e o que ninguém tocou envia o texto que o plugin traz. Passar para outro daqui não salva o que está na tela."
 
@@ -1760,9 +1754,6 @@ msgstr "O Gravatar é consultado: um hash do endereço de e-mail de cada visitan
 
 msgid "Gravatar is not asked: no address is sent anywhere to ask whether there is a picture for it."
 msgstr "O Gravatar não é consultado: nenhum endereço é enviado a lugar nenhum para perguntar se há uma foto."
-
-msgid "Gravatar, and their initials when there is none, as WordPress does."
-msgstr "Gravatar, e as iniciais quando não houver nenhuma, como faz o WordPress."
 
 msgid "Greece"
 msgstr "Grécia"
@@ -4385,9 +4376,6 @@ msgstr "O acabamento"
 msgid "The finish of the buttons on the sign-in page."
 msgstr "O acabamento dos botões na página de acesso."
 
-msgid "The first and last name, as the plugin starts with them."
-msgstr "O nome e o sobrenome, como o plugin começa."
-
 msgid "The first one in the order above"
 msgstr "A primeira da ordem acima"
 
@@ -4413,9 +4401,6 @@ msgstr "O formulário numa caixa no meio da página. A resposta segura quando n�
 
 msgid "The form takes an address and sends a single-use link. Nothing to remember, and nothing on the site worth stealing."
 msgstr "O formulário pega um endereço e envia um link de uso único. Nada para lembrar, e nada no site que valha a pena roubar."
-
-msgid "The form where the theme put it, with nothing around it."
-msgstr "O formulário onde o tema o colocou, sem nada em volta."
 
 msgid "The form where the theme put it, with nothing around it. For a site that already designed this page."
 msgstr "O formulário onde o tema colocou, sem nada em volta. Para um site que já desenhou esta página."
@@ -4596,9 +4581,6 @@ msgstr "As cores próprias do plugin"
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "A folha de estilo do plugin não é carregada e o plugin não pinta nada: seus painéis, campos e botões saem crus e a folha de estilo do site os veste. O que dá mais trabalho, e a única forma de seguir um design à risca."
-
-msgid "The plugin’s stylesheet, in its own blue."
-msgstr "A folha de estilos do plugin, no azul dele."
 
 msgid "The plugin’s stylesheet, in your colour."
 msgstr "A folha de estilos do plugin, na sua cor."
@@ -5476,6 +5458,9 @@ msgstr "O Users+ Pro deixa você escolher qual cor da paleta do seu tema faz cad
 
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro nestas telas"
+
+msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
+msgstr "O Users+ Pro pinta o plugin com a paleta que seu tema publica, ou com as cores que ele pinta no site, e segue o tema no próprio modo escuro."
 
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "O Users+ Pro define os dias entre uma mudança e a seguinte: um nome que muda todo dia não identifica ninguém, e o endereço antigo deixa de funcionar a cada vez."

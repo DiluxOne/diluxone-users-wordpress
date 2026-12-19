@@ -303,9 +303,6 @@ msgstr ""
 msgid "A panel in the page, the way a settings screen looks. It sits quietly inside whatever the theme already draws."
 msgstr ""
 
-msgid "A panel in the page, with tabs across the top."
-msgstr ""
-
 msgid "A phone number of the wrong length"
 msgstr ""
 
@@ -1312,9 +1309,6 @@ msgstr ""
 msgid "Each brand’s colour"
 msgstr ""
 
-msgid "Each brand’s colour."
-msgstr ""
-
 msgid "Each language keeps its own wording, and one nobody has touched sends the text the plugin ships. Moving to another one here does not save what is on screen."
 msgstr ""
 
@@ -1747,9 +1741,6 @@ msgid "Gravatar is asked: a hash of every visitor’s e-mail address is sent to 
 msgstr ""
 
 msgid "Gravatar is not asked: no address is sent anywhere to ask whether there is a picture for it."
-msgstr ""
-
-msgid "Gravatar, and their initials when there is none, as WordPress does."
 msgstr ""
 
 msgid "Greece"
@@ -4352,9 +4343,6 @@ msgstr ""
 msgid "The finish of the buttons on the sign-in page."
 msgstr ""
 
-msgid "The first and last name, as the plugin starts with them."
-msgstr ""
-
 msgid "The first one in the order above"
 msgstr ""
 
@@ -4379,9 +4367,6 @@ msgid "The form in a box in the middle of the page. The safe answer when there i
 msgstr ""
 
 msgid "The form takes an address and sends a single-use link. Nothing to remember, and nothing on the site worth stealing."
-msgstr ""
-
-msgid "The form where the theme put it, with nothing around it."
 msgstr ""
 
 msgid "The form where the theme put it, with nothing around it. For a site that already designed this page."
@@ -4562,9 +4547,6 @@ msgid "The plugin’s own colours"
 msgstr ""
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
-msgstr ""
-
-msgid "The plugin’s stylesheet, in its own blue."
 msgstr ""
 
 msgid "The plugin’s stylesheet, in your colour."
@@ -5432,6 +5414,9 @@ msgid "Users+ Pro lets you choose which colour of your theme’s palette plays e
 msgstr ""
 
 msgid "Users+ Pro on these screens"
+msgstr ""
+
+msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
 msgstr ""
 
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."

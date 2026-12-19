@@ -385,24 +385,20 @@ function diluxone_users_screen_fields_summary(): void {
 
 	diluxone_users_intro( __( 'The questions an account answers and who is asked them, read from the settings the other tabs write. Nothing is edited here.', 'diluxone-users' ) );
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_fields',
-		array(
-			'label'  => __( 'The fields', 'diluxone-users' ),
-			'state'  => array() !== $active ? 'active' : 'off',
-			'word'   => (string) count( $active ),
-			'detail' => esc_html(
-				sprintf(
-					/* translators: 1: fields shown, 2: of them required, 3: fields hidden */
-					__( '%1$d shown, %2$d of them required; %3$d hidden.', 'diluxone-users' ),
-					count( $active ),
-					count( $required ),
-					count( $fields ) - count( $active )
-				)
-			),
-			'url'    => $tab( 'list' ),
+	$rows[] = array(
+		'label'  => __( 'The fields', 'diluxone-users' ),
+		'state'  => array() !== $active ? 'active' : 'off',
+		'word'   => (string) count( $active ),
+		'detail' => esc_html(
+			sprintf(
+				/* translators: 1: fields shown, 2: of them required, 3: fields hidden */
+				__( '%1$d shown, %2$d of them required; %3$d hidden.', 'diluxone-users' ),
+				count( $active ),
+				count( $required ),
+				count( $fields ) - count( $active )
+			)
 		),
-		esc_html__( 'The first and last name, as the plugin starts with them.', 'diluxone-users' )
+		'url'    => $tab( 'list' ),
 	);
 
 	if ( diluxone_users_admin_owns( 'hub' ) ) {
