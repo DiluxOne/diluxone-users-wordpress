@@ -192,4 +192,68 @@ class ReadmeListingTest extends TestCase {
 		$this->assertStringContainsString( '.wordpress-org/screenshot-1..14.png', $makefile );
 		$this->assertStringContainsString( '## Retake the 14 listing screenshots', $makefile );
 	}
+
+	/**
+	 * Runs git in the plugin's checkout; null when it fails.
+	 *
+	 * @return list<string>|null
+	 */
+	private static function git( string $args ): ?array {
+		exec( 'git -C ' . escapeshellarg( DILUXONE_USERS_DIR ) . ' ' . $args . ' 2>/dev/null', $out, $code );
+
+		return 0 === $code ? array_values( array_filter( array_map( 'trim', $out ), static fn ( string $line ): bool => '' !== $line ) ) : null;
+	}
+
+	/**
+	 * The files of the change that retook the listing and added picture 14
+	 * (#327): while it is a pull request, everything its branch changed since
+	 * main; once squash-merged, the one commit that added screenshot-14.png.
+	 *
+	 * @return list<string>|null Null when this checkout cannot tell (no git, a shallow clone, no main).
+	 */
+	private static function listing_change_files(): ?array {
+		if ( array( 'false' ) !== self::git( 'rev-parse --is-shallow-repository' ) ) {
+			return null;
+		}
+
+		$main = null;
+		foreach ( array( 'origin/main', 'main' ) as $ref ) {
+			if ( null !== self::git( 'rev-parse --verify --quiet ' . escapeshellarg( $ref . '^{commit}' ) ) ) {
+				$main = $ref;
+				break;
+			}
+		}
+
+		$added = self::git( 'log --diff-filter=A --format=%H -- .wordpress-org/screenshot-14.png' );
+		if ( null === $main || null === $added || array() === $added ) {
+			return null;
+		}
+
+		$commit = (string) end( $added );
+		if ( null !== self::git( 'merge-base --is-ancestor ' . escapeshellarg( $commit ) . ' ' . escapeshellarg( $main ) ) ) {
+			return self::git( 'diff-tree --no-commit-id --name-only -r ' . escapeshellarg( $commit ) );
+		}
+
+		$base = self::git( 'merge-base HEAD ' . escapeshellarg( $main ) );
+
+		return null === $base ? null : self::git( 'diff --name-only ' . escapeshellarg( $base[0] ) . ' HEAD' );
+	}
+
+	/**
+	 * Retaking the listing changes nothing a site runs: the pull request's
+	 * files are tests, pictures, the readme's captions, the Makefile and docs,
+	 * and none is under includes/, assets/ or languages/ (#327, C4).
+	 */
+	public function test_c4_retaking_the_listing_changes_nothing_of_the_plugin_itself(): void {
+		$files = self::listing_change_files();
+
+		if ( null === $files ) {
+			$this->markTestSkipped( 'This checkout has no full git history and main to list the change\'s files from.' );
+		}
+
+		$this->assertContains( '.wordpress-org/screenshot-14.png', $files );
+
+		$plugin_files = array_values( array_filter( $files, static fn ( string $file ): bool => 1 === preg_match( '#^(includes|assets|languages)/#', $file ) ) );
+		$this->assertSame( array(), $plugin_files );
+	}
 }
