@@ -1416,6 +1416,108 @@ well.
   about a person is erased only when it is on this list. WordPress's own keys
   are never erased, whatever the list says.
 
+## The setup assistant
+
+Users+ › Overview's "Set up Users+" opens an assistant that asks, one step
+at a time, what the settings screens ask, and writes nothing until its
+review is accepted. Its steps, in order: `start` (the preset, position 10),
+`ways` (20), `providers` (30, only while the social buttons are on),
+`registration` (40), `signin-page` (50), `account` (60), `second-step` (70)
+and `look` (80), then the review and `done`, which always close it and are
+not steps of the list.
+
+`diluxone_users_assistant_steps` (filter) receives and returns the steps by
+id. A step is an array:
+
+- `title` (string), `position` (number; the plugin's are 10, 20, 30…) and
+  `scope` (`network`, `hub` or `site`): on a network a step runs only where
+  its scope is set from, as a settings tab does — a `network` step in Network
+  Admin, a `hub` step on the hub — and on a single site every step runs.
+- `current(): array` — the step's answers as the site has them now (read the
+  effective values, `diluxone_users_option()`), so a second run starts from
+  what the first left.
+- `sanitize( array $posted ): array` — the step's answers from what came back
+  in the form. It runs on every request, and again before the save: it is the
+  only thing between what a browser sends and what `save` writes, so limit
+  every answer to the ones the step offers. It must accept its own output.
+- `render( array $values )` — the step's cards. `$values` is every step's
+  answers by step id; name your fields
+  `diluxone_users_assistant[<step id>][<key>]`.
+- `review( array $values ): array` — the review's lines, each
+  `array( 'label' => …, 'now' => …, 'new' => … )` in words (and optionally
+  `key`); a line whose `now` and `new` are the same is not shown.
+- `save( array $values ): void` — runs only when the review is accepted, in
+  position order, after the nonce, the capability and the place were checked.
+  Write only what changes.
+- Optional: `pending( array $values ): array` (items for `done`, each
+  `array( 'label' => …, 'url' => … )`), `shown( array $values ): bool`
+  (whether the step is asked, given the other answers) and
+  `complaint( array $values ): string` (why the step cannot be passed yet;
+  `''` when it can — Next stays on the step and says it).
+
+A step missing any of the required keys, or with a scope that is not one of
+the three, is left out.
+
+```php
+add_filter(
+	'diluxone_users_assistant_steps',
+	static function ( array $steps ): array {
+		$steps['my-newsletter'] = array(
+			'title'    => __( 'A newsletter on sign-up', 'my-addon' ),
+			'position' => 45, // After registration (40), before the sign-in page (50).
+			'scope'    => 'hub',
+			'current'  => static fn(): array => array( 'on' => (int) get_option( 'my_addon_newsletter' ) ),
+			'sanitize' => static fn( array $posted ): array => array( 'on' => empty( $posted['on'] ) ? 0 : 1 ),
+			'render'   => static function ( array $values ): void {
+				printf(
+					'<label><input type="checkbox" name="diluxone_users_assistant[my-newsletter][on]" value="1"%s> %s</label>',
+					checked( 1, $values['my-newsletter']['on'], false ),
+					esc_html__( 'Offer the newsletter on the registration form', 'my-addon' )
+				);
+			},
+			'review'   => static fn( array $values ): array => array(
+				array(
+					'label' => __( 'Newsletter on sign-up', 'my-addon' ),
+					'now'   => get_option( 'my_addon_newsletter' ) ? __( 'On', 'my-addon' ) : __( 'Off', 'my-addon' ),
+					'new'   => $values['my-newsletter']['on'] ? __( 'On', 'my-addon' ) : __( 'Off', 'my-addon' ),
+				),
+			),
+			'save'     => static function ( array $values ): void {
+				update_option( 'my_addon_newsletter', (int) $values['my-newsletter']['on'] );
+			},
+		);
+
+		return $steps;
+	}
+);
+```
+
+`diluxone_users_assistant_presets` (filter) receives and returns the presets
+of the first step by id: `keep`, `wordpress`, `passwordless`,
+`passwordless-social` and `members`. Each is `label`, `description` and
+`values` — the answers it fills in, by step id and then by the step's own
+keys, run through the step's `sanitize` over what the site has. A preset only
+fills in: every step can still be changed before the review, and a setting it
+does not name keeps the site's value. Add a preset of your own, or fill in
+your step in one of the plugin's:
+
+```php
+add_filter(
+	'diluxone_users_assistant_presets',
+	static function ( array $presets ): array {
+		$presets['members']['values']['my-newsletter'] = array( 'on' => 1 );
+
+		return $presets;
+	}
+);
+```
+
+The rules the plugin's own steps save with are the screens' own, and an
+add-on may call them too: `diluxone_users_login_ways_values()`,
+`diluxone_users_register_values()`, `diluxone_users_2fa_values()`,
+`diluxone_users_look_values()` and `diluxone_users_create_page_for()` (a page
+already chosen is returned, never duplicated).
+
 ## Functions an add-on may call
 
 The hooks above are the way in; these are the functions an add-on calls once it is in. They are public API like the hooks: their names and signatures stay, and a change to one is a breaking change of the plugin. Anything else in `includes/` is the plugin's own and may change in any version.
