@@ -3,7 +3,7 @@ import { test, expect } from '../support/fixtures';
 import { freshEmail } from '../support/api';
 import { adminUrl } from '../support/ui';
 import { devWp } from '../support/admin-ops';
-import { nextendDrop, nextendTable } from '../support/nextend';
+import { nextendDrop, nextendRows, nextendTable, userMeta } from '../support/nextend';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -27,8 +27,10 @@ test.describe('Move from Nextend Social Login', () => {
 	const ada = freshEmail('nextend-ada');
 	const grace = freshEmail('nextend-grace');
 
+	let ids: Record<string, number> = {};
+
 	test.beforeEach(() => {
-		nextendTable(devWp, [
+		ids = nextendTable(devWp, [
 			{ email: ada, type: 'google', identifier: 'g-ada-e2e' },
 			{ email: grace, type: 'google', identifier: 'g-grace-e2e' },
 			{ email: ada, type: 'linkedin', identifier: 'li-ada-e2e' },
@@ -54,6 +56,27 @@ test.describe('Move from Nextend Social Login', () => {
 		expect(await row(page, 'microsoft')).toBe('Microsoft 1 1 Work from the first sign-in');
 		await expect(page.getByRole('button', { name: 'Try it without changing anything' })).toBeVisible();
 		await expect(page.getByLabel('Bring the client IDs and secrets')).toBeChecked();
+	});
+
+	test('“Move” writes each Google and LinkedIn link as a link, each Microsoft one as a legacy one, and leaves Nextend’s table as it was', async ({ page }) => {
+		const rows = nextendRows(devWp);
+
+		await page.goto(TOOLS);
+		const box = page.locator('#diluxone-users-nextend');
+		await box.getByLabel('Bring the client IDs and secrets').uncheck();
+		await box.getByLabel(/Link accounts by email/).uncheck();
+		await box.getByRole('button', { name: 'Move', exact: true }).click();
+
+		const result = box.locator('.du-nextend__result');
+		await expect(result).toBeVisible();
+		await expect(result.locator('tr[data-provider="google"] td[data-reason="moved"]')).toHaveText('2');
+
+		expect(userMeta(devWp, ids[ada], 'diluxone_users_sso_google')).toBe('g-ada-e2e');
+		expect(userMeta(devWp, ids[grace], 'diluxone_users_sso_google')).toBe('g-grace-e2e');
+		expect(userMeta(devWp, ids[ada], 'diluxone_users_sso_linkedin')).toBe('li-ada-e2e');
+		expect(userMeta(devWp, ids[grace], 'diluxone_users_sso_legacy_microsoft')).toBe('ms-grace-e2e');
+		expect(userMeta(devWp, ids[grace], 'diluxone_users_sso_microsoft')).toBe('');
+		expect(nextendRows(devWp), 'Nextend’s table as it was').toBe(rows);
 	});
 
 	test('with the table gone, neither the notice nor the box is drawn', async ({ page }) => {

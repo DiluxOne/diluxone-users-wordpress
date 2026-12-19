@@ -129,4 +129,41 @@ class MigrateNextendTest extends IntegrationTestCase {
 		$this->assertSame( $real, $dry );
 		$this->assertSame( 1, $dry['taken'] );
 	}
+
+	/* ── C3: moving writes each link where it belongs ────────────────── */
+
+	public function test_moving_writes_final_links_and_keeps_microsoft_s_as_legacy_leaving_nextend_alone(): void {
+		$this->a_site_from_nextend();
+		NextendFixture::option( 'nextend_social_login', serialize( array( 'allow_register' => 1 ) ) );
+
+		$rows    = NextendFixture::rows();
+		$options = NextendFixture::options();
+
+		$run = diluxone_users_nextend_run( false, false, false );
+
+		$this->assertSame( $this->id( 'g-ada' ), get_user_meta( $this->people['ada'], 'diluxone_users_sso_google', true ) );
+		$this->assertSame( $this->id( 'g-grace' ), get_user_meta( $this->people['grace'], 'diluxone_users_sso_google', true ) );
+		$this->assertSame( $this->id( 'li-ada' ), get_user_meta( $this->people['ada'], 'diluxone_users_sso_linkedin', true ) );
+		$this->assertSame( $this->id( 'ms-grace' ), get_user_meta( $this->people['grace'], 'diluxone_users_sso_legacy_microsoft', true ) );
+		$this->assertSame( '', get_user_meta( $this->people['grace'], 'diluxone_users_sso_microsoft', true ), 'Nextend’s Microsoft id is not a sub: never a link that signs in' );
+
+		$this->assertSame( $this->people['ada'], diluxone_users_sso_owner( 'google', $this->id( 'g-ada' ) ), 'a Google link the sign-in finds' );
+		$this->assertSame( 4, diluxone_users_nextend_totals( $run )['moved'] );
+
+		$this->assertSame( $rows, NextendFixture::rows(), 'Nextend’s table unchanged' );
+		$this->assertSame( $options, NextendFixture::options(), 'Nextend’s options unchanged' );
+	}
+
+	public function test_a_provider_users_plus_does_not_know_is_kept_as_legacy(): void {
+		NextendFixture::create();
+		$user = $this->make_user();
+		NextendFixture::link( $user, 'paypal', $this->id( 'pp' ) );
+		NextendFixture::link( $user, 'legacy_x', $this->id( 'odd' ) );
+
+		$run = diluxone_users_nextend_run( false, false, false );
+
+		$this->assertSame( $this->id( 'pp' ), get_user_meta( $user, 'diluxone_users_sso_legacy_paypal', true ) );
+		$this->assertSame( '', get_user_meta( $user, 'diluxone_users_sso_paypal', true ) );
+		$this->assertSame( 1, diluxone_users_nextend_totals( $run )['invalid'], 'a type that would read as a legacy key is not written' );
+	}
 }
