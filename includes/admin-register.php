@@ -351,6 +351,73 @@ function diluxone_users_register_roles(): array {
 }
 
 /**
+ * The settings an answer to "who can create an account" comes to.
+ *
+ * Shared by the Registration screen and the setup assistant, so the rules are
+ * written once:
+ *
+ * - Open with no door is not an answer: false, and nothing is to be written.
+ * - Nobody registering themselves is every door shut, and it is written as
+ *   such: a door left open under an answer that says it is not is how the
+ *   site and the screen come to disagree.
+ * - A role that diluxone_users_register_roles() does not offer is not a role
+ *   this setting takes. It falls back to what is saved, and to subscriber if
+ *   that is gone too, rather than to whatever arrived: what is posted decides
+ *   what a stranger becomes.
+ * - WordPress's own form is WordPress's own switch — the same one as Settings
+ *   → General → "Anyone can register" — so it comes back as
+ *   `users_can_register`, for the caller to write there and not among the
+ *   plugin's settings. Closing registration closes it too, lock or no lock;
+ *   while it is locked (only the e-mail link) an open answer leaves it alone.
+ *   On a network the switch is the network's (Network Admin → Settings →
+ *   Allow new registrations), and it never comes back at all.
+ *
+ * @param bool               $open  Whether people may register themselves.
+ * @param array<string, int> $doors The plugin's three doors: setting => 0|1.
+ * @param int                $wp    WordPress's own form, 0 or 1.
+ * @param int|null           $page  The registration page; null leaves it alone.
+ * @param string             $role  The role asked for.
+ * @return array<string, int|string>|false Setting => value, or false when refused.
+ */
+function diluxone_users_register_values( bool $open, array $doors, int $wp, ?int $page, string $role ) {
+	$doors = array_map(
+		'intval',
+		array_intersect_key(
+			$doors,
+			array_flip( array( 'diluxone_users_login_register', 'diluxone_users_sso_register', 'diluxone_users_register_form' ) )
+		)
+	);
+
+	if ( $open && 0 === array_sum( array_map( static fn( int $one ): int => $one ? 1 : 0, $doors ) ) + ( $wp ? 1 : 0 ) ) {
+		return false;
+	}
+
+	$offered = diluxone_users_register_roles();
+	$saved   = (string) diluxone_users_option( 'diluxone_users_login_role' );
+	$role    = isset( $offered[ $role ] ) ? $role : $saved;
+	$role    = isset( $offered[ $role ] ) ? $role : 'subscriber';
+
+	$values = array_merge(
+		$open ? $doors : array_fill_keys( array_keys( $doors ), 0 ),
+		array( 'diluxone_users_login_role' => $role )
+	);
+
+	if ( null !== $page ) {
+		$values['diluxone_users_register_page'] = max( 0, $page );
+	}
+
+	if ( ! is_multisite() ) {
+		if ( ! $open ) {
+			$values['users_can_register'] = 0;
+		} elseif ( ! diluxone_users_wp_registration_locked() ) {
+			$values['users_can_register'] = $wp ? 1 : 0;
+		}
+	}
+
+	return $values;
+}
+
+/**
  * Saves the answer, the doors, the page and the role.
  *
  * @return bool False when registration is open with no door ticked, in which
@@ -378,57 +445,31 @@ function diluxone_users_screen_register_save(): bool {
 		return false;
 	}
 
-	/*
-	 * A role the screen never offered is not a role this setting takes. It
-	 * falls back to what is saved, and to subscriber if that is gone too,
-	 * rather than to whatever arrived: what is posted here decides what a
-	 * stranger becomes.
-	 */
-	$offered = diluxone_users_register_roles();
-	$asked   = sanitize_key( wp_unslash( $_POST['diluxone_users_login_role'] ?? '' ) );
-	$saved   = (string) diluxone_users_option( 'diluxone_users_login_role' );
-	$role    = isset( $offered[ $asked ] ) ? $asked : $saved;
-	$role    = isset( $offered[ $role ] ) ? $role : 'subscriber';
-
-	diluxone_users_save_options(
-		array_merge(
-			// Nobody registering themselves is every door shut, and it is
-			// written as such: a door left open under an answer that says it
-			// is not is how the site and the screen come to disagree.
-			$open ? $doors : array_fill_keys( array_keys( $doors ), 0 ),
-			// WordPress's own form is only this plugin's to add to on a single
-			// site; on a network it is wp-signup.php, which it leaves alone.
-			is_multisite() ? array() : array( 'diluxone_users_wp_register_fields' => isset( $_POST['diluxone_users_wp_register_fields'] ) ? 1 : 0 ),
-			array(
-				'diluxone_users_register_page' => ( isset( $_POST['diluxone_users_register_page'] ) && is_scalar( $_POST['diluxone_users_register_page'] ) ? absint( wp_unslash( $_POST['diluxone_users_register_page'] ) ) : 0 ),
-				// Only a role the screen was willing to offer. A drop-down is
-				// four keystrokes away in the inspector, and this is the one
-				// setting where that would hand the site to whoever asked.
-				'diluxone_users_login_role'    => $role,
-			)
-		)
+	$values = diluxone_users_register_values(
+		$open,
+		$doors,
+		$wp,
+		( isset( $_POST['diluxone_users_register_page'] ) && is_scalar( $_POST['diluxone_users_register_page'] ) ? absint( wp_unslash( $_POST['diluxone_users_register_page'] ) ) : 0 ),
+		sanitize_key( wp_unslash( $_POST['diluxone_users_login_role'] ?? '' ) )
 	);
 
-	/*
-	 * WordPress's own form is WordPress's own switch — the same one as
-	 * Settings → General → "Anyone can register" — so it is written there and
-	 * not copied. Closing registration closes it too, lock or no lock: an
-	 * answer of "nobody registers themselves" that leaves the other screen
-	 * offering the form is two screens contradicting each other, and the lock
-	 * is a rule that lasts as long as its reason does, not a decision. While
-	 * it is locked the box is not posted, so an open site writes nothing
-	 * there and the lock keeps saying no on its own.
-	 */
-	// On a network the switch is the network's (Network Admin → Settings →
-	// Allow new registrations): WordPress reads this site's copy of it through
-	// the network's answer, so writing it here would change nothing and say
-	// it had.
+	if ( false === $values ) {
+		return false;
+	}
+
+	// WordPress's own form is only this plugin's to add to on a single site;
+	// on a network it is wp-signup.php, which it leaves alone.
 	if ( ! is_multisite() ) {
-		if ( ! $open ) {
-			update_option( 'users_can_register', 0 );
-		} elseif ( ! diluxone_users_wp_registration_locked() ) {
-			update_option( 'users_can_register', $wp );
-		}
+		$values['diluxone_users_wp_register_fields'] = isset( $_POST['diluxone_users_wp_register_fields'] ) ? 1 : 0;
+	}
+
+	$users_can_register = $values['users_can_register'] ?? null;
+	unset( $values['users_can_register'] );
+
+	diluxone_users_save_options( $values );
+
+	if ( null !== $users_can_register ) {
+		update_option( 'users_can_register', (int) $users_can_register );
 	}
 
 	// The page changed, and with it the /register/ rules.

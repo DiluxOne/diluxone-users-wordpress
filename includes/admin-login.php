@@ -236,6 +236,39 @@ function diluxone_users_login_ways_needs_one(): string {
 }
 
 /**
+ * The settings an answer to "how do people sign in" comes to.
+ *
+ * Two boxes, one setting. What the form takes is one question with four
+ * possible answers, and the one with neither box is refused before this is
+ * asked; the three that are left are the three words the rest of the plugin
+ * already asks this option for. Closing the password closes wp-login.php as a
+ * second door with it: its form takes nothing else, so "keep it as a second
+ * sign-in screen" stops being an answer, and the one in force is written.
+ *
+ * Shared by Access › Ways in and the setup assistant, so the two never
+ * disagree on what an answer means.
+ *
+ * @param array<int, string> $ways 'link' and/or 'password'.
+ * @param bool               $sso  Whether the social buttons are shown.
+ * @return array<string, int|string> Setting => value.
+ */
+function diluxone_users_login_ways_values( array $ways, bool $sso ): array {
+	$link     = in_array( 'link', $ways, true );
+	$password = in_array( 'password', $ways, true );
+
+	$saved = array(
+		'diluxone_users_login_method' => $link && $password ? 'both' : ( $password ? 'password' : 'link' ),
+		'diluxone_users_sso_login'    => $sso ? 1 : 0,
+	);
+
+	if ( ! $password && 'wp' === diluxone_users_wp_screens() ) {
+		$saved['diluxone_users_wp_screens'] = 'auto';
+	}
+
+	return $saved;
+}
+
+/**
  * With what somebody who already has an account gets in.
  *
  * @return bool False when neither way in was ticked, in which case nothing
@@ -256,21 +289,15 @@ function diluxone_users_login_ways_save(): bool {
 		return false;
 	}
 
-	$link     = in_array( 'link', $ways, true );
-	$password = in_array( 'password', $ways, true );
-
 	/*
-	 * Two boxes, one setting. What the form takes is one question with four
-	 * possible answers and one of them is refused above, so the three that
-	 * are left are the three words the rest of the plugin already asks this
-	 * option for.
+	 * Two boxes, one setting, and the second door that closes with the
+	 * password: the rules are the setup assistant's too, so they live once,
+	 * in diluxone_users_login_ways_values().
 	 */
-	$saved = array(
-		'diluxone_users_login_method'   => $link && $password ? 'both' : ( $password ? 'password' : 'link' ),
-		'diluxone_users_login_expiry'   => ( isset( $_POST['diluxone_users_login_expiry'] ) && is_scalar( $_POST['diluxone_users_login_expiry'] ) ? absint( wp_unslash( $_POST['diluxone_users_login_expiry'] ) ) : 15 ),
-		'diluxone_users_login_throttle' => ( isset( $_POST['diluxone_users_login_throttle'] ) && is_scalar( $_POST['diluxone_users_login_throttle'] ) ? absint( wp_unslash( $_POST['diluxone_users_login_throttle'] ) ) : 60 ),
-		'diluxone_users_sso_login'      => isset( $_POST['diluxone_users_sso_login'] ) ? 1 : 0,
-	);
+	$saved = diluxone_users_login_ways_values( $ways, isset( $_POST['diluxone_users_sso_login'] ) );
+
+	$saved['diluxone_users_login_expiry']   = ( isset( $_POST['diluxone_users_login_expiry'] ) && is_scalar( $_POST['diluxone_users_login_expiry'] ) ? absint( wp_unslash( $_POST['diluxone_users_login_expiry'] ) ) : 15 );
+	$saved['diluxone_users_login_throttle'] = ( isset( $_POST['diluxone_users_login_throttle'] ) && is_scalar( $_POST['diluxone_users_login_throttle'] ) ? absint( wp_unslash( $_POST['diluxone_users_login_throttle'] ) ) : 60 );
 
 	/*
 	 * An add-on's way in is switched on here, with the other ways in, and set
@@ -280,16 +307,6 @@ function diluxone_users_login_ways_save(): bool {
 	 */
 	foreach ( array_keys( diluxone_users_way_switches() ) as $key ) {
 		$saved[ $key ] = isset( $_POST[ $key ] ) ? 1 : 0;
-	}
-
-	/*
-	 * Closing the password closes wp-login.php as a second door with it. Its
-	 * form takes nothing else, so "keep it as a second sign-in screen" stops
-	 * being an answer, and the one in force is the one written — the tab that
-	 * asks the question shows what is stored, not a guess on top of it.
-	 */
-	if ( ! $password && 'wp' === diluxone_users_wp_screens() ) {
-		$saved['diluxone_users_wp_screens'] = 'auto';
 	}
 
 	diluxone_users_save_options( $saved );
