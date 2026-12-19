@@ -1,6 +1,6 @@
 import { test, expect } from '../support/fixtures';
 import { adminUrl } from '../support/ui';
-import { accept, answer, assistantUrl, expectStep, fingerprint, next, nothingSaved, undismiss } from '../support/assistant';
+import { accept, answer, assistantUrl, choose, expectStep, fingerprint, next, nothingSaved, undismiss } from '../support/assistant';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
@@ -156,5 +156,67 @@ test.describe('Running it again', () => {
 
 		expect(after.options).toEqual(before.options);
 		expect(after.posts).toEqual(before.posts);
+	});
+});
+
+test.describe('A step that needs an answer', () => {
+	test('C9: with only the e-mail link, wp-login.php is not offered and the sign-in page step cannot be passed without a page', async ({
+		page,
+		options,
+	}) => {
+		await options.set({
+			diluxone_users_login_method: 'both',
+			diluxone_users_sso_login: 0,
+			diluxone_users_login_page: 0,
+			diluxone_users_login_template: 'plain',
+		});
+
+		await page.goto(assistantUrl());
+		await next(page);
+		await expectStep(page, 'ways');
+		await choose(page, 'ways', 'method', 'link');
+		await next(page);
+		await expectStep(page, 'registration');
+		await next(page);
+
+		await expectStep(page, 'signin-page');
+		await expect(answer(page, 'signin-page', 'choice', 'wp')).toHaveCount(0);
+		await expect(answer(page, 'signin-page', 'choice', 'create')).not.toBeChecked();
+		await expect(answer(page, 'signin-page', 'choice', 'choose')).not.toBeChecked();
+
+		const nextButton = page.locator('button[value="next"]');
+
+		// In the browser, Next waits for an answer.
+		await expect(nextButton).toBeDisabled();
+
+		// And the server refuses the step all the same when the form is sent
+		// without one, as it is with the script off.
+		await nextButton.evaluate((button: HTMLButtonElement) => {
+			button.disabled = false;
+		});
+		await Promise.all([page.waitForURL(/page=diluxone-users-assistant/), nextButton.click()]);
+		await expectStep(page, 'signin-page');
+		await expect(page.locator('[data-diluxone-users-complaint]')).toBeVisible();
+
+		// "Use a page the site has" with none picked is no answer either.
+		await choose(page, 'signin-page', 'choice', 'choose');
+		await expect(nextButton).toBeDisabled();
+
+		await choose(page, 'signin-page', 'choice', 'create');
+		await expect(nextButton).toBeEnabled();
+		await next(page);
+		await expectStep(page, 'account');
+	});
+
+	test('C9: with a password still a way in, keeping wp-login.php is offered', async ({ page, options }) => {
+		await options.set({ diluxone_users_login_method: 'both', diluxone_users_sso_login: 0, diluxone_users_login_page: 0, diluxone_users_login_template: 'plain' });
+
+		await page.goto(assistantUrl());
+		await next(page);
+		await next(page);
+		await next(page);
+		await expectStep(page, 'signin-page');
+		await expect(answer(page, 'signin-page', 'choice', 'wp')).toBeChecked();
+		await expect(page.locator('button[value="next"]')).toBeEnabled();
 	});
 });
