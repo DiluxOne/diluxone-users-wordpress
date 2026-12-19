@@ -106,13 +106,13 @@ test.describe('Security › Two-step verification: each control writes what the 
 		await page.goto(adminUrl(SECURITY, 'summary'));
 		expect(await stateIn(summaryRow(page, SECURITY, '2fa', 1)), 'how the code arrives: one method on').toBe('active');
 
-		// Off: the boxes wait for the step, disabled, so the save leaves them
-		// as they were, and the summary row says the code is carried while
-		// the second step is off.
+		// Off: the boxes wait for the step, disabled with their current value
+		// still ticked, so the save leaves them as they were, and the summary
+		// row says the code is carried while the second step is off.
 		await openTab(page);
 		await mode(page, 'off').check();
 		await expect(method(page, 'email')).toBeDisabled();
-		await expect(method(page, 'email')).not.toBeChecked();
+		await expect(method(page, 'email'), 'the value in force stays shown').toBeChecked();
 		await savePanel(page);
 
 		expect(await site.getOptions(['diluxone_users_2fa_mode', 'diluxone_users_2fa_methods'])).toEqual({
@@ -204,21 +204,22 @@ test.describe('Security › Two-step verification: what the screen says about it
 		await expect(waits(page)).toHaveCount(0);
 
 		// Off: "with what" and the link rule wait for the step, disabled
-		// with nothing chosen, each under its own line and with no pending
-		// line of their own.
+		// with their current value shown, each under its own line and with
+		// no pending line of their own.
 		await options.set({ diluxone_users_2fa_mode: 'off' });
 		await openTab(page);
 		await expect(notNow(page)).toHaveCount(0);
 		await expect(waits(page)).toHaveCount(2);
 		await expect(waitingBlocks(page)).toHaveCount(2);
 		await expect(method(page, 'email')).toBeDisabled();
+		await expect(method(page, 'email'), 'the value in force stays shown').toBeChecked();
 
-		// Turned on from the screen, both go on the spot, with nothing
-		// chosen in them yet; off again, they wait again.
+		// Turned on from the screen, both go on the spot, with the value in
+		// force chosen in them; off again, they wait again.
 		await mode(page, 'optional').check();
 		await expect(waits(page)).toHaveCount(0);
 		await expect(method(page, 'email')).toBeEnabled();
-		await expect(method(page, 'email')).not.toBeChecked();
+		await expect(method(page, 'email')).toBeChecked();
 		await mode(page, 'off').check();
 		await expect(waits(page)).toHaveCount(2);
 

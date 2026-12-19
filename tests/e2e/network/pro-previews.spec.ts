@@ -19,7 +19,9 @@ function moved(hubUrl: string): Array<[string, string]> {
 		['fields/missing/skip', networkScreen(NETWORK_URL, 'diluxone-users-fields', 'missing')],
 		['account/handle/cooldown', siteScreen(hubUrl, 'diluxone-users-account', 'handle')],
 		['account/handle/locked', siteScreen(hubUrl, 'diluxone-users-account', 'handle')],
-		['design/brand/theme', siteScreen(hubUrl, 'diluxone-users-design', 'brand')],
+		// "From your theme" came back to the plugin (#255); on Design the
+		// preview left is which colour of the palette does what.
+		['design/brand/color-map', siteScreen(hubUrl, 'diluxone-users-design', 'brand')],
 	];
 }
 

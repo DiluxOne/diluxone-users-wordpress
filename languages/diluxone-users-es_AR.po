@@ -643,9 +643,6 @@ msgstr "Apenas lo confirman"
 msgid "As the plugin says it."
 msgstr "Como lo dice el plugin."
 
-msgid "As the plugin ships them, in an account area this site has not made yet: WordPress has none."
-msgstr "Como vienen del plugin, en un área de cuenta que este sitio todavía no armó: WordPress no tiene ninguna."
-
 msgid "As wide as the theme allows"
 msgstr "Tan ancho como permita el tema"
 
@@ -1531,9 +1528,6 @@ msgstr "Ahora todos son miembros de todos los sitios activos."
 msgid "Everybody on every site"
 msgstr "Todos en todos los sitios"
 
-msgid "Everybody signs in on wp-login.php with a username and password, as WordPress has it."
-msgstr "Todos entran por wp-login.php con usuario y contraseña, como viene de WordPress."
-
 msgid "Everybody signs in on wp-login.php, as WordPress has it."
 msgstr "Todos entran por wp-login.php, como viene de WordPress."
 
@@ -1920,9 +1914,6 @@ msgstr "Hungría"
 msgid "I already created the app"
 msgstr "Ya creé la aplicación"
 
-msgid "I choose it here"
-msgstr "Lo elijo acá"
-
 msgid "I forgot my password"
 msgstr "Me olvidé la contraseña"
 
@@ -2201,9 +2192,6 @@ msgstr "Izquierda y derecha mueven el menú sin mover la barra, así un fondo o 
 
 msgid "Left as WordPress ships it."
 msgstr "Como viene de WordPress."
-
-msgid "Left as WordPress ships it: anybody who can reach the dashboard edits their details there."
-msgstr "Como viene de WordPress: quien pueda entrar al escritorio edita sus datos ahí."
 
 msgid "Left at 0, WordPress decides — 2 days, or 14 with “remember me” — and the plugin changes nothing. On a site people come into by e-mail link that is the inbox again every other day, so a number here sets a length of the site’s own."
 msgstr "Dejado en 0, decide WordPress —2 días, o 14 con “recordarme”— y el plugin no cambia nada. En un sitio al que la gente entra por enlace de correo eso es volver a la casilla día por medio, así que un número acá fija una duración propia del sitio."
@@ -2547,9 +2535,6 @@ msgstr "No subiste ningún archivo."
 msgid "No form of the site’s own."
 msgstr "Ningún formulario propio del sitio."
 
-msgid "No form of the site’s own: WordPress has only its own."
-msgstr "Ningún formulario propio del sitio: WordPress solo tiene el suyo."
-
 msgid "No menu — the site places it with [diluxone_users_account_nav]"
 msgstr "Sin menú — lo pone el sitio con [diluxone_users_account_nav]"
 
@@ -2565,14 +2550,8 @@ msgstr "Todavía no hay ninguna página que lo tenga, así que nadie puede llega
 msgid "No provider has been set up yet."
 msgstr "Todavía no hay ninguna red configurada."
 
-msgid "No second step is chosen yet: nothing is asked of anybody, as WordPress has it. Choose one above and this applies."
-msgstr "Todavía no elegiste un segundo paso: no se le pide nada a nadie, como viene de WordPress. Elegí uno arriba y esto se aplica."
-
 msgid "No second step."
 msgstr "Sin segundo paso."
-
-msgid "No second step: WordPress asks for none."
-msgstr "Sin segundo paso: WordPress no pide ninguno."
 
 msgid "No section offers a card yet, so the front page is empty. Sections bring their own, and so does anything else installed on the site."
 msgstr "Todavía ninguna sección ofrece un cuadro, así que la portada está vacía. Las secciones traen el suyo, y también lo que haya instalado en el sitio."
@@ -2582,9 +2561,6 @@ msgstr "Sin espacios: esto va en una dirección web. Letras, números, puntos, g
 
 msgid "No stylesheet of the plugin’s: the theme draws everything."
 msgstr "Sin la hoja de estilos del plugin: el tema lo dibuja todo."
-
-msgid "No way in is chosen yet: the sign-in form is WordPress’s own, a username and a password on wp-login.php, until one is ticked here and saved."
-msgstr "Todavía no elegiste ninguna forma de entrar: el formulario de acceso es el propio de WordPress, usuario y contraseña en wp-login.php, hasta que marques una acá y guardes."
 
 msgid "No, keep it"
 msgstr "No, conservarla"
@@ -2691,12 +2667,6 @@ msgstr "Sin configurar"
 msgid "Not confirmed yet: until it is, none of this happens and WordPress’s own memberships stand. The button beside confirms the answer that is ticked; under “Every site”, confirming it adds every account to every live site."
 msgstr "Todavía sin confirmar: hasta que se confirme, nada de esto pasa y valen las membresías propias de WordPress. El botón de al lado confirma la respuesta marcada; con “Todos los sitios”, confirmarla agrega cada cuenta a cada sitio activo."
 
-#. translators: 1: the rule the plugin ships with for this notice, 2: where
-#. the notice comes from
-#, php-format
-msgid "Not decided on this site. As the plugin ships it: %1$s · %2$s"
-msgstr "Sin decidir en este sitio. Como viene del plugin: %1$s · %2$s"
-
 msgid "Not from here"
 msgstr "Desde acá no"
 
@@ -2709,20 +2679,11 @@ msgstr "Sin uso: un código por correo no es uno de los segundos pasos que ofrec
 msgid "Not in use: neither downloading their data nor deleting their account is offered."
 msgstr "Sin uso: no se ofrece ni descargar sus datos ni borrar su cuenta."
 
-msgid "Not in use: nothing is offered on the site, so WordPress has nothing to confirm."
-msgstr "Sin uso: en el sitio no se ofrece nada, así que WordPress no tiene nada que confirmar."
-
-msgid "Not in use: there is no second step, as WordPress has it."
-msgstr "Sin uso: no hay segundo paso, como viene de WordPress."
-
 msgid "Not included, on purpose"
 msgstr "Lo que no está, a propósito"
 
 msgid "Not linked"
 msgstr "Sin vincular"
-
-msgid "Not offered: WordPress has no sign-in link of its own."
-msgstr "No se ofrece: WordPress no tiene un enlace de acceso propio."
 
 msgid "Not offered: people sign in to this site with a password only."
 msgstr "No se ofrece: en este sitio la gente entra solo con contraseña."
@@ -2771,17 +2732,11 @@ msgstr "A quien entró por enlace no se le pide nada: seguir el enlace es todo."
 msgid "Nothing is asked: the second step is off for the whole site, whatever is chosen here."
 msgstr "No se pide nada: el segundo paso está apagado para todo el sitio, se elija lo que se elija acá."
 
-msgid "Nothing is asked: there is no second step on this site, as WordPress has it, until one is chosen."
-msgstr "No se pide nada: en este sitio no hay segundo paso, como viene de WordPress, hasta que elijas uno."
-
 msgid "Nothing is being recorded on any site of the network."
 msgstr "No se está registrando nada en ningún sitio de la red."
 
 msgid "Nothing is being recorded on this site."
 msgstr "En este sitio no se está registrando nada."
-
-msgid "Nothing is offered on the site: WordPress’s own tools under Users do it, by an administrator’s hand."
-msgstr "En el sitio no se ofrece nada: lo hacen las herramientas propias de WordPress en Usuarios, a mano de un administrador."
 
 msgid "Nothing is registered: beyond the sign-in e-mail, this site tells nobody anything."
 msgstr "No hay nada registrado: más allá del correo de entrada, este sitio no le avisa nada a nadie."
@@ -2789,11 +2744,7 @@ msgstr "No hay nada registrado: más allá del correo de entrada, este sitio no 
 msgid "Nothing is reset and the password is left as it was. On a site where a link already opens the door, a reset asks for the same address to send a second e-mail doing what the first one does."
 msgstr "No se restablece nada y la contraseña queda como estaba. En un sitio donde un enlace ya abre la puerta, un restablecimiento pide la misma dirección para mandar un segundo correo que hace lo que hace el primero."
 
-msgid "Nothing is sent: there is no second step."
-msgstr "No se manda nada: no hay segundo paso."
-
-#. translators: %s: the address this site sees for the person reading the
-#. screen
+#. translators: %s: the address this site sees for the person reading the screen
 #, php-format
 msgid "Nothing is set up: the address is the one the connection came from, and it sees %s for you."
 msgstr "No hay nada configurado: la dirección es la de donde vino la conexión, y para vos ve %s."
@@ -3728,9 +3679,6 @@ msgstr "Se muestra en la pantalla donde se elige una contraseña nueva, cuando l
 msgid "Shown once an account has answered the second step wrongly too many times. The wait grows with every further try and the account opens again on its own."
 msgstr "Se muestra cuando una cuenta erró el segundo paso demasiadas veces. La espera crece con cada intento nuevo y la cuenta se vuelve a abrir sola."
 
-msgid "Shown to everybody signed in, as WordPress does."
-msgstr "Se muestra a todos los que tienen sesión, como hace WordPress."
-
 msgid "Shown to somebody who has just chosen a new password and is back at the form to use it."
 msgstr "Se le muestra a alguien que acaba de elegir una contraseña nueva y vuelve al formulario para usarla."
 
@@ -4037,9 +3985,6 @@ msgstr "Subdominios"
 
 msgid "Subject"
 msgstr "Asunto"
-
-msgid "Subscriber, whichever door they came through."
-msgstr "Suscriptor, sea cual sea la puerta por la que llegó."
 
 msgid "Sudan"
 msgstr "Sudán"
@@ -4564,9 +4509,6 @@ msgstr "No se pudo mandar el mensaje: %s"
 msgid "The month they joined"
 msgstr "El mes en que se sumó"
 
-msgid "The name comes from their first and last name, as WordPress has it."
-msgstr "El nombre sale de su nombre y apellido, como viene de WordPress."
-
 msgid "The name comes from their first and last name."
 msgstr "El nombre sale de su nombre y apellido."
 
@@ -4645,6 +4587,12 @@ msgstr "La foto pesa demasiado: como mucho %s."
 #, php-format
 msgid "The photo is too large: at most %d pixels a side."
 msgstr "La foto es demasiado grande: como mucho %d píxeles por lado."
+
+msgid "The plugin paints itself with the palette your theme publishes, and goes on following it — into the theme’s own dark mode as well, where it hands over a variable rather than a colour. Any part the palette does not name is taken from what your theme paints on the site. There is nothing else to choose."
+msgstr "El plugin se pinta con la paleta que publica tu tema y la sigue — también en el modo oscuro del tema, donde pasa una variable en lugar de un color. Lo que la paleta no nombra se toma de lo que tu tema pinta en el sitio. No hay nada más para elegir."
+
+msgid "The plugin’s own colours"
+msgstr "Los colores propios del plugin"
 
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "La hoja de estilos del plugin no se carga y el plugin no pinta nada: sus paneles, campos y botones salen desnudos y los viste la hoja de estilos del sitio. La que más trabajo da, y la única forma de calzar con un diseño al milímetro."
@@ -5039,9 +4987,6 @@ msgstr "Pueden entrar con Google, Microsoft o el proveedor que esté habilitado,
 
 msgid "They confirm it by e-mail. Their data is erased and the account deleted, or left with no name, e-mail or password if they published something. Never for an account that administers the site."
 msgstr "La confirman por correo. Sus datos se borran y la cuenta se elimina, o queda sin nombre, correo ni contraseña si publicó algo. Nunca para una cuenta que administra el sitio."
-
-msgid "They see nothing: WordPress shows nobody where they are signed in."
-msgstr "No ven nada: WordPress no le muestra a nadie dónde tiene sesión."
 
 msgid "They see nothing: closing somebody’s session is an administrator’s job, from the report."
 msgstr "No ven nada: cerrar la sesión de alguien es tarea de un administrador, desde el informe."
@@ -5532,9 +5477,6 @@ msgstr "Users+ Pro te deja elegir qué color de la paleta de tu tema hace cada p
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro en estas pantallas"
 
-msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
-msgstr "Users+ Pro pinta el plugin con la paleta que publica tu tema, o con los colores que pinta en el sitio, y sigue al tema en su propio modo oscuro."
-
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "Users+ Pro fija los días entre un cambio y el siguiente: un nombre que cambia todos los días no identifica a nadie, y la dirección vieja deja de funcionar cada vez."
 
@@ -5955,23 +5897,11 @@ msgstr "El formulario propio de WordPress (wp-signup.php)"
 msgid "WordPress’s own form asks for the user fields too"
 msgstr "El formulario propio de WordPress también pide los campos de usuario"
 
-msgid "WordPress’s own form, closed as Settings › General has it; the plugin opens no door of its own."
-msgstr "El formulario propio de WordPress, cerrado como lo tiene Ajustes › Generales; el plugin no abre ninguna puerta propia."
-
-msgid "WordPress’s own form, on wp-login.php."
-msgstr "El formulario propio de WordPress, en wp-login.php."
-
-msgid "WordPress’s own form, open as Settings › General has it; the plugin opens no door of its own."
-msgstr "El formulario propio de WordPress, abierto como lo tiene Ajustes › Generales; el plugin no abre ninguna puerta propia."
-
 msgid "WordPress’s own form, under the link. Off, a password opens nothing here: wp-login.php stops showing its form and WordPress’s own registration is locked shut, because the account it hands out a password for could not use one."
 msgstr "El formulario propio de WordPress, debajo del enlace. Apagado, una contraseña acá no abre nada: wp-login.php deja de mostrar su formulario y el registro propio de WordPress queda cerrado con llave, porque la cuenta para la que reparte una contraseña no podría usarla."
 
 msgid "WordPress’s own form, underneath the link."
 msgstr "El formulario propio de WordPress, debajo del enlace."
-
-msgid "WordPress’s own form: a username and a password on wp-login.php."
-msgstr "El formulario propio de WordPress: usuario y contraseña en wp-login.php."
 
 msgid "WordPress’s own picture, as it has it."
 msgstr "La imagen propia de WordPress, tal como la tiene."
@@ -6234,6 +6164,9 @@ msgstr ""
 msgid "Your sign-in link for %s"
 msgstr "Tu enlace para entrar a %s"
 
+msgid "Your theme publishes no palette, so the plugin takes the colours your theme paints: the colour of its links and buttons, of its text, its page ground and the edge of its fields, measured on the site itself. There is nothing else to choose."
+msgstr "Tu tema no publica paleta, así que el plugin toma los colores que tu tema pinta: el de sus links y botones, el de su texto, el fondo de la página y el borde de sus campos, medidos en el propio sitio. No hay nada más para elegir."
+
 msgid "Zambia"
 msgstr "Zambia"
 
@@ -6373,9 +6306,6 @@ msgstr "no"
 
 msgid "no account found or created"
 msgstr "no se encontró ni se creó ninguna cuenta"
-
-msgid "no buttons on any site until this is ticked and saved"
-msgstr "sin botones en ningún sitio hasta que marques esto y guardes"
 
 msgid "no code from it, and the code by email in its place when nothing else is ticked"
 msgstr "no manda ningún código, y en su lugar va el código por correo cuando no hay otro marcado"

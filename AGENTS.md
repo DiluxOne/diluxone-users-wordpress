@@ -37,7 +37,7 @@ step-by-step flow with its commands is in
    you work for may, and never add or remove a flow label
    (`autopilot:continue`, `needs-human`, `autopilot:*`) to move the flow:
    the bot moves it from the answer. Never finish the autopilot's pull
-   request by hand.
+   request by hand. Its branch is the autopilot's alone (rule 13).
 2. **The pull request's type fits the issue's Type**: `feat` (or any `!`)
    closes a Feature, `fix` a Bug; other types close any accepted issue.
 3. **Branch** `<type>/<number>-<short-kebab>`; **commit and title** as a
@@ -55,7 +55,8 @@ step-by-step flow with its commands is in
 7. **Say what waits on whom, with its link.** When a step waits on a
    person, tell the maintainer the action and the full URL, one per line
    ("Add `accepted` to https://github.com/DiluxOne/<repo>/issues/<n>",
-   "Approve and merge https://github.com/DiluxOne/<repo>/pull/<n>"), never
+   "Answer the autopilot's question on
+   https://github.com/DiluxOne/<repo>/issues/<n>"), never
    "the issue needs accepting" alone. Someone working from a fork or a
    clone cannot accept, approve or merge: never ask them for a
    maintainer's step; tell them a maintainer will review it and answer
@@ -91,6 +92,30 @@ step-by-step flow with its commands is in
    `- @login: co-author|suggested|reported (<link>)` per line); the merge
    writes their trailers, and a maintainer corrects the list with
    `/coauthor @login` and `/uncoauthor @login`.
+11. **Never ask a maintainer for the engine's step.** An agent never asks
+   a maintainer for a step of a pull request (approve it, merge it, re-run
+   its checks, mark it ready), for a flow label (`autopilot:continue`,
+   `needs-human`, `autopilot:*`) or for a decision already taken (an issue
+   already accepted, an answer already given): the engine takes those
+   steps, or asks the person whose step it is on the item's board. When
+   the flow stalls, report it as a gap of the engine, in one issue in
+   DiluxOne/.github with the full URL of the stalled item, never as a
+   manual step for a person.
+12. **A DiluxOne plugin's development build** (`X.Y.Z-dev.N`, on its
+   Releases under the tag `dev`) is tried on DiluxOne's own sites first,
+   and nothing is published without the maintainer's OK: how, in
+   [DiluxOne/.github, `docs/plugin-releases.md`](https://github.com/DiluxOne/.github/blob/main/docs/plugin-releases.md#development-builds-and-how-diluxones-own-sites-use-them).
+13. **Nobody touches the autopilot's branch while it works.** While the
+   autopilot works on an issue (a run in progress, or its pull request
+   labelled `autopilot` and not claimed), nobody pushes to its branch,
+   merges `main` into it, rebases it, resolves its conflicts or adds commits
+   to it, whatever it shows: behind `main`, conflicting, a red check,
+   `needs-human`. The engine brings the branch in step with `main` and
+   resolves its conflicts itself, and a push under a run loses the run's
+   work. Instead: do nothing while the engine works; when it asks, answer
+   in words on the pull request; when it stalls, open one issue in
+   DiluxOne/.github with the full URL of the stalled item (rule 11). Only a
+   claim (`/claim` on the issue) hands the work to a person.
 <!-- dx:org:end -->
 
 Instructions for any coding agent working in this repository (Claude Code,
@@ -124,7 +149,7 @@ ruleset) and this repository adds its own checks (`plugin-checks.yml`).
 ```bash
 make pre-pr              # everything the pull request and the merge queue run, from a fresh clone (long)
 make check               # PHPCS, PHPStan level 8, Psalm taint, unit tests
-make test-unit-min       # the unit suite on PHP 8.0, the minimum
+make test-unit-min       # the unit suite on PHP 8.3, the minimum
 make env-multisite       # after make env: the tests site as a network
 make test-integration    # the integration suite, on that network
 make test-integration-single  # the same suite on a single site (throwaway wp-env, 8886)
@@ -180,7 +205,7 @@ a change:
 - **Never** bump the version markers.
 - **Never** commit secrets: no `.env*`, no OAuth client secrets, no SVN
   password, no real person's data.
-- **PHP 8.0 and WordPress 6.2** are the minimums; the runtime has no Composer
+- **PHP 8.3 and WordPress 6.2** are the minimums; the runtime has no Composer
   dependencies and `vendor/` never ships.
 - **The plugin knows nothing about other plugins.** What belongs to a course,
   a membership or a forum enters through a filter or a shortcode

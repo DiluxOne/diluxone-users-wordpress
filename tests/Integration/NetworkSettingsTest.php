@@ -131,6 +131,27 @@ class NetworkSettingsTest extends IntegrationTestCase {
 		$this->assertSame( '', (string) diluxone_users_raw_get( 'diluxone_users_menu_location', '' ), 'Where the account link goes is each site’s' );
 	}
 
+	/**
+	 * #255 C6: where the colours come from is the hub's, as Users+ Pro's
+	 * setting was: Design › Your brand saved on the hub is what every site
+	 * of the network paints with.
+	 */
+	public function test_the_colours_saved_on_the_hub_are_every_sites(): void {
+		$other = $this->site();
+
+		foreach ( array( 'own' => false, 'theme' => true ) as $look => $theme ) {
+			$this->postPanel( DILUXONE_USERS_DESIGN, array( 'diluxone_users_look' => $look ) );
+			diluxone_users_design_brand_save();
+			$_POST = array();
+
+			$this->assertSame( $theme, diluxone_users_colors_from_theme(), "$look, on the hub" );
+
+			switch_to_blog( $other );
+			$this->assertSame( $theme, diluxone_users_colors_from_theme(), "$look, on another site of the network" );
+			restore_current_blog();
+		}
+	}
+
 	/* ── Where each screen is ──────────────────────────────────────── */
 
 	public function test_the_networks_screens_leave_the_sites_menus(): void {

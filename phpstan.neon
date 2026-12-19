@@ -30,8 +30,8 @@ parameters:
       - .wordpress-org/*
       - assets/*
 
-  # El plugin declara PHP 8.0 como mínimo, igual que su cabecera.
-  phpVersion: 80000
+  # El plugin declara PHP 8.3 como mínimo, igual que su cabecera.
+  phpVersion: 80300
 
   # Se stubean en phpstan-bootstrap.php para que el análisis las vea, pero su
   # valor real sale de wp-config.php y cambia por instalación. Marcarlas

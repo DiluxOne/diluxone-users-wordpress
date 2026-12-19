@@ -9,9 +9,9 @@ The checks run from the shared workflows in [`DiluxOne/.github`](https://github.
 | Layer | Tool | Catches | Make target |
 | --- | --- | --- | --- |
 | Conventions | the organisation's pipeline, lychee | An accepted issue the pull request closes, with a Type that fits; branch name, PR title and commit headers; the description's What changes and Why, and no "Generated with …" footer; broken relative doc links; retired product names. | (runs on PR) |
-| Syntax | `php -l` on PHP 8.0 to 8.5 | Syntax the minimum PHP can't parse. | (runs on PR) |
+| Syntax | `php -l` on PHP 8.3 to 8.5 | Syntax the minimum PHP can't parse. | (runs on PR) |
 | Unit tests | PHPUnit + brain/monkey + mockery, same PHP matrix | Logic regressions in pure-PHP units: social identity, the two-step policy, the client's address. | `make test`, `make test-unit-min` |
-| Coding style | PHP_CodeSniffer + WordPress Coding Standards + PHPCompatibilityWP | Style, naming, prefixes, escaping, sanitisation, prepared statements, syntax above PHP 8.0. | `make lint` |
+| Coding style | PHP_CodeSniffer + WordPress Coding Standards + PHPCompatibilityWP | Style, naming, prefixes, escaping, sanitisation, prepared statements, syntax above PHP 8.3. | `make lint` |
 | Static analysis | PHPStan 2, level 8 + szepeviktor/phpstan-wordpress | Type safety, unreachable code, undefined functions, missing return types. **No baseline.** | `make stan` |
 | Security taint analysis | Psalm 6 + humanmade/psalm-plugin-wordpress (taint-only mode) | XSS, SQL injection, command injection, file-system traversal: user input flowing into dangerous sinks. | `make psalm` |
 | i18n | `wp i18n make-pot` + `msgfmt` | Missing translator comments, dynamic text domains, conflicting translator hints, concatenated strings; and whether the eight shipped locales are complete. | `make i18n`, `make i18n-check` |
@@ -19,7 +19,7 @@ The checks run from the shared workflows in [`DiluxOne/.github`](https://github.
 | Review rules | the organisation's rule engine, `wordpress-plugin` pack | What the wp.org review flags and Plugin Check misses: `EscapeOutput` suppressions, a menu position among WordPress's own, a handler that reads the request before its nonce or capability, a nonce action built from input, and any security suppression not listed with its reason in [`.github/review-suppressions.yml`](../.github/review-suppressions.yml). | `make review-rules` |
 | Readme and versions | shell | Required readme headers; `Stable tag`, `Version:` and `DILUXONE_USERS_VERSION` in line. | `make release` |
 | Integration tests | PHPUnit + wp-env, **on a multisite network and on a single site** | Behaviour against a real WordPress and database, including what must not leak between the sites of a network, and what a single site does on its own. | `make test-integration-all` (or `make env-multisite && make test-integration`, and `make test-integration-single`) |
-| Activation is a no-op | shell + wp-env, a clean single site of its own (8884); local only, not in CI yet | Activating the plugin with nothing saved changing anything: the pages a visitor, a subscriber and an administrator see on WordPress's own screens, options, tables, user meta, rewrite rules, cron events, and the mails and HTTP requests of a registration, a reset and a sign-in. | `make test-noop` |
+| Activation is a no-op | shell + wp-env, a clean single site of its own (8884); in CI on every pull request (`noop` in `plugin-checks.yml`) | Activating the plugin with nothing saved changing anything: the pages a visitor, a subscriber and an administrator see on WordPress's own screens, options, tables, user meta, rewrite rules, cron events, and the mails and HTTP requests of a registration, a reset and a sign-in. Run twice: as it is, and with Google stored as a set-up provider (test values), where only the provider's own /sso/ route and rewrite rule are left out of the comparison. | `make test-noop` |
 | End-to-end tests | Playwright + wp-env, single site (dev site, 8892) | Whole flows in a real browser: sign-in, registration, 2FA, social login, every settings screen and its effect on the public page. | `make test-e2e` |
 | End-to-end tests on a network | Playwright + wp-env (tests site as a subdirectory network, 8893) | Two sites of one network: every door leading to the hub and back (password, e-mail link, social, second step, registration, wp-login.php, the menu), a site on a domain of its own, membership (the three policies, new accounts and sites, removals, "Join this site", the queue and its sync), the network's registration setting, settings and reports per site, the network's activity log, the photo, two-step and social identities across sites, a new site, deactivation, WP-CLI. | `make test-e2e-network` |
 | Layout invariants | Playwright (measurements) | Blocks overlapping, anything past the right edge, blocks touching, bordered boxes with nothing in them, something with `hidden` still on screen, the rail falling underneath. Part of `make test-e2e`. | `make test-layout` |
@@ -29,7 +29,7 @@ The checks run from the shared workflows in [`DiluxOne/.github`](https://github.
 | JS supply chain | CodeQL (JS) | Common JS vulnerability patterns in the admin and front-end scripts. | (runs on PR) |
 | Claude review | the organisation's pipeline (`org-pull-request.yml`) | Everything in [`architecture.md`](architecture.md) and the organisation's WordPress review profile; rates risk and complexity. | (runs on PR) |
 
-**The tools and their PHP.** Every development dependency is on its latest version, majors included (`npx npm-check-updates` and `composer outdated --direct` report nothing). The analysis tools (PHPStan 2, Psalm 6, PHPCS) run on the newest PHP and analyse for the plugin's minimum (`phpVersion` in `phpstan.neon`, `testVersion` in `phpcs.xml.dist`), so `composer.json` has no `config.platform.php` holding them back, and `make psalm` runs on `PHP_IMAGE`, the newest. The unit suite runs on every PHP from the minimum to the newest; on the older ones the analysis tools cannot even install (Psalm 6 needs PHP 8.1), so CI leaves out the pack's `analysis-only` packages and resolves the rest for that PHP (DiluxOne/.github#85). `make test-unit-min` does the same for PHP 8.0, in a vendor of its own under `build/unit-min/`, which `tests/bootstrap.php` loads when `COMPOSER_VENDOR_DIR` names it. What the unit tests execute stays on the latest version that runs on the minimum: PHPUnit 9.6 (10 needs PHP 8.1) and `phpunit/phpcov` 8, the one for PHPUnit 9. On the npm side, `package.json` carries `overrides` for the vulnerable packages `@wordpress/env` pulls in and has not updated itself (`qs`, `http-cache-semantics`); `js-yaml` stays on 3 because wp-env 12 still calls `yaml.safeLoad()`, which 4 removed, and `sprintf-js` (under it, through `argparse`) has an advisory GitHub withdrew and no fixed version. wp-env 12 needs Node.js 22.13 or later, which the organisation's test workflow runs (Node 24).
+**The tools and their PHP.** Dependabot proposes the development dependencies' new versions, majors included, resolved for the minimum PHP; `npx npm-check-updates` and `composer outdated --direct` list what is behind. The analysis tools (PHPStan 2, Psalm 6, PHPCS) run on the newest PHP and analyse for the plugin's minimum, PHP 8.3 (`phpVersion` in `phpstan.neon`, `testVersion` in `phpcs.xml.dist`), and `make psalm` runs on `PHP_IMAGE`, the newest. `composer.json` sets `config.platform.php` to 8.3.16, the lowest 8.3 Psalm 6 installs on, so Composer and Dependabot resolve every development tool for the minimum and never propose a major that cannot run on it; all of them still install and run on the newest PHP. The unit suite runs on every PHP from the minimum to the newest; CI leaves out the pack's `analysis-only` packages there and resolves the rest for that PHP (DiluxOne/.github#85). `make test-unit-min` does the same for PHP 8.3, in a vendor of its own under `build/unit-min/`, which `tests/bootstrap.php` loads when `COMPOSER_VENDOR_DIR` names it. What the unit tests execute is still PHPUnit 9.6 and `phpunit/phpcov` 8, the one for PHPUnit 9: PHPUnit 12 now installs on the minimum, and the move to it, which rewrites the tests, is pending (PHPUnit 13 needs PHP 8.4). On the npm side, `package.json` carries `overrides` for the vulnerable packages `@wordpress/env` pulls in and has not updated itself (`qs`, `http-cache-semantics`, `ws` under wp-playground's `@php-wasm/*`, and `rimraf`, which wp-env still asks for on 5 and has no fixed 5, so 6, with a `glob` and `minimatch` free of advisories); `DevDependencyAdvisoriesTest` fails when the lock installs a version an advisory names for these or for `isomorphic-git`, `cross-spawn` and `fast-xml-parser`; `js-yaml` stays on 3 because wp-env 12 still calls `yaml.safeLoad()`, which 4 removed, and `sprintf-js` (under it, through `argparse`) has an advisory GitHub withdrew and no fixed version. wp-env 12 needs Node.js 22.13 or later, which the organisation's test workflow runs (Node 24).
 
 ## The rule: tests at every layer a change touches
 
@@ -53,7 +53,7 @@ Located in [`tests/Unit/DiluxOneUsers/`](../tests/Unit/DiluxOneUsers/). They run
 
 ```bash
 make test            # unit tests, on the newest PHP
-make test-unit-min   # the same on PHP 8.0, the minimum, without the analysis tools, as CI; CI runs every version in between
+make test-unit-min   # the same on PHP 8.3, the minimum, without the analysis tools, as CI; CI runs every version in between
 ```
 
 When you add one:
@@ -89,7 +89,11 @@ make test-integration-single-down   # stop the single-site environment when done
 
 **The `Cover*Test` classes** were written against the coverage report (`make coverage`), one family per area: `CoverAdmin*` (the dashboard's own screens, tools and reports), `CoverSettings*` (the settings panels, design, social and e-mail templates), `CoverSignIn*` (passkeys, social sign-in, the e-mail link, the second step, reset, registration, WP-CLI), `CoverAccount*` (sessions, privacy export and erasure, account security and closing, pages, the menu, the hub and membership, the log) and `CoverFields*` (each field type saved and drawn, the public name, the photo, the account area, the front end's CSS). Each proves the refusals of what it covers — nonce, capability, owner, scope on a network — before the happy path, and follows the same rule as everything else: a case only one topology has skips on the other and names its counterpart. Three doubles live in `tests/Integration/Support/`: `CoverSignInWpLogin.php` stands in for wp-login.php's `login_header()`/`login_footer()`, `CoverSignInCli.php` is a minimal `WP_CLI`, and `CoverSignInStop.php` is what both throw where the code would `exit`; the tests that use them run in a process of their own.
 
+**Markup is asserted for what it means, never as a byte string.** Core's `wp_kses()` rewrites what it keeps, and how changes between versions: WordPress 7.2 puts the attributes in alphabetical order, writes `&#038;` as `&#38;` and `checked='checked'` as `checked="checked"`, and drops the text of a `<script>` it removes, where 7.1 kept it as inert text. So a test that looks at markup uses the `Tests\Integration\Support\MarkupAssertions` trait (`tests/Integration/Support/MarkupAssertions.php`), which parses both sides with `DOMDocument` and puts every element's attributes in one order: `assertSameMarkup()`, `assertMarkupContains()` and `assertMarkupNotContains()` for a whole fragment, `assertHasElement( $html, $tag, $attributes, $text )` for one element with these attributes and exactly these values (it replaces a prefix of an open tag or a `[^>]*` regex), `assertNoElement()` and `assertNoHandler()` for what must not be there (a `<script>`, an `on*` attribute), and `assertSameMarkupAsOneOf()` for the one thing versions differ on and both are safe, the text of a removed script. A reordered attribute or a rewritten quote passes; a removed element, a removed attribute or a changed value fails (`MarkupAssertionsTest` proves both). A negative regex such as `name="x"[^>]*checked` is never used: once the attributes are reordered it matches nothing and passes whatever is drawn.
+
 **What the integration suite cannot run**, and is covered in the browser instead: an `exit;` after a redirect or `wp_die()` (the harness throws on both, so the line after never runs); a real upload (`is_uploaded_file()` is false from the command line — the photo and the settings file are uploaded in `account-area` and `admin-tools`); a response that streams a file and exits (the settings export, a copy of a person's data).
+
+**Every screen shows what the site does.** `ScreenMatchesSiteTest` draws every screen and tab that `tests/e2e/support/screens.ts` lists, with nothing stored, on both topologies (the hub's screens and Network Admin's), and fails on a radio group without exactly one choice or a box whose tick differs from `diluxone_users_option()` for its name; then it reads Access, Registration, Security and the account area's summaries for every setting they report on, unsaved and saved at each value, with and without a working provider, and fails on a row that says something the front end does not do, or reads Not configured. A new screen or tab joins it the day it joins `screens.ts`.
 
 Use them for what depends on WordPress core: hooks, options, user meta, the activity log's table, AJAX handlers, REST routes, the sign-in and registration requests.
 
@@ -104,7 +108,7 @@ make lint           # report violations
 make lint-fix       # auto-fix what can be auto-fixed (PHPCBF)
 ```
 
-The full WordPress ruleset (Core, Extra, Docs), the `diluxone_users` / `DILUXONE_USERS` prefixes and PHP 8.0 compatibility. One relaxation, explained in the file: typed signatures replace `@param` lines. `make lint` runs with `--no-cache` on purpose: a cached result for a file that went back to earlier content is green locally while a clean CI run is red.
+The full WordPress ruleset (Core, Extra, Docs), the `diluxone_users` / `DILUXONE_USERS` prefixes and PHP 8.3 compatibility. One relaxation, explained in the file: typed signatures replace `@param` lines. `make lint` runs with `--no-cache` on purpose: a cached result for a file that went back to earlier content is green locally while a clean CI run is red.
 
 When PHPCS reports a violation, the rule code is in the right column. Look it up before suppressing: most warnings are real bugs (missing escaping, missing nonce, missing prepare).
 
@@ -139,11 +143,13 @@ If Psalm flags a path you believe is safe, the fix is almost always the right Wo
 ## i18n
 
 ```bash
-make i18n          # refresh languages/diluxone-users.pot
+make i18n          # refresh languages/diluxone-users.pot, in the form that merges
 make i18n-update   # merge it into every .po
 make i18n-mo       # compile the .mo files
 make i18n-check    # fail on an incomplete, fuzzy or malformed locale
 ```
+
+`make i18n` passes what `wp i18n make-pot` writes through DiluxOne/.github's `plugin-i18n.sh form` (no source references, sorted, fixed dates, no `X-Generator`), the same form the pull request's translations check compares against, so a run with no new string leaves the `.pot` as it was. `make i18n-check` makes its template under `build/i18n/` and never writes under `languages/`. Both need gettext (`msgcat`, `msgmerge`, `msgfmt`) on the host.
 
 CI extracts the strings and fails on any `Warning:` or `Error:` line (WP-CLI prints them but exits 0), then checks that the eight shipped locales are complete. The classes of bug it catches:
 
@@ -152,7 +158,7 @@ CI extracts the strings and fails on any `Warning:` or `Error:` line (WP-CLI pri
 - **Concatenated strings**, **dynamic text domains** and other untranslatable patterns.
 - **A locale that reads as English**: an untranslated or fuzzy entry. WordPress does not show fuzzy entries at all.
 
-A pull request that adds or changes a string updates the `.pot`, the eight `.po` and their `.mo` in the same pull request.
+A pull request that adds or changes a string updates the `.pot` and the eight `.po` in the same pull request; the `.mo` are built when the plugin is packaged and never committed (DiluxOne/.github#452).
 
 ## Plugin Check
 
@@ -225,7 +231,7 @@ Three decisions keep it from crying wolf:
 make screenshots
 ```
 
-The pictures the wordpress.org listing shows, written into [`.wordpress-org/`](../.wordpress-org/) by [`tests/e2e/specs/listing-screenshots.spec.ts`](../tests/e2e/specs/listing-screenshots.spec.ts), in a Playwright project of its own that exists only when `DU_LISTING=1` is set: nothing that writes the shop window should run as a side effect of `make test-e2e`. The captions under `== Screenshots ==` in `readme.txt` are what they answer to. Retake them in the pull request that changes one of those screens, and read the diff before committing.
+The pictures the wordpress.org listing shows, written into [`.wordpress-org/`](../.wordpress-org/) by [`tests/e2e/specs/listing-screenshots.spec.ts`](../tests/e2e/specs/listing-screenshots.spec.ts), in a Playwright project of its own that exists only when `DU_LISTING=1` is set: nothing that writes the shop window should run as a side effect of `make test-e2e`. The captions under `== Screenshots ==` in `readme.txt` are what they answer to: caption N is, word for word, the caption the spec gives picture N, and describes what that picture shows. `tests/Unit/ReadmeListingTest.php`, in `make check`, fails when the two differ or a picture is missing, and holds the rest of the listing too: the first release's changelog and the size of the readme outside its changelog, under 14,000 bytes (the changelog grows with each release and is not counted). Retake them in the pull request that changes one of those screens, and read the diff before committing.
 
 ## Coverage
 
@@ -256,4 +262,4 @@ make release     # make check + version-alignment dry-run
 make test-all    # unit, integration (network and single site), single-site end-to-end
 ```
 
-`make check` is the pre-push habit; it does not replace CI. `make pre-pr` is what does: it runs every check the pull request and the merge queue run, from a fresh clone, starting the wp-env sites it needs (DiluxOne/.github#479), so what the queue would find is found on the branch first. Each suite also has its own target, listed above.
+`make check` is the pre-push habit; it does not replace CI. `make pre-pr` is what does: it runs every check the pull request and the merge queue run, from a fresh clone (DiluxOne/.github#479), so what the queue would find is found on the branch first. It has two parts: this Makefile's `pre-pr-own` first (the unit suite on PHP 8.3, the shipped translations, the design system, strict Plugin Check and both end-to-end suites in `make env`'s sites), then the organisation's `dx.mk`, included at the end of the Makefile and kept in step by DiluxOne/.github (the security gate, the static analysis, the unit suite, the translations' form, integration on a single site and on a network in a wp-env of its own, the review rules and the string extraction). `pre-pr-own:` in `.github/review-policy.yml` names the step of the organisation's part this repository runs itself: the end-to-end suite. Each suite also has its own target, listed above.

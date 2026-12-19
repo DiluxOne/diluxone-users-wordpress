@@ -140,7 +140,9 @@ rest of the admin and follows it when the admin changes:
   (`diluxone_users_ui_notice()` under a condition, with the way to fix it).
   Not what the tab is for, and not where the rest of the subject lives: that
   is the intro line's or the documentation's, and a tab with nothing to
-  report draws the button alone.
+  report draws the button alone. A rail that prints nothing at all (no
+  button, nothing to report, as on a report) is not drawn, and no column is
+  kept for it: the main column takes the screen.
 - `diluxone_users_intro( $text )` — the sentence under the tab's title;
   `diluxone_users_ui_section( $title, $help )` — a group's heading.
 - `diluxone_users_ui_choices( $choices, $needs_one, $only_while, $waits )` —
@@ -163,7 +165,10 @@ rest of the admin and follows it when the admin changes:
 - `diluxone_users_ui_color( $field )` — any colour, with a tick box for "a
   colour of its own"; `diluxone_users_ui_swatches( $field )` — one of the
   plugin's short palettes (see [Colours](#colours)).
-- `diluxone_users_summary_table( $rows )` — a summary.
+- `diluxone_users_summary_table( $rows )` — a summary;
+  `diluxone_users_ui_breakable( $text )` — an IP or an e-mail for a table's
+  cell, escaped, that may break after `.`, `:`, `@`, `-`, `_` or `+` and
+  nowhere else (print it through `wp_kses()` allowing `wbr`).
 - `diluxone_users_admin_url( $screen, $args )` — a link to a screen and tab,
   in the site's admin or Network Admin, wherever it is drawn;
   `diluxone_users_admin_context()` — `single`, `network` (Network Admin) or
@@ -179,22 +184,24 @@ detail and a "Change it →" link to the tab that owns it.
 There is one vocabulary of state, five words, on every screen:
 `active`, `pending` (half set up, or waiting on something — always with a
 reason), `off`, `unknown` for what cannot be told from inside the site, and
-`unset` ("Not configured") for a setting nobody has decided.
+`unset` ("Not configured"), which the plugin no longer draws and keeps for an
+add-on that still does.
 `diluxone_users_state_pill( $state, $why, $word )` draws one. A sixth pill,
 `pro`, is not a state: it is the badge of a Users+ Pro placeholder (see
 [Users+ Pro on these screens](#users-pro-on-these-screens)).
 
-Activating the plugin changes nothing, and the screens say so. A setting is
-decided when a value is stored for it — the default included: saving a tab
-is the person's choice — or pinned from code through the `diluxone_users_option`
-filter (`diluxone_users_option_is_set( $key )`, `diluxone_users_options_any_set( $keys )`).
-A summary row that reads a setting goes through
-`diluxone_users_summary_row( $keys, $row, $meanwhile )`: the row as written
-once decided, and `unset` with `$meanwhile` — what WordPress does on its own —
-in the detail until then. An add-on's rows on `diluxone_users_doors` and
-`diluxone_users_security_summary` do the same, and the rail's "Right now"
-(`diluxone_users_ui_aside_state( $line, $state, $why, $word )`) takes `unset`
-like any other state.
+Activating the plugin changes nothing, and the screens show what the site
+does. The defaults are WordPress's behaviour, so a setting nobody saved is its
+default, and every control and every summary row shows the effective value
+(`diluxone_users_option( $key )`), saved or not: an add-on's rows on
+`diluxone_users_doors` and `diluxone_users_security_summary`, its controls and
+the rail's "Right now" (`diluxone_users_ui_aside_state( $line, $state, $why, $word )`)
+do the same. Whether a value is stored or pinned from code through the
+`diluxone_users_option` filter is still there to ask
+(`diluxone_users_option_is_set( $key )`, `diluxone_users_options_any_set( $keys )`),
+but it never blanks a control or a row.
+`diluxone_users_summary_row( $keys, $row, $meanwhile )` is deprecated: it hands
+the row back unchanged, so an add-on that calls it keeps working.
 
 The Security screen's summary is built from what each feature says about
 itself: `diluxone_users_security_summary` (filter) receives the rows, an
@@ -227,10 +234,11 @@ wp-login.php while no sign-in page is chosen, who the second step reaches
 while it is off — waits for it instead: `diluxone_users_ui_choices()` takes
 `$waits` (`why`, `name` of the control it waits on, `is` or `not` — the values
 of that control that end the wait, or keep it — and `waiting`, whether it waits
-as the page is drawn), and draws the group disabled with nothing chosen under
-one line saying what for (`diluxone_users_ui_waits( $why, $url, $go )`, with
-no pill). The admin script lets the group go the moment that control is given
-an answer on the same tab, and takes it back if the answer goes away. A
+as the page is drawn), and draws the group disabled with the value in force
+chosen, under one line saying what for (`diluxone_users_ui_waits( $why, $url,
+$go )`, with no pill). The admin script lets the group go the moment that
+control is given an answer on the same tab, and takes it back, with the value
+in force chosen again, if the answer goes away. A
 disabled control sends nothing, so the tab's save skips a key that did not
 arrive and the setting keeps what it had. `diluxone_users_scope_control()`
 takes the same `$waits`.
@@ -1089,6 +1097,13 @@ drawn as a button adds `diluxone-users-menu--button` and `--filled` or
 `diluxone-users-menu--own` on the item with the site's own. With a position or
 a spacing chosen, the first of the plugin's top-level items carries
 `diluxone-users-menu--first` and each after it `diluxone-users-menu--next`.
+While it is open (hover, keyboard focus, `.focus` or a toggle's
+`aria-expanded="true"`), the person's own `> .sub-menu` is aligned to the
+item's inline end (`inset-inline-start:auto;inset-inline-end:0`, with
+`!important`), so it opens toward the inside of the page and mirrors on RTL; a
+theme that wants it elsewhere sets both insets with `!important` on a more
+specific selector, such as `.site-header li.diluxone-users-menu--person:hover >
+.sub-menu`.
 
 The last two are also asked from the admin — Design → Your brand — so a site
 that is not writing CSS at all still gets them. Everything on this page can be
@@ -1110,14 +1125,18 @@ Set them wherever you like — `:root`, the page, the block:
 
 ### The theme's colours
 
-The plugin alone paints itself with its own palette and the accent chosen on
-Design → Your brand, light and dark. Taking the palette from the active theme
-instead is Users+ Pro's "From your theme", drawn there as a disabled preview
-(`design/brand/theme`); an add-on turns it on through the filter
-`diluxone_users_colors_from_theme` (below), and everything this section
-describes, the measuring and the dark signal included, runs only then. It
-reads what the theme publishes in its `theme.json`, through `wp_get_global_settings()`, and maps it
-onto `--diluxone-users-accent` and the rest.
+Taking the palette from the active theme is the free plugin's own: "From your
+theme" on Design → Your brand, the answer a new install starts with, stored as
+`diluxone_users_colors_theme` (1, or 0 for "The plugin's own colours", its
+own palette and the accent chosen there, light and dark; a hub setting on a
+network). A site that had Users+ Pro's `diluxone_users_pro_colors_theme`
+keeps its answer: it is carried over once, on `init`, while the free key has
+never been written. The filter `diluxone_users_colors_from_theme` (below) is
+given the stored answer and can force it either way, and everything this
+section describes, the measuring and the dark signal included, runs only
+while it is true. It reads what the theme publishes in its `theme.json`,
+through `wp_get_global_settings()`, and maps it onto `--diluxone-users-accent`
+and the rest.
 
 Which colour plays which part is asked and not assumed. A theme whose slugs
 follow the names WordPress suggests — `base`, `contrast`, `primary`, `accent`
@@ -1172,6 +1191,24 @@ attribute set), so the theme's own CSS keyed on it applies, and paints it with
 what the site's pages measured for that scheme. A signal the site's own
 `wp_head` script sets wins. Only with Colours → the theme's: with the plugin's
 own colours there is no dark scheme to follow.
+
+### The page's scheme on `<html>`
+
+Wherever the colours are the theme's, the plugin says the scheme it decided by
+that rule on `<html>`, as `data-diluxone-users-scheme="dark"` or `"light"`:
+the early script in the head writes it before the first paint, and the
+measurer writes it again each time it measures (the device's scheme changing,
+the site's switch flipped on the page). A theme or an add-on can style against
+it:
+
+```css
+[data-diluxone-users-scheme="dark"] .my-addon-badge { background: #1f2229; }
+```
+
+The plugin's own use is the Google and Microsoft buttons with the style "Each
+brand's colour", which take each brand's official dark variant on a dark page.
+With the plugin's own colours the attribute is not there: there is one light
+palette, and the buttons stay white.
 
 ### Headings are the theme's
 
@@ -1516,8 +1553,7 @@ where the add-on saves what it drew.
 | `fields/missing/ask` | A disabled tick box on User fields › After sign-in: asking an account for the required fields it has no answer for, right after it signs in. |
 | `fields/missing/skip` | A disabled tick box after it on User fields › After sign-in: letting them skip that step. |
 | `account/sections/more` | A disabled "Add a section" button beside the heading on Account › Sections, where `diluxone_users_account_sections_head` draws Pro's real one. |
-| `design/brand/theme` | A disabled radio after the two answers to where the look comes from on Design › Your brand: "From your theme", the plugin painted with the theme's colours. |
-| `design/brand/color-map` | The rows right after "From your theme" on Design › Your brand, while the theme publishes a palette, their selects disabled: which colour of the theme's palette does what. `diluxone_users_design_theme_colors` ( `$palette` ) fires after them, whether they are drawn or not. |
+| `design/brand/color-map` | The rows right after the answers to where the look comes from on Design › Your brand, while the theme publishes a palette, their selects disabled: which colour of the theme's palette does what. `diluxone_users_design_theme_colors` ( `$palette` ) fires after them, whether they are drawn or not. |
 
 ### A Summary row of a feature Users+ Pro brings
 
@@ -1570,7 +1606,7 @@ gets, and the plugin stores nothing for it and names no setting of Pro's.
 | `diluxone_users_handle_locked` | `( bool $locked, int $user_id )` | false: a public name can always change. True, once a name is chosen, disables the box, refuses a change sent anyway and says "Your public name cannot be changed."; somebody with no name yet can still choose one. |
 | `diluxone_users_ask_missing` | `( bool $ask )` | false: a sign-in sends an account missing a required field straight to where it was going; true sends it first to the step on the account page (see Required fields missing after a sign-in). |
 | `diluxone_users_ask_missing_skippable` | `( bool $skip, int $user_id )` | true: the step ends in a "Skip for now" link to where they were going. False draws a "Sign out" link in its place, so the step always has a way out; keeping the person on the step until it is done is the add-on's. |
-| `diluxone_users_colors_from_theme` | `( bool $theme )` | false: the plugin paints itself with its own palette and the accent chosen on Design › Your brand, light and dark; true takes the theme's colours, measured where the palette cannot say them (see The theme's colours). |
+| `diluxone_users_colors_from_theme` | `( bool $theme )` | The answer stored on Design › Your brand (`diluxone_users_colors_theme`, true on a new install): true takes the theme's colours, measured where the palette cannot say them (see The theme's colours); false paints the plugin with its own palette and the accent chosen there, light and dark. An add-on or a site forces it either way. |
 | `diluxone_users_sso_role_allowed` | `( bool $allowed, int $user_id, string $context )` | true: every role may sign in with a social account. `$context` is `account` for an existing account, or `register` (with `$user_id` 0) for one about to be created with `diluxone_users_register_role()`; false there creates no account and logs `register_role`. |
 
 ## The emergency switch

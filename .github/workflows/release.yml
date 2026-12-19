@@ -17,12 +17,12 @@ name: Release
 # `wordpress-org`. An environment's secrets reach a called workflow only
 # through `secrets: inherit`, which passes every repository and organisation
 # secret too; that is why this workflow runs only on main and on X.Y.Z tags.
-# It calls the shared workflow at `v5`, a protected ref only an administrator
+# It calls the shared workflow at `v7`, a protected ref only an administrator
 # of DiluxOne/.github moves, like every other caller in this repository.
 #
-# It starts as a rehearsal (dry-run: true): everything but the SVN commit, the
-# tag and the release. The maintainer turns it to false after a rehearsal
-# approved in the environment, in a pull request of its own.
+# It runs for real (dry-run: false, #279): every push to main publishes the
+# development build. What holds a release is the `Unreleased.` line of
+# readme.txt and the approval in the environment `wordpress-org`.
 
 on:
   push:
@@ -50,12 +50,12 @@ permissions:
 jobs:
   release:
     if: github.event_name == 'push'
-    # At `v6`, never a pinned commit: see the header.
+    # At `v7`, never a pinned commit: see the header.
     uses: DiluxOne/.github/.github/workflows/plugin-release-wp.yml@v7
     with:
       slug: diluxone-users
       version-constant: DILUXONE_USERS_VERSION
-      dry-run: true
+      dry-run: false
       main-file: diluxone-users.php
     secrets: inherit
 

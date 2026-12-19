@@ -116,8 +116,8 @@ class CoverAdminStatusTest extends IntegrationTestCase {
 		$this->the_admin();
 		$this->shortcode( 'diluxone_users_account' );
 
-		$this->assertSame( 'unset', $this->account_check()['state'], 'nobody decided' );
-		$this->assertSame( '', $this->account_check()['why'] );
+		$this->assertSame( 'pending', $this->account_check()['state'], 'nothing saved: no page, as WordPress has none' );
+		$this->assertSame( 'No page chosen yet.', $this->account_check()['why'] );
 
 		diluxone_users_update_option( 'diluxone_users_account_page', 0 );
 		$this->assertSame( 'pending', $this->account_check()['state'], 'none chosen, on purpose' );
@@ -280,6 +280,9 @@ class CoverAdminStatusTest extends IntegrationTestCase {
 		$check = diluxone_users_check_social();
 		$this->assertSame( 'active', $check['state'] );
 		$this->assertSame( '1 provider configured and enabled.', $check['detail'] );
+		$this->assertStringNotContainsString( 'social login', diluxone_users_check_ways_in()['detail'], 'working, but not on the sign-in form' );
+
+		diluxone_users_update_option( 'diluxone_users_sso_login', 1 );
 		$this->assertStringContainsString( 'social login', diluxone_users_check_ways_in()['detail'] );
 
 		diluxone_users_update_option(

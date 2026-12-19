@@ -18,7 +18,9 @@ const MOVED: Array<[string, string, string]> = [
 	['account/handle/locked', 'diluxone-users-account', 'handle'],
 	['fields/missing/ask', 'diluxone-users-fields', 'missing'],
 	['fields/missing/skip', 'diluxone-users-fields', 'missing'],
-	['design/brand/theme', 'diluxone-users-design', 'brand'],
+	// "From your theme" came back to the plugin (#255); on Design the
+	// preview left is which colour of the palette does what.
+	['design/brand/color-map', 'diluxone-users-design', 'brand'],
 ];
 
 test.describe('The settings that became Users+ Pro’s, with the previews off', () => {

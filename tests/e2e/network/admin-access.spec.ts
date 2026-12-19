@@ -1,9 +1,11 @@
 import { test, expect, hubDoor, toTheHub, whoOn } from './support';
 import { freshEmail } from '../support/api';
-import { askForLink, registerForm, savePanel } from '../support/ui';
+import type { Page } from '@playwright/test';
+import { askForLink, registerForm, savePanel, setChoice } from '../support/ui';
 import { SCREENS } from '../support/screens';
-import { wp } from '../support/cli';
-import { PLAIN_FIELDS, card, control, expectPill } from '../support/admin-access';
+import { absentScreenStatus, wp } from '../support/cli';
+import { MOCK_SSO, PLAIN_FIELDS, card, control, expectPill, pill, rail, summaryRow } from '../support/admin-access';
+import { networkScreen } from '../support/admin-ops';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
 /** A string matched as itself inside a regular expression: every character that means something to one is escaped. */
@@ -49,7 +51,7 @@ test.describe('The hub’s Access', () => {
 		for (const one of [alpha, beta]) {
 			const response = await page.goto(one.admin('admin.php?page=diluxone-users-login&tab=ways'));
 
-			expect(response?.status(), `/${one.slug}/`).toBe(403);
+			expect(response?.status(), `/${one.slug}/`).toBe(absentScreenStatus());
 		}
 	});
 
@@ -366,5 +368,69 @@ test.describe('The live preview, on the hub', () => {
 		expect(JSON.stringify((await answer.json()).data)).toContain('Netwide');
 		expect(await hub.site.getOptions(keys), 'the preview wrote a setting').toEqual(before);
 		expect(await whoOn(page, hub.url), 'still the same session').not.toBeNull();
+	});
+});
+
+/*
+ * Issue #284 on a network: the social buttons are the network's, so on the
+ * hub's sign-in page, its Summary row "A social account" and its "Ways in"
+ * box they read the one answer Network Admin saves. Never saved, a working
+ * provider is no button; unticked and saved there, no button and the row
+ * says Off.
+ */
+test.describe('The social buttons, the hub’s Summary and its Ways in box agree (#284)', () => {
+	const ACTIVE = /diluxone-users-state--active\b/;
+	const socialRow = (page: Page) => summaryRow(page, 'page=diluxone-users-social');
+	const button = (page: Page) => page.locator('.diluxone-users-social--mock');
+
+	test.beforeEach(async ({ hub }) => {
+		await hub.set({ ...MOCK_SSO, diluxone_users_login_method: 'password', diluxone_users_2fa_mode: 'off' });
+	});
+
+	test('never saved: no button on the hub’s sign-in, the row is not Active and the box is not ticked; saved on, all three are', async ({ page, guest, hub }) => {
+		await hub.set({ diluxone_users_sso_login: null });
+
+		await guest.goto(hub.pages.login.url);
+		await expect(guest.locator('.diluxone-users-login')).toBeVisible();
+		await expect(button(guest), 'nobody ticked the buttons: none on the form').toHaveCount(0);
+
+		await page.goto(accessOnHub('summary'));
+		await expect(socialRow(page)).toHaveCount(1);
+		await expect(pill(socialRow(page)), 'the row does not say Active').not.toHaveClass(ACTIVE);
+		await expect(rail(page).locator('.du-state__line'), '“Right now” does not name the network').not.toContainText('Mock');
+
+		await page.goto(accessOnHub('ways'));
+		await expect(control(page, 'diluxone_users_sso_login'), 'the box is not ticked').not.toBeChecked();
+
+		await hub.set({ diluxone_users_sso_login: 1 });
+
+		await guest.goto(hub.pages.login.url);
+		await expect(button(guest), 'ticked and saved: the button shows').toBeVisible();
+
+		await page.goto(accessOnHub('summary'));
+		await expect(pill(socialRow(page)), 'the row says Active').toHaveClass(ACTIVE);
+		await expect(rail(page).locator('.du-state__line'), '“Right now” names the network').toContainText('Mock');
+
+		await page.goto(accessOnHub('ways'));
+		await expect(control(page, 'diluxone_users_sso_login'), 'the box is ticked').toBeChecked();
+	});
+
+	test('unticked in Network Admin and saved: no button on the hub’s sign-in and the row says Off', async ({ page, guest, hub }) => {
+		await hub.keep(['diluxone_users_sso_link_by_email', 'diluxone_users_sso_verified_only']);
+		await hub.set({ diluxone_users_sso_login: 1 });
+
+		await guest.goto(hub.pages.login.url);
+		await expect(button(guest), 'ticked: the button shows before the save').toBeVisible();
+
+		await page.goto(networkScreen(NETWORK_URL, 'diluxone-users-social', 'general'));
+		await setChoice(control(page, 'diluxone_users_sso_login'), false);
+		await savePanel(page);
+
+		await guest.goto(hub.pages.login.url);
+		await expect(guest.locator('.diluxone-users-login')).toBeVisible();
+		await expect(button(guest), 'unticked and saved: no social button').toHaveCount(0);
+
+		await page.goto(accessOnHub('summary'));
+		await expectPill(socialRow(page), 'off');
 	});
 });

@@ -888,8 +888,8 @@ function diluxoneUsersChoiceGroups( root ) {
 			return false;
 		}
 
-		// A group waiting for another answer has nothing ticked and nobody
-		// to blame for it: the rule does not apply until the wait ends.
+		// A group waiting for another answer is not asked yet: the rule does
+		// not apply until the wait ends.
 		if ( group.closest( '.du-waits-on.is-waiting' ) ) {
 			return false;
 		}
@@ -972,13 +972,13 @@ function diluxoneUsersChoiceGroups( root ) {
  * A block that waits for another answer on the same tab.
  *
  * The server draws it waiting or not from the stored answer
- * (`diluxone_users_ui_choices()`, `$waits`): disabled with nothing chosen
- * under the line that says what it waits for. This is the live half. The
- * moment the control it names is given one of the values that end the wait,
- * the block is let go — enabled, still with nothing chosen, for the person
- * to answer — and if that answer is taken back before the save, the block
- * waits again, with whatever was picked in the meantime unticked: a choice
- * about a page that no longer exists is not kept.
+ * (`diluxone_users_ui_choices()`, `$waits`): disabled, with its current
+ * value selected, under the line that says what it waits for. This is the
+ * live half. The moment the control it names is given one of the values that
+ * end the wait, the block is let go — enabled, with the same value selected,
+ * for the person to change — and if that answer is taken back before the
+ * save, the block waits again, back at the value it was drawn with: a
+ * disabled control sends nothing, so the setting keeps what it had.
  *
  * Only what the wait disabled is touched, which is what the mark on each
  * control is for: a card disabled for a reason of its own, a role that is
@@ -1027,7 +1027,7 @@ function diluxoneUsersChoiceGroups( root ) {
 				input.disabled = true;
 
 				if ( input.type === 'radio' || input.type === 'checkbox' ) {
-					input.checked = false;
+					input.checked = input.defaultChecked;
 				}
 			} );
 

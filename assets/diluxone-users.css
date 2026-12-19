@@ -761,7 +761,14 @@ details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users
 	width: 100%;
 	max-width: 440px;
 	margin-inline: auto;
+	color: var(--diluxone-users-text);
 }
+/* The box paints its own ground, so it sets the colour of the text on it too,
+   as the account's panels do: a theme that colours its labels directly
+   (`html.is-dark label`, at 0,1,2) beats plain inheritance and would put its
+   dark scheme's light labels on the box's light surface. This outranks such a
+   rule without !important. 'plain' has no box and keeps the theme's colours. */
+.diluxone-users-login-frame .diluxone-users-login-frame__box :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
 
 /* The heading inside a frame that took over the page is the plugin's, and in
    'plain' it is the theme's — which is the difference between the two

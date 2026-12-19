@@ -6,6 +6,12 @@
 # organisation's pack for it (DiluxOne/.github, kinds/wordpress-plugin/).
 kind: wordpress-plugin
 
+# The steps of the organisation's `make pre-pr` (dx.mk) this repository runs
+# itself, in its Makefile's `pre-pr-own`: the E2E specs call wp-env from the
+# checkout (tests/e2e/support/cli.ts), so they run in `make env`'s
+# environment, not in the one dx.mk starts.
+pre-pr-own: [e2e]
+
 # The paid add-on plans in a private repository; the issue triage reads its
 # roadmap to classify a request and never quotes it.
 paid-roadmap:

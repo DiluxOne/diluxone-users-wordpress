@@ -3,7 +3,8 @@
  * Dark mode follows: the visitor's device, or the site's own switch.
  *
  * With the device, the two scripts that paint the theme's colours are what
- * they were before the setting existed, to the byte. With the site's switch,
+ * they were before the setting existed, to the byte, but for the scheme they
+ * say on <html> (data-diluxone-users-scheme). With the site's switch,
  * both are told the signal; and a signal that is not a class or an attribute
  * is refused on save, with a notice, keeping what was stored.
  */
@@ -30,9 +31,11 @@ class DarkSignalSettingsTest extends IntegrationTestCase {
 		parent::tearDown();
 	}
 
-	/** What the early script prints, inline, in the head. */
+	/** What the early script prints, inline, in the head, on a page that carries the plugin's stylesheet. */
 	private function early(): string {
 		$this->as_front_end();
+		wp_register_style( 'diluxone-users', false, array(), '1' );
+		wp_enqueue_style( 'diluxone-users' );
 		diluxone_users_measure_early();
 
 		return implode( "\n", array_filter( (array) wp_scripts()->get_data( 'diluxone-users-theme-colors-early', 'after' ) ) );
@@ -53,9 +56,9 @@ class DarkSignalSettingsTest extends IntegrationTestCase {
 		$this->assertSame( array(), diluxone_users_dark_signal() );
 
 		$this->assertSame(
-			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');',
+			'(function(k){try{var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-diluxone-users-scheme",d?"dark":"light");var v=JSON.parse(localStorage.getItem(k+(d?":dark":":light"))||"null");if(!v)return;var s=document.documentElement.style;for(var r in v){s.setProperty("--diluxone-users-"+r,v[r]);}}catch(e){}})(' . wp_json_encode( diluxone_users_measure_key() ) . ');',
 			$this->early(),
-			'the early script, byte for byte as it was'
+			'the early script, byte for byte as it was, with the scheme said on <html>'
 		);
 
 		$config = $this->measurer();
@@ -131,6 +134,10 @@ class DarkSignalSettingsTest extends IntegrationTestCase {
 		set_query_var( DILUXONE_USERS_DOOR_VAR, 'login' );
 
 		// The site's switch, as a theme prints it: inline, on wp_head.
+		// What diluxone_users_door_serve() asks for on template_redirect: the
+		// stylesheet, so the early script has a page of the plugin's to start.
+		$this->hook( 'wp_enqueue_scripts', 'diluxone_users_enqueue_styles', 6 );
+
 		$this->hook(
 			'wp_head',
 			static function (): void {
@@ -155,7 +162,7 @@ class DarkSignalSettingsTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'the-sites-switch', $head, 'the site’s wp_head, in the head of the page of its own' );
 		$this->assertNotFalse( $early, 'the early script, in the head' );
-		$this->assertStringContainsString( '"name":"data-theme","value":"dark"}},1);', $head, 'told the signal, and that this is the page of its own' );
+		$this->assertStringContainsString( '"name":"data-theme","value":"dark"}},1,1);', $head, 'told the signal, and that this is the page of its own, with colours to paint' );
 		$this->assertLessThan( strpos( $head, 'the-sites-switch' ), $early, 'before the site’s switch, so the switch has the last word' );
 	}
 

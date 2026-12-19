@@ -90,9 +90,11 @@ function diluxone_users_register_old_address(): void {
 	exit;
 }
 add_action( 'admin_init', 'diluxone_users_register_old_address' );
-// Network Admin has no Access screen, so WordPress refuses the old address
-// before admin_init runs; the redirect is asked there too.
+// Network Admin has no Access screen, so WordPress stops the old address
+// before admin_init runs; the redirect is asked there too: as a page refused
+// up to 7.1, and as a page that does not exist since 7.2.
 add_action( 'admin_page_access_denied', 'diluxone_users_register_old_address' );
+add_action( 'wp_admin_page_not_found', 'diluxone_users_register_old_address' );
 
 /**
  * The doors into an account that are open right now, named.
@@ -144,26 +146,20 @@ function diluxone_users_register_state(): array {
 	$made    = diluxone_users_register_doors_open();
 	$waiting = 'form' === diluxone_users_register_mode() && '' === diluxone_users_register_url();
 
-	return diluxone_users_summary_row(
-		array( 'diluxone_users_login_register', 'diluxone_users_sso_register', 'diluxone_users_register_form' ),
-		array(
-			'label'  => __( 'Registration', 'diluxone-users' ),
-			'state'  => array() !== $made ? ( $waiting ? 'pending' : 'active' ) : 'off',
-			'why'    => $waiting ? __( 'the form has no page yet', 'diluxone-users' ) : '',
-			'detail' => array() !== $made
-				? esc_html(
-					sprintf(
-						/* translators: %s: the ways an account gets created, comma separated */
-						__( 'Open: accounts are created by %s.', 'diluxone-users' ),
-						implode( ', ', $made )
-					)
+	return array(
+		'label'  => __( 'Registration', 'diluxone-users' ),
+		'state'  => array() !== $made ? ( $waiting ? 'pending' : 'active' ) : 'off',
+		'why'    => $waiting ? __( 'the form has no page yet', 'diluxone-users' ) : '',
+		'detail' => array() !== $made
+			? esc_html(
+				sprintf(
+					/* translators: %s: the ways an account gets created, comma separated */
+					__( 'Open: accounts are created by %s.', 'diluxone-users' ),
+					implode( ', ', $made )
 				)
-				: esc_html__( 'Nobody registers themselves: accounts are made under Users.', 'diluxone-users' ),
-			'url'    => diluxone_users_admin_url( 'diluxone-users-register' ),
-		),
-		get_option( 'users_can_register' )
-			? esc_html__( 'WordPress’s own form, open as Settings › General has it; the plugin opens no door of its own.', 'diluxone-users' )
-			: esc_html__( 'WordPress’s own form, closed as Settings › General has it; the plugin opens no door of its own.', 'diluxone-users' )
+			)
+			: esc_html__( 'Nobody registers themselves: accounts are made under Users.', 'diluxone-users' ),
+		'url'    => diluxone_users_admin_url( 'diluxone-users-register' ),
 	);
 }
 
@@ -182,60 +178,48 @@ function diluxone_users_register_summary_rows(): array {
 	$rows   = array();
 
 	$link   = (bool) diluxone_users_option( 'diluxone_users_login_register' );
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_login_register',
-		array(
-			'label'  => __( 'The e-mail link', 'diluxone-users' ),
-			'state'  => ! $link ? 'off' : ( diluxone_users_login_has_link() ? 'active' : 'pending' ),
-			'why'    => $link && ! diluxone_users_login_has_link() ? __( 'the e-mail link is not one of the ways in, so nobody gets one', 'diluxone-users' ) : '',
-			'detail' => $link
-				? esc_html__( 'An address the site has never seen gets a link, and the account exists by the time they are in.', 'diluxone-users' )
-				: esc_html__( 'A link lets in only somebody who already has an account.', 'diluxone-users' ),
-			'url'    => $who,
-		),
-		esc_html__( 'Not offered: WordPress has no sign-in link of its own.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'The e-mail link', 'diluxone-users' ),
+		'state'  => ! $link ? 'off' : ( diluxone_users_login_has_link() ? 'active' : 'pending' ),
+		'why'    => $link && ! diluxone_users_login_has_link() ? __( 'the e-mail link is not one of the ways in, so nobody gets one', 'diluxone-users' ) : '',
+		'detail' => $link
+			? esc_html__( 'An address the site has never seen gets a link, and the account exists by the time they are in.', 'diluxone-users' )
+			: esc_html__( 'A link lets in only somebody who already has an account.', 'diluxone-users' ),
+		'url'    => $who,
 	);
 
 	$sso     = (bool) diluxone_users_option( 'diluxone_users_sso_register' );
 	$sso_why = array() === $social
 		? __( 'no provider is working yet', 'diluxone-users' )
 		: ( diluxone_users_option( 'diluxone_users_sso_login' ) ? '' : __( 'social sign-in is not one of the ways in', 'diluxone-users' ) );
-	$rows[]  = diluxone_users_summary_row(
-		'diluxone_users_sso_register',
-		array(
-			'label'  => __( 'A social account', 'diluxone-users' ),
-			'state'  => ! $sso ? 'off' : ( '' === $sso_why ? 'active' : 'pending' ),
-			'why'    => $sso ? $sso_why : '',
-			'detail' => $sso && array() !== $social
-				? esc_html(
-					sprintf(
-						/* translators: %s: the social providers working, comma separated */
-						__( 'Signing in with %s for the first time creates the account.', 'diluxone-users' ),
-						implode( ', ', $social )
-					)
+	$rows[]  = array(
+		'label'  => __( 'A social account', 'diluxone-users' ),
+		'state'  => ! $sso ? 'off' : ( '' === $sso_why ? 'active' : 'pending' ),
+		'why'    => $sso ? $sso_why : '',
+		'detail' => $sso && array() !== $social
+			? esc_html(
+				sprintf(
+					/* translators: %s: the social providers working, comma separated */
+					__( 'Signing in with %s for the first time creates the account.', 'diluxone-users' ),
+					implode( ', ', $social )
 				)
-				: esc_html__( 'A social account lets in only somebody who already has one here.', 'diluxone-users' ),
-			'url'    => $who,
-		),
-		esc_html__( 'No buttons: WordPress has none of its own.', 'diluxone-users' )
+			)
+			: esc_html__( 'A social account lets in only somebody who already has one here.', 'diluxone-users' ),
+		'url'    => $who,
 	);
 
 	$form   = (bool) diluxone_users_option( 'diluxone_users_register_form' );
 	$url    = diluxone_users_register_url();
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_register_form',
-		array(
-			'label'  => __( 'The site’s own form', 'diluxone-users' ),
-			'state'  => ! $form ? 'off' : ( '' !== $url ? 'active' : 'pending' ),
-			'why'    => $form && '' === $url ? __( 'the form has no page yet', 'diluxone-users' ) : '',
-			'detail' => ! $form
-				? esc_html__( 'No form of the site’s own.', 'diluxone-users' )
-				: ( '' !== $url
-					? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) )
-					: esc_html__( 'No page holds it yet, so nobody can reach it.', 'diluxone-users' ) ),
-			'url'    => $who,
-		),
-		esc_html__( 'No form of the site’s own: WordPress has only its own.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'The site’s own form', 'diluxone-users' ),
+		'state'  => ! $form ? 'off' : ( '' !== $url ? 'active' : 'pending' ),
+		'why'    => $form && '' === $url ? __( 'the form has no page yet', 'diluxone-users' ) : '',
+		'detail' => ! $form
+			? esc_html__( 'No form of the site’s own.', 'diluxone-users' )
+			: ( '' !== $url
+				? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) )
+				: esc_html__( 'No page holds it yet, so nobody can reach it.', 'diluxone-users' ) ),
+		'url'    => $who,
 	);
 
 	// WordPress's own switch, always decided: by Settings › General on a site,
@@ -258,21 +242,17 @@ function diluxone_users_register_summary_rows(): array {
 
 	$role   = diluxone_users_register_role();
 	$names  = wp_roles()->get_names();
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_login_role',
-		array(
-			'label'  => __( 'The role given', 'diluxone-users' ),
-			'state'  => 'active',
-			'detail' => esc_html(
-				sprintf(
-					/* translators: %s: a role's name */
-					__( '%s, whichever door they came through.', 'diluxone-users' ),
-					translate_user_role( (string) ( $names[ $role ] ?? $role ) )
-				)
-			),
-			'url'    => $who,
+	$rows[] = array(
+		'label'  => __( 'The role given', 'diluxone-users' ),
+		'state'  => 'active',
+		'detail' => esc_html(
+			sprintf(
+				/* translators: %s: a role's name */
+				__( '%s, whichever door they came through.', 'diluxone-users' ),
+				translate_user_role( (string) ( $names[ $role ] ?? $role ) )
+			)
 		),
-		esc_html__( 'Subscriber, whichever door they came through.', 'diluxone-users' )
+		'url'    => $who,
 	);
 
 	return $rows;

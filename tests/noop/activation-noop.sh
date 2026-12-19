@@ -9,6 +9,14 @@
 # table, every user meta key, the rewrite rules, the cron events, and the
 # mails and outgoing HTTP requests of a registration, a password reset and a
 # sign-in. The two have to be the same. Run with `make test-noop`.
+#
+# It runs twice: on a site that never had the plugin, and on one where Google
+# is stored as a set-up provider (test credentials, tested and turned on)
+# while the plugin is off. A provider set up is not a way in until somebody
+# ticks it on Access › Ways in, so the second pass has to show no social
+# button either. What a set-up provider asks for by itself, the /sso/ route
+# and its rewrite rule, is left out of that pass's comparison: it is the
+# provider's plumbing, not a page anybody sees.
 
 set -euo pipefail
 
@@ -38,14 +46,16 @@ sql() { wp db query "$1" --skip-column-names; }
 
 # The plugin off, and everything it ever wrote gone: the "before" is a site
 # that never had it.
-wp plugin deactivate "$SLUG" >/dev/null || true
-sql "DELETE FROM wp_options WHERE option_name LIKE 'diluxone\\_users\\_%' OR option_name LIKE '\\_transient%diluxone\\_users%'"
-sql "DELETE FROM wp_usermeta WHERE meta_key LIKE 'diluxone\\_users\\_%'"
-sql "DROP TABLE IF EXISTS wp_diluxone_users_log"
-wp rewrite structure '/%postname%/' >/dev/null
-wp rewrite flush >/dev/null
-wp option update users_can_register 1 >/dev/null
-wp user get noop >/dev/null 2>&1 || wp user create noop noop@example.test --role=subscriber --user_pass=noop-pass >/dev/null
+clean_site() {
+	wp plugin deactivate "$SLUG" >/dev/null || true
+	sql "DELETE FROM wp_options WHERE option_name LIKE 'diluxone\\_users\\_%' OR option_name LIKE '\\_transient%diluxone\\_users%'"
+	sql "DELETE FROM wp_usermeta WHERE meta_key LIKE 'diluxone\\_users\\_%'"
+	sql "DROP TABLE IF EXISTS wp_diluxone_users_log"
+	wp rewrite structure '/%postname%/' >/dev/null
+	wp rewrite flush >/dev/null
+	wp option update users_can_register 1 >/dev/null
+	wp user get noop >/dev/null 2>&1 || wp user create noop noop@example.test --role=subscriber --user_pass=noop-pass >/dev/null
+}
 
 norm() {
 	sed -E 's/data-pw="[^"]*"/data-pw="X"/g; s/(nonce|_wpnonce|ver|redirect_to|testcookie|_wp_http_referer|reauth)=[^"&'"'"' ]*/\1=X/g; s/"nonce":"[^"]*"/"nonce":"X"/g; s/[0-9a-f]{10,}/H/g; s/[0-9]{10}/T/g'
@@ -110,15 +120,46 @@ fingerprint() { # $1 directory
 	wp cron event list --fields=hook --format=csv | sort -u > "$d/cron.txt"
 }
 
-fingerprint "$OUT/before"
-wp plugin activate "$SLUG" >/dev/null
-curl -s -o /dev/null "$URL/"   # the first request after activation
-fingerprint "$OUT/after"
+# One pass: the site cleaned, $2 run on it with the plugin still off, the
+# "before" fingerprint, the plugin activated, the "after", and the two
+# compared. $1 names the pass and its directory.
+pass() { # $1 name, $2 setup function
+	local dir="$OUT/$1"
+	clean_site
+	"$2"
+	fingerprint "$dir/before"
+	wp plugin activate "$SLUG" >/dev/null
+	curl -s -o /dev/null "$URL/"   # the first request after activation
+	fingerprint "$dir/after"
 
-if diff -ru "$OUT/before" "$OUT/after"; then
-	echo "✓ activating DiluxOne Users+ changed nothing (fingerprints in $OUT)"
-	exit 0
-fi
+	if [ "$1" = "google" ]; then
+		# The provider's own plumbing: its route answers and its rule is
+		# saved, with the note that says so.
+		for f in before after; do
+			rm -f "$dir/$f/sso-route.txt" "$dir/$f/rewrite.md5"
+			sed -i '/^diluxone_users_rewrite_version$/d' "$dir/$f/options.txt"
+		done
+	fi
 
-echo "✗ activating DiluxOne Users+ changed the site: the diff is above (fingerprints in $OUT)"
-exit 1
+	if diff -ru "$dir/before" "$dir/after"; then
+		echo "✓ $1: activating DiluxOne Users+ changed nothing (fingerprints in $dir)"
+		return 0
+	fi
+
+	echo "✗ $1: activating DiluxOne Users+ changed the site: the diff is above (fingerprints in $dir)"
+	return 1
+}
+
+nothing() { :; }
+
+# Google stored the way Social sign-in stores it once its credentials are
+# saved and its live test passed, and turned on: everything but the box on
+# Access › Ways in.
+google() {
+	wp option update diluxone_users_sso '{"google":{"active":1,"id":"noop-client-id.apps.googleusercontent.com","secret":"noop-client-secret","tested":1}}' --format=json >/dev/null
+}
+
+status=0
+pass plain nothing || status=1
+pass google google || status=1
+exit "$status"

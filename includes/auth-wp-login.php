@@ -163,8 +163,11 @@ function diluxone_users_wp_login_states( $errors ) {
 			'diluxone_users_social_pending',
 			esc_html(
 				'' !== $shown
-					/* translators: %s: the email address, partly hidden */
-					? sprintf( __( 'The social network did not confirm your email, so we sent a link to %s. Open it in this browser to confirm the address and you are in.', 'diluxone-users' ), $shown )
+					? sprintf(
+						/* translators: %s: the email address, partly hidden */
+						__( 'The social network did not confirm your email, so we sent a link to %s. Open it in this browser to confirm the address and you are in.', 'diluxone-users' ),
+						$shown
+					)
 					: __( 'The social network did not confirm your email, so we sent a link to it. Open it in this browser to confirm the address and you are in.', 'diluxone-users' )
 			),
 			'message'

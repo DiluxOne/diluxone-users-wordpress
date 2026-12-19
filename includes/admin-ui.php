@@ -223,7 +223,10 @@ function diluxone_users_ui_aside_open(): void {
 /**
  * Closes the main column and draws the rail beside it.
  *
- * @param callable $aside What goes in the rail. Nothing printed, no rail.
+ * @param callable $aside What goes in the rail. Nothing printed, no rail, and
+ *                        no column kept for it: the stylesheet gives a studio
+ *                        with no rail one track, so the main column takes the
+ *                        room the rail would have had.
  */
 function diluxone_users_ui_aside_close( callable $aside ): void {
 	echo '</div>';
@@ -425,6 +428,27 @@ function diluxone_users_ui_wide_close(): void {
 }
 
 /**
+ * An address that may break only where it is joined.
+ *
+ * An IPv6 address or a long e-mail in a column of a table either does not
+ * break at all, and pushes the table wider than the screen, or breaks
+ * anywhere, and a group of digits or a name cut in two reads as two things.
+ * CSS has no "only at these characters", so the text is escaped and a `<wbr>`
+ * goes after each separator — `.`, `:`, `@`, `-`, `_` and `+` — and nowhere
+ * else; the cell it goes in breaks at those and only those.
+ *
+ * The breaks go in after the escaping, so nothing the text carries can add
+ * markup, and no entity `esc_html()` writes contains a separator. Print it
+ * through `wp_kses()` allowing `wbr` alone.
+ *
+ * @param string $text The address, as stored.
+ * @return string Escaped HTML, the same text with its break opportunities.
+ */
+function diluxone_users_ui_breakable( string $text ): string {
+	return (string) preg_replace( '/([.:@\-_+])/', '$1<wbr>', esc_html( $text ) );
+}
+
+/**
  * A grid of cards, one thing per card.
  *
  * The overview opens with four of them — a number each — and the sign-in
@@ -538,8 +562,11 @@ function diluxone_users_ui_card( array $card ): void {
 				// A link that leaves the dashboard says so instead, for whoever
 				// is not looking.
 				! empty( $link['external'] )
-					/* translators: Accessibility text. */
-					? '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'diluxone-users' ) . '</span>'
+					? sprintf(
+						'<span class="screen-reader-text"> %s</span>',
+						/* translators: Accessibility text. */
+						esc_html__( '(opens in a new tab)', 'diluxone-users' )
+					)
 					: ( isset( $weights[ $tone ] ) ? '' : ' &rarr;' ),
 				// A way out that costs something asks first, in its own words.
 				'' !== $confirm ? ' data-diluxone-users-confirm="' . esc_attr( $confirm ) . '"' : '',
@@ -598,7 +625,7 @@ function diluxone_users_ui_svg_tags(): array {
  * `waiting` is the one key a caller does not set by hand: it is what
  * `diluxone_users_ui_choices()` puts on every choice of a group handed
  * `$waits` while the answer it waits for is missing. The card is drawn
- * disabled, with nothing chosen and no pill of its own, and marked so the
+ * disabled, with its current value still selected and no pill of its own, and marked so the
  * script can let it go the moment that answer is given on the same tab. The
  * hidden line a tick box leaves for the save is disabled with it: a box
  * nobody could tick was not drawn, as far as the save is concerned, and the
@@ -621,7 +648,7 @@ function diluxone_users_ui_choice( array $choice ): void {
 	// its own, keeps its badge while the group waits, and is not marked for
 	// the script to let go when the wait ends.
 	$waiting  = '' === $pro && ! empty( $choice['waiting'] );
-	$checked  = ! $waiting && ! empty( $choice['checked'] );
+	$checked  = ! empty( $choice['checked'] );
 	$disabled = $waiting || ! empty( $choice['disabled'] );
 	$name     = (string) ( $choice['name'] ?? '' );
 	$classes  = array( 'du-choice' );
@@ -783,13 +810,11 @@ function diluxone_users_ui_kept_card( string $name, string $value, string $inste
  * moment somebody changes that answer without saving. Named here, the browser
  * reads the answer as it is now and the two screens ask in one voice.
  *
- * `$waits` is for a group that has no answer until another one is given:
+ * `$waits` is for a group that does not apply until another one is given:
  * what becomes of wp-login.php while no sign-in page is chosen, who the
- * second step reaches while it is off. Such a group used to stay enabled
- * under a pending line, with an option chosen in it — and on a fresh
- * install that read as a choice somebody had made about a page that did not
- * exist. Now it waits: drawn disabled with nothing chosen, under one line
- * saying what it waits for, until the control it names on the same tab is
+ * second step reaches while it is off. It waits: drawn disabled, with its
+ * current value selected (a control always shows what the site does), under
+ * one line saying what it waits for, until the control it names on the same tab is
  * given one of the values that end the wait (`is`), or one that is not among
  * the values that keep it waiting (`not`). The script lets the group go the
  * moment that happens, and takes it back if the answer goes away again; the

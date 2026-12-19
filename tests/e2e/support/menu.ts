@@ -65,3 +65,41 @@ export async function menuBoxes(page: import('@playwright/test').Page) {
 		};
 	});
 }
+
+/**
+ * A classic theme's drop-down, the way Underscores and its many children draw
+ * it: every sub-menu absolutely placed under its item, hidden off-screen while
+ * closed, and brought back to the item's left (its right, on RTL) on hover or
+ * keyboard focus. Wider than the item, as a theme's drop-down usually is.
+ */
+export const THEME_DROPDOWN =
+	'nav.diluxone-e2e-menu li{position:relative}' +
+	'nav.diluxone-e2e-menu .sub-menu{display:block;position:absolute;top:100%;left:-999em;width:240px;margin:0;padding:0;list-style:none;background:#fff;z-index:99999}' +
+	'nav.diluxone-e2e-menu li:hover > .sub-menu,nav.diluxone-e2e-menu li:focus-within > .sub-menu{left:0}' +
+	'[dir=rtl] nav.diluxone-e2e-menu .sub-menu{left:auto;right:-999em}' +
+	'[dir=rtl] nav.diluxone-e2e-menu li:hover > .sub-menu,[dir=rtl] nav.diluxone-e2e-menu li:focus-within > .sub-menu{left:auto;right:0}';
+
+/**
+ * The header's bar across the whole window, its items pushed to the inline
+ * end: the last one touches the window's right edge (its left, on RTL). The
+ * admin bar is hidden so nothing sits over the bar.
+ */
+export const HEADER_BAR =
+	'#wpadminbar{display:none}' +
+	'nav.diluxone-e2e-menu{position:fixed;top:0;left:0;right:0;width:auto;max-width:none!important;margin:0!important;padding:0;z-index:99998;background:#fff}' +
+	'nav.diluxone-e2e-menu > ul{justify-content:flex-end}';
+
+/** The box of an item's drop-down, of the item itself, and the window's size. */
+export async function dropDownBox(item: Locator) {
+	return item.evaluate((li) => {
+		const box = (element: Element) => {
+			const r = element.getBoundingClientRect();
+			return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+		};
+		return {
+			item: box(li),
+			dropDown: box(li.querySelector(':scope > .sub-menu')!),
+			window: { width: window.innerWidth, height: window.innerHeight },
+		};
+	});
+}

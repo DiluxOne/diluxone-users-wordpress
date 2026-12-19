@@ -227,14 +227,10 @@ function diluxone_users_screen_sessions(): void {
  * that posts to this very screen. A form inside a form is thrown away by the
  * browser, and there is nothing here to save anyway.
  *
- * Eight columns of rows, so the table is a wide block; and a rail all the
- * same, for the one thing this screen has to say that is not a row. Where the
- * length of a session is decided is a cross-reference, and above the table it
- * was a strip somebody had to read past to reach what they came for — which
- * is the shape this round was about taking off these screens. A wide block
- * does not rule a rail out: the rail is a fixed column, the table takes
- * everything left, and that is still wider than the measure it used to stop
- * at.
+ * Eight columns of rows, so the table is a wide block, and no rail: the
+ * table is the whole of what this report says. With nothing beside it, no
+ * column is kept for a rail either, and the table runs to the same right edge
+ * as the tabs above it.
  */
 function diluxone_users_screen_sessions_list(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- it is a read-only search.
@@ -319,7 +315,7 @@ function diluxone_users_screen_sessions_list(): void {
 
 	<?php diluxone_users_ui_wide_open(); ?>
 
-	<table class="wp-list-table widefat fixed striped diluxone-users-list">
+	<table class="wp-list-table widefat fixed striped diluxone-users-list diluxone-users-list--sessions">
 		<thead>
 			<tr>
 				<th class="diluxone-users-list__name"><?php esc_html_e( 'Person', 'diluxone-users' ); ?></th>
@@ -344,7 +340,7 @@ function diluxone_users_screen_sessions_list(): void {
 				<tr>
 					<td class="diluxone-users-list__name">
 						<strong><a href="<?php echo esc_url( get_edit_user_link( $row['user_id'] ) ); ?>"><?php echo esc_html( '' !== $row['name'] ? $row['name'] : $row['login'] ); ?></a></strong>
-						<span class="diluxone-users-list__mail"><?php echo esc_html( $row['email'] ); ?></span>
+						<span class="diluxone-users-list__mail"><?php echo wp_kses( diluxone_users_ui_breakable( $row['email'] ), array( 'wbr' => array() ) ); ?></span>
 					</td>
 					<td><?php echo esc_html( $row['started'] ? (string) wp_date( 'j M Y, H:i', $row['started'] ) : '—' ); ?></td>
 					<td><?php echo esc_html( $row['expires'] ? (string) wp_date( 'j M Y, H:i', $row['expires'] ) : '—' ); ?></td>
@@ -353,7 +349,7 @@ function diluxone_users_screen_sessions_list(): void {
 							<?php echo $current ? esc_html__( 'Active', 'diluxone-users' ) : esc_html__( 'Expired', 'diluxone-users' ); ?>
 						</span>
 					</td>
-					<td><code><?php echo esc_html( $row['ip'] ); ?></code></td>
+					<td class="diluxone-users-list__ip"><code><?php echo wp_kses( diluxone_users_ui_breakable( $row['ip'] ), array( 'wbr' => array() ) ); ?></code></td>
 					<td><?php echo esc_html( trim( $row['browser'] . ( '' !== $row['os'] ? ' · ' . $row['os'] : '' ) ) ); ?></td>
 					<td class="diluxone-users-list__num"><?php echo esc_html( number_format_i18n( $row['sessions'] ) ); ?></td>
 					<td class="diluxone-users-list__order">
@@ -425,20 +421,17 @@ function diluxone_users_session_days_words( int $days ): string {
  *
  * Read by the tab's rail and by the summary's row, so the two cannot
  * disagree. With both numbers at 0 WordPress decides and the plugin changes
- * nothing — which is Not configured while nobody saved the numbers, and Off
- * ("WordPress decides") once somebody saved 0 and 0 on purpose.
+ * nothing: Off, with the word "WordPress decides", saved or not.
  *
  * @param int $long  With "remember me".
  * @param int $short Without it.
  * @return array{state: string, word: string, line: string}
  */
 function diluxone_users_sessions_today( int $long, int $short ): array {
-	$decided = diluxone_users_options_any_set( array( 'diluxone_users_session_long_days', 'diluxone_users_session_short_days' ) );
-
 	if ( $long <= 0 && $short <= 0 ) {
 		return array(
-			'state' => $decided ? 'off' : 'unset',
-			'word'  => $decided ? __( 'WordPress decides', 'diluxone-users' ) : '',
+			'state' => 'off',
+			'word'  => __( 'WordPress decides', 'diluxone-users' ),
 			'line'  => __( 'WordPress decides how long a session lasts: 2 days, or 14 with “remember me”. The plugin changes nothing.', 'diluxone-users' ),
 		);
 	}
@@ -492,17 +485,13 @@ function diluxone_users_sessions_summary_rows( array $rows ): array {
 
 	$rows[] = $row;
 
-	$rows[] = diluxone_users_summary_row(
-		'diluxone_users_sessions_show',
-		array(
-			'label'  => __( 'Their own sessions', 'diluxone-users' ),
-			'state'  => $show ? 'active' : 'off',
-			'detail' => $show
-				? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
-				: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
-			'url'    => $tab,
-		),
-		esc_html__( 'They see nothing: WordPress shows nobody where they are signed in.', 'diluxone-users' )
+	$rows[] = array(
+		'label'  => __( 'Their own sessions', 'diluxone-users' ),
+		'state'  => $show ? 'active' : 'off',
+		'detail' => $show
+			? esc_html__( 'Each person sees where they are signed in, from their account, and can close it.', 'diluxone-users' )
+			: esc_html__( 'They see nothing: closing somebody’s session is an administrator’s job, from the report.', 'diluxone-users' ),
+		'url'    => $tab,
 	);
 
 	// One row asked for, not a page of them: what is wanted here is the

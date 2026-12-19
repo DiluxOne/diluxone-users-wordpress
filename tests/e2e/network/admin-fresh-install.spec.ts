@@ -4,12 +4,14 @@ import { stateIn, summaryRow, summaryRowAt } from '../support/admin-ops';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 
 /**
- * A fresh network says nothing was chosen.
+ * A fresh network shows what the site does.
  *
  * The same reading as the single-site suite's, where the network keeps the
  * screens: Access and the account area on the hub, Security in Network
- * Admin. A setting of the network's taken away is Not configured on the
- * network's screen; a block that waits for another answer waits there too.
+ * Admin. A setting of the network's taken away reads its default, which is
+ * what WordPress does, on the network's screen, and no row is Not
+ * configured; a block that waits for another answer waits there too, with
+ * its current value selected.
  */
 
 test.use({ storageState: NETWORK_ADMIN_STATE });
@@ -45,58 +47,69 @@ const NOTHING_SAVED: Record<string, null> = Object.fromEntries(
 	].map((key) => [key, null])
 );
 
-test.describe('A fresh network says nothing was chosen', () => {
+test.describe('A fresh network shows what the site does', () => {
 	test.beforeEach(async ({ hub }) => {
 		await hub.set(NOTHING_SAVED);
 	});
 
-	test('the hub’s Access › Summary and the account area read Not configured, with no reason beside the pill', async ({ page }) => {
+	test('the hub’s Access › Summary and the account area read what WordPress does, and no row is Not configured', async ({ page }) => {
 		await page.goto(onHub('admin.php?page=diluxone-users-login&tab=summary'));
 
-		// The settings' rows: a Users+ Pro preview has no setting to decide.
-		const rows = page.locator('table.diluxone-users-summary').first().locator('tbody > tr:not(.du-pro--row)');
-
-		for (let at = 0; at < (await rows.count()); at += 1) {
-			await expectPill(rows.nth(at), 'unset');
-		}
-
-		await expect(page.locator('table.diluxone-users-summary .diluxone-users-state__why')).toHaveCount(0);
+		await expect(page.locator('.diluxone-users-state--unset')).toHaveCount(0);
+		await expectPill(summaryRowAt(page, 0), 'pending');
+		await expectPill(summaryRowAt(page, 1), 'off');
+		await expectPill(summaryRowAt(page, 2), 'active');
+		await expectPill(summaryRowAt(page, 3), 'off');
 
 		await page.goto(onHub('admin.php?page=diluxone-users-account&tab=summary'));
 
-		for (const at of [0, 1, 2, 3, 4, 5]) {
-			await expectPill(summaryRowAt(page, at), 'unset');
-		}
+		await expect(page.locator('.diluxone-users-state--unset')).toHaveCount(0);
+		await expectPill(summaryRowAt(page, 0), 'pending');
+		await expectPill(summaryRowAt(page, 3), 'active');
 	});
 
-	test('the hub’s sign-in page tab waits for a page, with nothing chosen and no pending pill', async ({ page }) => {
+	test('the hub’s sign-in page tab waits for a page, with the site’s answers selected and no pending pill', async ({ page }) => {
 		await page.goto(onHub('admin.php?page=diluxone-users-login&tab=page'));
 
 		await expect(waits(page)).toHaveCount(2);
 		await expect(waitingBlocks(page)).toHaveCount(2);
 		await expect(notNow(page)).toHaveCount(0);
-		await expect(page.locator('[name="diluxone_users_wp_screens"]:checked, [name="diluxone_users_lost_password"]:checked')).toHaveCount(0);
+		await expect(control(page, 'diluxone_users_wp_screens', 'auto')).toBeChecked();
 		await expect(control(page, 'diluxone_users_wp_screens', 'auto')).toBeDisabled();
+		await expect(control(page, 'diluxone_users_lost_password', 'wp')).toBeChecked();
 	});
 
-	test('Security in Network Admin reads Not configured for the network’s second step and sessions, and the two-step tab waits', async ({ page }) => {
+	test('Security in Network Admin reads the network’s second step and sessions as off, and the two-step tab waits with Off selected', async ({ page }) => {
 		await page.goto(network(`admin.php?page=${SECURITY}&tab=summary`));
 
-		for (const at of [0, 1, 2]) {
-			expect(await stateIn(summaryRow(page, SECURITY, '2fa', at)), `two-step row ${at}`).toBe('unset');
-		}
-
-		expect(await stateIn(summaryRow(page, SECURITY, 'sessions', 0))).toBe('unset');
+		await expect(page.locator('.diluxone-users-state--unset')).toHaveCount(0);
+		expect(await stateIn(summaryRow(page, SECURITY, '2fa', 0)), 'two-step verification').toBe('off');
+		expect(await stateIn(summaryRow(page, SECURITY, 'sessions', 0)), 'WordPress decides').toBe('off');
 		await expect(summaryRow(page, SECURITY, '2fa', 0).locator('a')).toHaveAttribute('href', /\/wp-admin\/network\//);
 
 		await page.goto(network(`admin.php?page=${SECURITY}&tab=2fa`));
 
-		await expect(page.locator('input[name="diluxone_users_2fa_mode"]:checked')).toHaveCount(0);
+		await expect(control(page, 'diluxone_users_2fa_mode', 'off')).toBeChecked();
 		await expect(waits(page)).toHaveCount(2);
 		await expect(control(page, 'diluxone_users_2fa_methods[]', 'email')).toBeDisabled();
+		await expect(control(page, 'diluxone_users_2fa_methods[]', 'email')).toBeChecked();
 
 		await control(page, 'diluxone_users_2fa_mode', 'optional').check();
 		await expect(waits(page)).toHaveCount(0);
 		await expect(control(page, 'diluxone_users_2fa_methods[]', 'email')).toBeEnabled();
+	});
+
+	test('Google set up and the social box never saved: no button on the hub’s sign-in page or its wp-login.php, and the network’s box is unticked', async ({ page, hub, guest }) => {
+		await hub.set({ diluxone_users_sso: { google: { active: 1, id: 'e2e-google-id', secret: 'e2e-google-secret', tested: 1 } } });
+
+		await guest.goto(hub.pages.login.url);
+		await expect(guest.locator('form#loginform')).toBeAttached();
+		await expect(guest.locator('a.diluxone-users-social')).toHaveCount(0);
+
+		await guest.goto(hub.path('wp-login.php'));
+		await expect(guest.locator('a.diluxone-users-social')).toHaveCount(0);
+
+		await page.goto(network('admin.php?page=diluxone-users-social&tab=general'));
+		await expect(control(page, 'diluxone_users_sso_login')).not.toBeChecked();
 	});
 });

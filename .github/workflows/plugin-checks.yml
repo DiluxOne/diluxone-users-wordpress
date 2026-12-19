@@ -19,10 +19,12 @@ on:
     types: [checks_requested]
   push:
     branches: [main]
-  # Once a week, and by hand, everything runs whatever changed: the suites
-  # against today's WordPress and tools. A failure opens (or updates) one issue.
+  # Every night, and by hand, everything runs whatever changed: the whole
+  # regression against today's WordPress and tools (#1146; every other run
+  # on the organisation's fixed WordPress, #1148). A failure opens (or
+  # updates) one issue and blocks no pull request.
   schedule:
-    - cron: '17 6 * * 1'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -39,8 +41,8 @@ jobs:
       slug: diluxone-users
       main-file: diluxone-users.php
       version-constant: DILUXONE_USERS_VERSION
-      # From Requires PHP (8.0) to the latest.
-      php-versions: '["8.0","8.1","8.2","8.3","8.4","8.5"]'
+      # From Requires PHP (8.3) to the latest.
+      php-versions: '["8.3","8.4","8.5"]'
       # The eight locales the plugin ships are complete, and the admin's
       # scripts are analysed.
       translations-complete: true
@@ -64,8 +66,29 @@ jobs:
         [{"name":"single","site":"single","run":"npx playwright test","timeout":90},
          {"name":"network","site":"network","run":"npx playwright test -c playwright.network.config.ts","results":"build/e2e-network-results","timeout":60}]
 
+  # Activating the plugin changes nothing (tests/noop/activation-noop.sh): a
+  # clean wp-env site of its own fingerprinted before and after activation,
+  # once as it is and once with Google stored as a set-up provider (test
+  # values, outgoing HTTP blocked). No secret, read-only, bounded.
+  noop:
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: make test-noop
+
   weekly-failure:
-    needs: [checks, tests]
+    needs: [checks, tests, noop]
     if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
     permissions:
       contents: read

@@ -9,22 +9,22 @@
         "source": "https://github.com/DiluxOne/diluxone-users-wordpress"
     },
     "require": {
-        "php": ">=7.4"
+        "php": ">=8.3"
     },
     "require-dev": {
-        "brain/monkey": "^2.6",
-        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "brain/monkey": "^2.8",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
         "humanmade/psalm-plugin-wordpress": "^3.0",
         "mockery/mockery": "^1.6",
         "php-stubs/wp-cli-stubs": "^2.10",
         "phpcompatibility/phpcompatibility-wp": "^2.1",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.4",
         "phpunit/phpcov": "^8.2",
         "phpunit/phpunit": "^9.6",
         "szepeviktor/phpstan-wordpress": "^2.0",
         "vimeo/psalm": "^6.20",
-        "wp-coding-standards/wpcs": "^3.1"
+        "wp-coding-standards/wpcs": "^3.4"
     },
     "autoload-dev": {
         "psr-4": {
@@ -32,6 +32,9 @@
         }
     },
     "config": {
+        "platform": {
+            "php": "8.3.16"
+        },
         "sort-packages": true,
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,

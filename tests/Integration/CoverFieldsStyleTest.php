@@ -65,6 +65,8 @@ class CoverFieldsStyleTest extends IntegrationTestCase {
 	public function test_each_answer_is_the_property_the_sheet_reads(): void {
 		$this->set(
 			array(
+				// The plugin's own colours: the accent chosen here is printed.
+				'diluxone_users_colors_theme'  => 0,
 				'diluxone_users_style_accent'  => '#0f766e',
 				'diluxone_users_style_radius'  => '3',
 				'diluxone_users_style_border'  => '1.5',
@@ -111,6 +113,8 @@ class CoverFieldsStyleTest extends IntegrationTestCase {
 	public function test_the_account_areas_measurements_go_in_as_fallbacks(): void {
 		$this->set(
 			array(
+				// The plugin's own colours: the ground is the one chosen here.
+				'diluxone_users_colors_theme'       => 0,
 				'diluxone_users_account_row_w'      => '1100',
 				'diluxone_users_account_row_pad'    => '24',
 				'diluxone_users_account_ground'     => '#eef6f1',

@@ -5,6 +5,7 @@ import { freshEmail } from '../support/api';
 import { adminSaved, challengeScreen, navigated, saveButton, savePanel, signOut } from '../support/ui';
 import { NETWORK_ADMIN_STATE, NETWORK_URL } from '../../../playwright.network.config';
 import { network } from './hub-support';
+import { absentScreenStatus } from '../support/cli';
 
 /**
  * Who writes what, from where: the network's settings saved through their own
@@ -376,7 +377,7 @@ test.describe('A screen asked for by its address where it does not belong is ref
 		test(`${label}`, async ({ page }) => {
 			const response = await page.goto(`${NETWORK_URL}${url}`);
 
-			expect(response?.status(), `${label}: refused by WordPress, not drawn and not a fatal`).toBe(403);
+			expect(response?.status(), `${label}: refused by WordPress, not drawn and not a fatal`).toBe(absentScreenStatus());
 		});
 	}
 
