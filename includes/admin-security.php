@@ -127,7 +127,8 @@ function diluxone_users_screen_security_summary(): void {
 	 * where a feature of this screen says how it stands, so the one Users+
 	 * Pro brings is one more row of it, with the badge where the state goes,
 	 * and not a tab of its own for an upsell. The same for the second step's
-	 * features. Users+ Pro answers its real rows through
+	 * features, which come before it: the passkeys row stays the last.
+	 * Users+ Pro answers its real rows through
 	 * `diluxone_users_summary_pro_row` once it brings them.
 	 */
 	diluxone_users_summary_table(
@@ -135,12 +136,6 @@ function diluxone_users_screen_security_summary(): void {
 			diluxone_users_security_rows(),
 			diluxone_users_summary_pro_rows(
 				array(
-					array(
-						'where'  => 'security/summary/more',
-						'screen' => 'security',
-						'title'  => __( 'Passkeys', 'diluxone-users' ),
-						'text'   => __( 'Users+ Pro adds passkeys: which ones are accepted, whether the fingerprint, the face or the PIN is required, and who has one.', 'diluxone-users' ),
-					),
 					array(
 						'where'  => 'security/summary/app',
 						'screen' => 'security',
@@ -164,6 +159,12 @@ function diluxone_users_screen_security_summary(): void {
 						'screen' => 'security',
 						'title'  => __( 'Remember a browser', 'diluxone-users' ),
 						'text'   => __( 'Users+ Pro lets people skip the second step for a few days on a browser that already passed it, with a signed cookie that lets nobody in on its own.', 'diluxone-users' ),
+					),
+					array(
+						'where'  => 'security/summary/more',
+						'screen' => 'security',
+						'title'  => __( 'Passkeys', 'diluxone-users' ),
+						'text'   => __( 'Users+ Pro adds passkeys: which ones are accepted, whether the fingerprint, the face or the PIN is required, and who has one.', 'diluxone-users' ),
 					),
 				)
 			)

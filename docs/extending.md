@@ -1522,11 +1522,11 @@ where the add-on saves what it drew.
 | `login/ways/more` | A disabled tick box after the ways in on Access › Ways in: signing in with a passkey. |
 | `login/summary/passkeys` | A row of the table on Access › Summary: passkeys. |
 | `login/summary/shapes` | A row of the table on Access › Summary: the two more shapes of the sign-in page, split with a picture and on a full background. |
-| `security/summary/more` | A row of the table on Security › Summary: passkeys. |
 | `security/summary/app` | A row of the table on Security › Summary: the authenticator app. |
 | `security/summary/roles` | A row of the table on Security › Summary: the second step for only some roles. |
 | `security/summary/link` | A row of the table on Security › Summary: letting it decide on the e-mail link. |
 | `security/summary/remember` | A row of the table on Security › Summary: remembering a browser. |
+| `security/summary/more` | A row of the table on Security › Summary: passkeys, the last. |
 | `account/summary/sections` | A row of the table on Account area › Summary: sections of the site's own. |
 | `account/summary/handle` | A row of the table on Account area › Summary: how a public name may change, how often and keeping it once chosen. |
 | `fields/summary/missing` | A row of the table on User fields › Summary: asking for the missing required fields after sign-in. |

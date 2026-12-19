@@ -45,7 +45,7 @@ class SummaryProRowsTest extends IntegrationTestCase {
 		return array(
 			'access'   => array( 'diluxone_users_screen_login_summary', array( 'login/summary/passkeys', 'login/summary/shapes' ) ),
 			'account'  => array( 'diluxone_users_screen_account_summary', array( 'account/summary/sections', 'account/summary/handle' ) ),
-			'security' => array( 'diluxone_users_screen_security_summary', array( 'security/summary/more', 'security/summary/app', 'security/summary/roles', 'security/summary/link', 'security/summary/remember' ) ),
+			'security' => array( 'diluxone_users_screen_security_summary', array( 'security/summary/app', 'security/summary/roles', 'security/summary/link', 'security/summary/remember', 'security/summary/more' ) ),
 			'fields'   => array( 'diluxone_users_screen_fields_summary', array( 'fields/summary/missing', 'fields/summary/skip' ) ),
 			'social'   => array( 'diluxone_users_screen_social_summary', array( 'social/summary/providers', 'social/summary/roles' ) ),
 			'design'   => array( 'diluxone_users_screen_design_summary', array( 'design/summary/account-cover', 'design/summary/any-color', 'design/summary/theme', 'design/summary/color-map' ) ),

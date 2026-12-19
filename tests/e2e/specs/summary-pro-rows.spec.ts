@@ -20,7 +20,7 @@ const SUMMARIES: Array<[string, string, string[]]> = [
 	[
 		'diluxone-users-security',
 		'summary',
-		['security/summary/more', 'security/summary/app', 'security/summary/roles', 'security/summary/link', 'security/summary/remember'],
+		['security/summary/app', 'security/summary/roles', 'security/summary/link', 'security/summary/remember', 'security/summary/more'],
 	],
 	['diluxone-users-fields', 'summary', ['fields/summary/missing', 'fields/summary/skip']],
 	['diluxone-users-social', 'summary', ['social/summary/providers', 'social/summary/roles']],
@@ -83,6 +83,25 @@ test.describe('User fields, Social login and Design open on a Summary of their o
 			expect(await real.count(), 'it reports the screen as it is').toBeGreaterThan(0);
 			await expect(real.first().locator('a[href*="page=diluxone-users-"]')).toHaveCount(1);
 			await expect(page.locator('form#diluxone-users-panel-form, p.submit'), 'nothing to save').toHaveCount(0);
+		});
+	}
+});
+
+test.describe('Every Summary, with the previews off', () => {
+	test.beforeEach(async ({ options }) => {
+		await options.keep(['diluxone_users_pro_previews']);
+		await options.set({ diluxone_users_pro_previews: 0 });
+	});
+
+	for (const [screen, tab] of SUMMARIES) {
+		test(`${screen} › ${tab}: no Pro row, and no row mentions Users+ Pro`, async ({ page }) => {
+			await page.goto(adminUrl(screen, tab));
+
+			const table = page.locator('table.diluxone-users-summary');
+
+			await expect(table.first(), 'the summary itself').toBeVisible();
+			await expect(table.locator('tr.du-pro--row, .diluxone-users-state--pro'), 'no Pro row').toHaveCount(0);
+			await expect(table.locator('a[href*="utm_campaign=free"], a[href*="diluxone.com"]'), 'no way out to Pro').toHaveCount(0);
 		});
 	}
 });
