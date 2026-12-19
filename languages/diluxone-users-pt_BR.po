@@ -18,6 +18,11 @@ msgstr ""
 msgid "%1$d of %2$d shown."
 msgstr "%1$d de %2$d exibidos."
 
+#. translators: 1: fields shown, 2: of them required, 3: fields hidden
+#, php-format
+msgid "%1$d shown, %2$d of them required; %3$d hidden."
+msgstr "%1$d visíveis, %2$d deles obrigatórios; %3$d ocultos."
+
 #. translators: 1: how long ago, 2: device and browser, 3: IP address
 #, php-format
 msgid "%1$s ago, from %2$s (%3$s)"
@@ -550,6 +555,9 @@ msgstr "Albânia"
 msgid "Algeria"
 msgstr "Argélia"
 
+msgid "All added"
+msgstr "Todos adicionados"
+
 msgid "All the doors"
 msgstr "Todas as portas"
 
@@ -589,11 +597,20 @@ msgstr "Uma conta criada pelo link por e-mail"
 msgid "An account with admin permissions cannot ask for its own deletion."
 msgstr "Uma conta com permissões de administração não pode pedir a própria exclusão."
 
+msgid "An address the provider does not vouch for can create an account straight away."
+msgstr "Um endereço que o provedor não garante pode criar uma conta na hora."
+
+msgid "An address the provider does not vouch for is confirmed by mail first."
+msgstr "Um endereço que o provedor não garante é confirmado por e-mail primeiro."
+
 msgid "An address the site has never seen gets a link, and the account exists by the time they are in."
 msgstr "Um endereço que o site nunca viu recebe um link, e a conta existe quando a pessoa entra."
 
 msgid "An authenticator app"
 msgstr "Um aplicativo autenticador"
+
+msgid "An e-mail already registered"
+msgstr "Um e-mail já cadastrado"
 
 msgid "An icon inside the buttons of the doors: an envelope on the link"
 msgstr "Um ícone dentro dos botões das portas: um envelope no link"
@@ -669,6 +686,9 @@ msgstr "Armênia"
 msgid "Aruba"
 msgstr "Aruba"
 
+msgid "As WordPress ships it"
+msgstr "Como vem do WordPress"
+
 #. translators: %s: the address
 #, php-format
 msgid "As it is, at %s."
@@ -691,6 +711,9 @@ msgstr "Pedir de novo, atualizado"
 
 msgid "Ask for my data"
 msgstr "Pedir os meus dados"
+
+msgid "Ask for the missing required fields"
+msgstr "Pedir os campos obrigatórios que faltam"
 
 msgid "Ask to delete my account"
 msgstr "Pedir a exclusão da minha conta"
@@ -1193,6 +1216,9 @@ msgstr "Criar a página"
 msgid "Create your account"
 msgstr "Crie sua conta"
 
+msgid "Creating accounts"
+msgstr "Criação de contas"
+
 msgid "Creating an account"
 msgstr "Criar uma conta"
 
@@ -1575,6 +1601,9 @@ msgstr "Todos os sites mandam as pessoas para %s para fazer login, se cadastrar 
 msgid "Every site sends people to the hub to sign in."
 msgstr "Todos os sites mandam as pessoas ao site principal para fazer login."
 
+msgid "Every social network this site can sign people in with and the rules they follow, read from the settings the other tabs write. Nothing is edited here."
+msgstr "Cada rede social com que este site pode fazer as pessoas entrarem e as regras que elas seguem, lido das configurações que as outras abas escrevem. Aqui nada é editado."
+
 msgid "Every step starts from the settings in force. Nothing changes unless you change it."
 msgstr "Cada etapa parte das configurações em vigor. Nada muda a menos que você mude."
 
@@ -1738,6 +1767,11 @@ msgstr "Territórios Franceses do Sul"
 msgid "From"
 msgstr "De"
 
+#. translators: %s: where the photo comes from, comma separated
+#, php-format
+msgid "From %s."
+msgstr "De %s."
+
 msgid "From a link in the e-mail"
 msgstr "Por um link no e-mail"
 
@@ -1820,6 +1854,9 @@ msgstr "Google e Microsoft ficam sempre brancos com o seu próprio logo: as dire
 
 msgid "Graphite"
 msgstr "Grafite"
+
+msgid "Gravatar"
+msgstr "Gravatar"
 
 msgid "Gravatar is asked: a hash of every visitor’s e-mail address is sent to a third party to ask whether it has a picture for them."
 msgstr "O Gravatar é consultado: um hash do endereço de e-mail de cada visitante é enviado a um terceiro para perguntar se tem uma foto."
@@ -1914,6 +1951,9 @@ msgstr "Honduras"
 msgid "Hong Kong"
 msgstr "Hong Kong"
 
+msgid "How everything the plugin draws looks, read from the settings the other tabs write. Nothing is edited here."
+msgstr "Como fica tudo o que o plugin desenha, lido das configurações que as outras abas escrevem. Aqui nada é editado."
+
 msgid "How it looks"
 msgstr "Como fica a aparência"
 
@@ -1943,6 +1983,9 @@ msgstr "Como o código chega"
 
 msgid "How the person looks"
 msgstr "Como a pessoa aparece"
+
+msgid "How the public name may change"
+msgstr "Como o nome público pode mudar"
 
 msgid "How the sites are addressed"
 msgstr "Como os sites são endereçados"
@@ -2316,6 +2359,9 @@ msgstr "Alinhar com o site"
 msgid "Link"
 msgstr "Vincular"
 
+msgid "Linked"
+msgstr "Vinculado"
+
 msgctxt "the social networks on one account"
 msgid "Linked"
 msgstr "Vinculadas"
@@ -2473,6 +2519,12 @@ msgstr "Montenegro"
 
 msgid "Montserrat"
 msgstr "Montserrat"
+
+msgid "More networks"
+msgstr "Mais redes"
+
+msgid "More shapes for the sign-in page"
+msgstr "Mais formatos para a página de acesso"
 
 msgid "Morocco"
 msgstr "Marrocos"
@@ -2649,8 +2701,14 @@ msgstr "Sem espaços: isto vai em um endereço web. Letras, números, pontos, hi
 msgid "No stylesheet"
 msgstr "Sem folha de estilos"
 
+msgid "No stylesheet of the plugin’s: the theme draws everything."
+msgstr "Nenhuma folha de estilos do plugin: o tema desenha tudo."
+
 msgid "No, keep it"
 msgstr "Não, manter"
+
+msgid "Nobody"
+msgstr "Ninguém"
 
 msgid "Nobody can ask for a link."
 msgstr "Ninguém pode pedir um link."
@@ -2781,6 +2839,11 @@ msgstr "Não carregada: o site estiliza os formulários"
 msgid "Not offered: people sign in to this site with a password only."
 msgstr "Não oferecido: neste site as pessoas entram só com senha."
 
+#. translators: %s: the suggested fields not on the list, comma separated
+#, php-format
+msgid "Not on the list yet: %s."
+msgstr "Ainda fora da lista: %s."
+
 msgid "Not rewritten for this version yet."
 msgstr "Ainda não reescritas para esta versão."
 
@@ -2794,6 +2857,9 @@ msgstr "Oculto"
 #, php-format
 msgid "Not used while the shape of the sign-in page is “A page of its own”: the form is at %s, and a page chosen here sends people there."
 msgstr "Não é usada enquanto o formato da página de acesso for “Uma página própria”: o formulário está em %s, e uma página escolhida aqui manda as pessoas para lá."
+
+msgid "Nothing asked"
+msgstr "Nada é pedido"
 
 msgid "Nothing beyond the e-mail address."
 msgstr "Nada além do endereço de e-mail."
@@ -3053,6 +3119,9 @@ msgstr "Só as falhas: poucas linhas por dia enquanto uma rede é configurada, e
 msgid "Only the first time. After that it is whichever one that person used last, which their browser remembers — one id in a cookie, nothing about who they are."
 msgstr "Só na primeira vez. Depois é aquela que essa pessoa usou por último, que o navegador dela lembra — um id num cookie, nada sobre quem ela é."
 
+msgid "Only verified addresses"
+msgstr "Só endereços verificados"
+
 msgid "Only verified addresses: confirm by mail an address the provider does not vouch for"
 msgstr "Só endereços verificados: confirmar por e-mail um endereço que o provedor não garante"
 
@@ -3216,6 +3285,9 @@ msgstr "As pessoas mudam o nome público quando quiserem."
 
 msgid "People choose the short name they appear under."
 msgstr "As pessoas escolhem o nome curto com que aparecem."
+
+msgid "People go straight to where they were going, whatever their account is missing."
+msgstr "As pessoas vão direto para onde iam, falte o que faltar na conta."
 
 msgid "People have to sign in again on these sites: a session opened on the rest of the network does not reach a domain of its own. That is not supported in this version."
 msgstr "Nestes sites as pessoas precisam entrar de novo: uma sessão aberta no resto da rede não chega a um domínio próprio. Isso não é suportado nesta versão."
@@ -3415,6 +3487,9 @@ msgstr "Cadastro"
 msgid "Registration is closed"
 msgstr "O cadastro está fechado"
 
+msgid "Registration is closed: only whoever administers the site fills them in, creating an account by hand."
+msgstr "O cadastro está fechado: só quem administra o site os preenche, criando uma conta na mão."
+
 msgid "Registration is open"
 msgstr "O cadastro está aberto"
 
@@ -3612,6 +3687,9 @@ msgstr "Seção salva."
 
 msgid "Sections"
 msgstr "Seções"
+
+msgid "Sections of the site’s own"
+msgstr "Seções próprias do site"
 
 msgid "Security"
 msgstr "Segurança"
@@ -4074,6 +4152,9 @@ msgstr "Alguém digita um endereço que o site nunca viu, recebe um link, e quan
 msgid "Someone"
 msgstr "Alguém"
 
+msgid "Someone whose e-mail is already registered cannot get in with a network."
+msgstr "Alguém cujo e-mail já está cadastrado não consegue entrar com uma rede."
+
 msgid "Something else went wrong"
 msgstr "Deu errado outra coisa"
 
@@ -4356,6 +4437,9 @@ msgstr "A área de conta como você a encontraria, com seu nome e sua foto e as 
 msgid "The account area is %s."
 msgstr "A área da conta é %s."
 
+msgid "The account area with a cover"
+msgstr "A área de conta com capa"
+
 msgid "The account is closed"
 msgstr "A conta é encerrada"
 
@@ -4455,6 +4539,9 @@ msgstr "A cor %1$s foi escolhida quando o Users+ Pro oferecia qualquer cor. Até
 msgid "The colour there"
 msgstr "A cor ali"
 
+msgid "The colours from your theme"
+msgstr "As cores do seu tema"
+
 msgid "The confirmation WordPress sends when somebody asks to download their data or delete their account. It is WordPress that sends it, so this screen cannot tell whether it arrives."
 msgstr "A confirmação que o WordPress envia quando alguém pede para baixar os dados ou excluir a conta. É o WordPress que a envia, então esta tela não tem como saber se ela chega."
 
@@ -4515,6 +4602,9 @@ msgstr "O campo fecha quando as trocas acabam. Para o que não deveria ficar mud
 msgid "The field stays open in their account area, and they correct it the day it changes."
 msgstr "O campo fica aberto na área de conta dela, e ela corrige no dia em que mudar."
 
+msgid "The fields"
+msgstr "Os campos"
+
 msgid "The fields it is about →"
 msgstr "Os campos de que se trata →"
 
@@ -4545,6 +4635,9 @@ msgstr ""
 
 msgid "The finish"
 msgstr "O acabamento"
+
+msgid "The finish of the buttons on the sign-in page."
+msgstr "O acabamento dos botões na página de acesso."
 
 msgid "The first one in the order above"
 msgstr "A primeira da ordem acima"
@@ -4679,6 +4772,9 @@ msgstr "O nome está sempre lá: um cabeçalho sem ele é uma faixa colorida com
 msgid "The network"
 msgstr "A rede"
 
+msgid "The network is added to the account that has that address."
+msgstr "A rede é vinculada à conta que tem esse endereço."
+
 msgid "The networks"
 msgstr "As redes"
 
@@ -4761,6 +4857,9 @@ msgstr "A folha de estilos do plugin"
 msgid "The plugin’s stylesheet is not loaded and the plugin paints nothing: its panels, fields and buttons come out bare and the site’s own stylesheet dresses them. The most work, and the only way to match a design exactly."
 msgstr "A folha de estilo do plugin não é carregada e o plugin não pinta nada: seus painéis, campos e botões saem crus e a folha de estilo do site os veste. O que dá mais trabalho, e a única forma de seguir um design à risca."
 
+msgid "The plugin’s stylesheet, in your colour."
+msgstr "A folha de estilos do plugin, na sua cor."
+
 #. translators: %s: the name of the site where the network's accounts live
 #, php-format
 msgid "The policy chosen is not active: accounts are members of %s only, and nobody is added to any other site until a policy is chosen again."
@@ -4791,6 +4890,9 @@ msgstr "O provedor não entregou um token de acesso. Confira o ID de cliente e o
 #, php-format
 msgid "The provider handed over this email: %s"
 msgstr "O provedor entregou este e-mail: %s"
+
+msgid "The questions an account answers and who is asked them, read from the settings the other tabs write. Nothing is edited here."
+msgstr "As perguntas que uma conta responde e a quem elas são feitas, lido das configurações que as outras abas escrevem. Aqui nada é editado."
 
 msgid "The registration form, in the frame the sign-in tab chose for both."
 msgstr "O formulário de cadastro, na moldura que a aba de acesso escolheu para os dois."
@@ -4835,6 +4937,9 @@ msgstr "A tela responde que não está disponível. Para um site onde o painel n
 msgid "The screen somebody lands on once the e-mail is on its way."
 msgstr "A tela onde alguém cai assim que o e-mail sai."
 
+msgid "The second step for only some roles"
+msgstr "A segunda etapa só para alguns perfis"
+
 msgid "The second step is asked of somebody who came in by link, as on every other way in, whichever method they have."
 msgstr "O segundo passo é pedido a quem entrou por link, como em qualquer outra forma de entrar, seja qual for o método."
 
@@ -4843,6 +4948,9 @@ msgstr "A segunda etapa é pedida a quem entrou por link, seja qual for a que a 
 
 msgid "The second step is off, so nothing below is asked of anybody. Turn it on above and this applies."
 msgstr "A segunda etapa está desligada, então nada abaixo é pedido a ninguém. Ligue-a acima e isto passa a valer."
+
+msgid "The second step on the e-mail link"
+msgstr "A segunda etapa no link por e-mail"
 
 msgid "The second step, for somebody who came in by link."
 msgstr "A segunda etapa, para quem entrou por link."
@@ -4957,6 +5065,9 @@ msgstr "É o site que escreve"
 
 msgid "The site’s logo."
 msgstr "O logo do site."
+
+msgid "The site’s own"
+msgstr "O do próprio site"
 
 msgid "The site’s own form"
 msgstr "O formulário próprio do site"
@@ -5563,6 +5674,11 @@ msgstr "Só usuário e senha, o do WordPress."
 msgid "Users+ Pro"
 msgstr "Users+ Pro"
 
+#. translators: %s: the networks, comma separated
+#, php-format
+msgid "Users+ Pro adds %s, each with its guide and its live test."
+msgstr "O Users+ Pro adiciona %s, cada uma com seu guia e seu teste ao vivo."
+
 msgid "Users+ Pro adds a picker for any colour at all, here and wherever the plugin asks for one."
 msgstr "O Users+ Pro adiciona um seletor para qualquer cor, aqui e onde quer que o plugin peça uma."
 
@@ -5600,8 +5716,14 @@ msgstr "O Users+ Pro adiciona a área da conta com capa: a pessoa numa faixa da 
 msgid "Users+ Pro adds the six digits that change every thirty seconds, from Google Authenticator, 1Password or Aegis: the code never travels, so it is asked on the e-mail link too."
 msgstr "O Users+ Pro adiciona os seis dígitos que mudam a cada trinta segundos, do Google Authenticator, 1Password ou Aegis: o código nunca viaja, então também é pedido no link por e-mail."
 
+msgid "Users+ Pro adds two shapes: split with a picture, and on a full background, with the picture behind the form."
+msgstr "O Users+ Pro adiciona dois formatos: dividida com uma imagem, e sobre um fundo completo, com a imagem atrás do formulário."
+
 msgid "Users+ Pro asks accounts made by the e-mail link or a social network for what they were never asked: they are shown those fields alone on the account page, and then go on to where they were going."
 msgstr "O Users+ Pro pede às contas criadas pelo link por e-mail ou por uma rede social o que nunca foi pedido: elas veem só esses campos na página da conta e depois seguem para onde iam."
+
+msgid "Users+ Pro asks accounts made by the e-mail link or a social network, after they sign in, for the required fields they were never asked."
+msgstr "O Users+ Pro pede às contas criadas pelo link por e-mail ou por uma rede social, depois de entrarem, os campos obrigatórios que nunca foram pedidos."
 
 msgid "Users+ Pro asks it on the link only when it proves something the link did not: an app does, a code back to the inbox the person just opened does not."
 msgstr "O Users+ Pro pede depois do link só quando prova algo que o link não provou: um app prova, um código de volta à caixa que a pessoa acabou de abrir não."
@@ -5612,8 +5734,20 @@ msgstr "O Users+ Pro pede a segunda etapa aos papéis que você escolher — os 
 msgid "Users+ Pro decides whether they can leave it for later, and are asked again at the next sign-in."
 msgstr "O Users+ Pro decide se podem deixar para depois, e é pedido de novo no próximo acesso."
 
+msgid "Users+ Pro decides whether they can leave it for later, and asks again at the next sign-in."
+msgstr "O Users+ Pro decide se podem deixar para depois, e pede de novo no próximo acesso."
+
 msgid "Users+ Pro keeps the first name somebody picks for good: the address it gives them never moves."
 msgstr "O Users+ Pro mantém para sempre o primeiro nome escolhido: o endereço que ele dá nunca muda."
+
+msgid "Users+ Pro lets an account join any other site with a click on “Join this site”."
+msgstr "O Users+ Pro deixa uma conta entrar em qualquer outro site com um clique em “Entrar neste site”."
+
+msgid "Users+ Pro lets only a site’s administrators add an account to it."
+msgstr "O Users+ Pro deixa só os administradores de um site adicionarem uma conta a ele."
+
+msgid "Users+ Pro lets only the roles you pick use the buttons, so an administrator’s account does not depend on a social account never being taken over."
+msgstr "O Users+ Pro deixa só os perfis que você escolher usarem os botões, para que a conta de um administrador não dependa de uma conta social nunca ser tomada."
 
 msgid "Users+ Pro lets only the roles you pick use the buttons: an administrator who signs in with Google depends on that Google account never being taken over. Whoever is left out signs in with the email link as always."
 msgstr "O Users+ Pro deixa só os papéis que você escolher usarem os botões: um administrador que entra com o Google depende de essa conta do Google nunca ser invadida. Quem fica de fora entra com o link por e-mail, como sempre."
@@ -5627,8 +5761,14 @@ msgstr "O Users+ Pro deixa você escolher qual cor da paleta do seu tema faz cad
 msgid "Users+ Pro on these screens"
 msgstr "Users+ Pro nestas telas"
 
+msgid "Users+ Pro paints the plugin with the palette your theme publishes, or with the colours it paints on the site, and follows the theme into its own dark mode."
+msgstr "O Users+ Pro pinta o plugin com a paleta que seu tema publica, ou com as cores que ele pinta no site, e segue o tema no próprio modo escuro."
+
 msgid "Users+ Pro sets the days between one change and the next: a name that changes every day does not identify anybody, and the old address stops working each time."
 msgstr "O Users+ Pro define os dias entre uma mudança e a seguinte: um nome que muda todo dia não identifica ninguém, e o endereço antigo deixa de funcionar a cada vez."
+
+msgid "Users+ Pro sets the days between one change of the public name and the next, or keeps the first one somebody picks for good."
+msgstr "O Users+ Pro define os dias entre uma mudança do nome público e a seguinte, ou mantém para sempre o primeiro que a pessoa escolher."
 
 msgid "Uzbekistan"
 msgstr "Uzbequistão"
@@ -5931,6 +6071,9 @@ msgstr "Quais provedores"
 msgid "Which tab opens"
 msgstr "Que aba abre"
 
+msgid "Which theme colour plays each part"
+msgstr "Qual cor do tema faz cada papel"
+
 msgid "Whichever suits how many there are"
 msgstr "O que convier ao número que houver"
 
@@ -5964,6 +6107,9 @@ msgstr "Quem pode entrar com uma rede"
 msgid "Who is a member of which site"
 msgstr "Quem é membro de qual site"
 
+msgid "Who is asked them"
+msgstr "A quem são pedidos"
+
 msgid "Who is in this site, what is asked of them and how they get in."
 msgstr "Quem está neste site, o que é pedido a essas pessoas e como elas entram."
 
@@ -5984,6 +6130,11 @@ msgstr "Quem pode editar usuários nunca é atingido: é a pessoa que tem que co
 
 msgid "Whoever is signed in sees the strip on the site, with the way back to the dashboard in it."
 msgstr "Quem estiver conectado vê a faixa no site, com o caminho de volta ao painel nela."
+
+#. translators: %s: the ways an account is made, comma separated
+#, php-format
+msgid "Whoever makes an account with %s."
+msgstr "Quem cria uma conta com %s."
 
 msgid "Why we are asking. Shown under the field."
 msgstr "Por que estamos perguntando. Mostrado abaixo do campo."
@@ -6075,8 +6226,17 @@ msgstr "O formulário do próprio WordPress, embaixo do link. Desativado, uma se
 msgid "WordPress’s own form, underneath the link."
 msgstr "O formulário próprio do WordPress, embaixo do link."
 
+msgid "WordPress’s own picture, as it has it."
+msgstr "A imagem do próprio WordPress, como ele a tem."
+
 msgid "WordPress’s own screen, as it is."
 msgstr "A tela própria do WordPress, como está."
+
+msgid "WordPress’s own sign-in screen carries your mark and your colour."
+msgstr "A tela de acesso do próprio WordPress leva sua marca e sua cor."
+
+msgid "WordPress’s own sign-in screen keeps its look."
+msgstr "A tela de acesso do próprio WordPress mantém sua aparência."
 
 msgid "WordPress’s registration form"
 msgstr "O formulário de cadastro do WordPress"
@@ -6342,6 +6502,9 @@ msgstr "Zimbábue"
 
 msgid "a link sent to your email"
 msgstr "um link enviado para o seu e-mail"
+
+msgid "a photo they upload"
+msgstr "uma foto que a pessoa envia"
 
 msgid "a return nobody started here"
 msgstr "um retorno que ninguém iniciou aqui"
@@ -6625,6 +6788,9 @@ msgstr "os seis dígitos que a pessoa precisa digitar — sem eles o e-mail não
 
 msgid "their e-mail address"
 msgstr "o endereço de e-mail dela"
+
+msgid "their initials"
+msgstr "as iniciais"
 
 msgid "there is nowhere to type the code"
 msgstr "não há onde digitar o código"
