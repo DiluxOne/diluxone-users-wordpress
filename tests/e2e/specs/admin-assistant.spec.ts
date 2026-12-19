@@ -203,6 +203,20 @@ test.describe('A step that needs an answer', () => {
 		await choose(page, 'signin-page', 'choice', 'choose');
 		await expect(nextButton).toBeDisabled();
 
+		// The list of pages shows right under its card, in the cards' column,
+		// with the column's gap above it and no margin of its own besides.
+		const list = page.locator('[data-diluxone-users-answer="choice"] > .du-assistant__when');
+		await expect(list).toBeVisible();
+		await expect(list.locator('select')).toBeVisible();
+		const card = await answer(page, 'signin-page', 'choice', 'choose')
+			.locator('xpath=ancestor::label[1]')
+			.boundingBox();
+		const listBox = await list.boundingBox();
+		const gap = await list.evaluate((el) => parseFloat(getComputedStyle(el.parentElement as HTMLElement).rowGap) || 0);
+		expect(card).not.toBeNull();
+		expect(listBox).not.toBeNull();
+		expect(Math.abs((listBox as { y: number }).y - ((card as { y: number; height: number }).y + (card as { height: number }).height) - gap)).toBeLessThan(2);
+
 		await choose(page, 'signin-page', 'choice', 'create');
 		await expect(nextButton).toBeEnabled();
 		await next(page);

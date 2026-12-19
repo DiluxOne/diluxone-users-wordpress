@@ -72,6 +72,12 @@ body.diluxone-users-assistant-open #wpbody-content {
 	display: none;
 }
 
+/* The list of pages sits in the cards' column, right under the card it
+   belongs to: the column's gap is the room above it, not a margin besides. */
+.du-choices > .du-assistant__when {
+	margin: 0;
+}
+
 .du-assistant__review th[scope="row"] {
 	font-weight: 600;
 }
