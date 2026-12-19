@@ -220,3 +220,32 @@ test.describe('The five presets on a single site', () => {
 		});
 	}
 });
+
+for (const preset of ['passwordless', 'passwordless-social', 'members']) {
+	test(`C11: "${preset}" keeps the sign-in page already chosen and creates no second one`, async ({ page, request, site, pages, options }) => {
+		await options.keep(['diluxone_users_rewrite_version']);
+		await options.set({
+			diluxone_users_login_method: 'password',
+			diluxone_users_sso_login: 0,
+			diluxone_users_login_page: pages.login.id,
+			diluxone_users_login_template: 'plain',
+			diluxone_users_register_page: pages.register.id,
+			diluxone_users_account_page: pages.account.id,
+		});
+
+		const before = await pageIds(request);
+
+		await page.goto(assistantUrl());
+		await choose(page, 'start', 'preset', preset);
+		await next(page);
+		await nextUntilReview(page);
+
+		// The review does not offer a new sign-in page either.
+		await expect(page.locator('[data-diluxone-users-line="diluxone_users_login_page"]')).toHaveCount(0);
+
+		await accept(page);
+
+		expect(Number((await site.getOptions(['diluxone_users_login_page'])).diluxone_users_login_page)).toBe(pages.login.id);
+		expect(await pageIds(request)).toEqual(before);
+	});
+}
