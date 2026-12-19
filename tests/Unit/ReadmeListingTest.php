@@ -145,7 +145,7 @@ class ReadmeListingTest extends TestCase {
 		return strtolower( substr( $caption, 0, 1 ) ) . substr( $caption, 1 );
 	}
 
-	public function test_c5_each_of_the_thirteen_pictures_has_the_caption_its_spec_gives_it(): void {
+	public function test_c5_each_of_the_fourteen_pictures_has_the_caption_its_spec_gives_it(): void {
 		$readme = self::readme();
 
 		$this->assertSame( 1, preg_match( '/^== Screenshots ==\n(.*?)(?=^== )/ms', $readme, $section ) );
@@ -156,7 +156,7 @@ class ReadmeListingTest extends TestCase {
 			$readme_captions[ (int) $line[1] ] = self::caption( $line[2] );
 		}
 
-		$this->assertSame( range( 1, 13 ), array_keys( $readme_captions ) );
+		$this->assertSame( range( 1, 14 ), array_keys( $readme_captions ) );
 
 		$spec = file_get_contents( DILUXONE_USERS_DIR . 'tests/e2e/specs/listing-screenshots.spec.ts' );
 		$this->assertIsString( $spec );
@@ -177,5 +177,19 @@ class ReadmeListingTest extends TestCase {
 		foreach ( array_keys( $readme_captions ) as $n ) {
 			$this->assertFileExists( DILUXONE_USERS_DIR . ".wordpress-org/screenshot-{$n}.png" );
 		}
+
+		$this->assertStringContainsString( 'the setup assistant', $readme_captions[14] );
+	}
+
+	/**
+	 * `make screenshots` says how many pictures it takes, in its comment and
+	 * in its help: the same number the readme captions.
+	 */
+	public function test_c5_the_makefile_counts_the_fourteen_pictures(): void {
+		$makefile = file_get_contents( DILUXONE_USERS_DIR . 'Makefile' );
+
+		$this->assertIsString( $makefile );
+		$this->assertStringContainsString( '.wordpress-org/screenshot-1..14.png', $makefile );
+		$this->assertStringContainsString( '## Retake the 14 listing screenshots', $makefile );
 	}
 }

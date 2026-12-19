@@ -229,6 +229,7 @@ can write.
 11. Reports › Open sessions: who is signed in, from where and until when, with a button to close them.
 12. The Access column WordPress's own Users list gains.
 13. Maintenance › Status: each check and its state, the usage and the environment.
+14. The setup assistant at “How people sign in”, with the preset “Passwordless with Google and Microsoft” chosen.
 
 == Changelog ==
 

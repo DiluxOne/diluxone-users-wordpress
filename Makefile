@@ -282,13 +282,13 @@ test-visual: ## Compare every screen with the picture committed beside the specs
 	@mkdir -p build
 	DU_SNAPSHOTS=1 npx playwright test --project=visual --project=visual-mobile
 
-# The thirteen pictures the wordpress.org listing shows. Not a comparison —
-# it writes .wordpress-org/screenshot-1..13.png, and the captions under
+# The fourteen pictures the wordpress.org listing shows. Not a comparison —
+# it writes .wordpress-org/screenshot-1..14.png, and the captions under
 # `== Screenshots ==` in readme.txt are what they answer to. Re-run it after
 # anything that changes how a screen looks, and read the diff in git before
 # committing: that diff is the shop window.
 .PHONY: screenshots
-screenshots: ## Retake the 13 listing screenshots (needs `make env` first).
+screenshots: ## Retake the 14 listing screenshots (needs `make env` first).
 	@mkdir -p build
 	DU_LISTING=1 npx playwright test --project=listing
 	@echo "✔ $$(ls .wordpress-org/screenshot-*.png 2>/dev/null | wc -l) pictures in .wordpress-org/"
