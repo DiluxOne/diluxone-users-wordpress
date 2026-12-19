@@ -81,9 +81,13 @@ class SummaryProRowsTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( 'diluxone-users-state--pro', $row, "{$where}: the Pro badge" );
 		$this->assertMatchesRegularExpression( '/<td class="diluxone-users-summary__detail">\s*Users\+ Pro [^<]+<\/td>/', $row, "{$where}: one sentence about what it adds" );
-		// The same address however the ampersands were written: a rail goes
-		// through wp_kses(), which writes them as `&amp;`.
-		$this->assertStringContainsString( 'href="' . esc_url( diluxone_users_pro_url( $screen ) ) . '" target="_blank" rel="noopener noreferrer"', str_replace( '&amp;', '&#038;', $row ), "{$where}: the link, as every Pro link" );
+		// The same address however the ampersands and the attributes were
+		// written: a rail goes through wp_kses() and the HTML API, which write
+		// them as `&amp;` or `&#38;` and put the attributes in their own order.
+		$link = str_replace( array( '&amp;', '&#38;' ), '&#038;', $row );
+		$this->assertMatchesRegularExpression( '/<a [^>]*href="' . preg_quote( esc_url( diluxone_users_pro_url( $screen ) ), '/' ) . '"/', $link, "{$where}: the link, as every Pro link" );
+		$this->assertMatchesRegularExpression( '/<a [^>]*target="_blank"/', $link, "{$where}: it opens in a new tab" );
+		$this->assertMatchesRegularExpression( '/<a [^>]*rel="noopener noreferrer"/', $link, "{$where}: and tells it nothing" );
 		$this->assertSame( 1, substr_count( $row, 'Learn about Users+ Pro' ), "{$where}: one way out" );
 	}
 
@@ -414,7 +418,8 @@ class SummaryProRowsTest extends IntegrationTestCase {
 			$summaries['membership'] = array( 'diluxone_users_screen_membership_policy', array( 'network/summary/whoever-asks', 'network/summary/invitation' ) );
 		}
 
-		$real_tr = '/<tr>\s*<th scope="row" class="diluxone-users-summary__what">The real feature<\/th>.*?<\/tr>/s';
+		// The attributes in either order: the rail's HTML is written again by the HTML API.
+		$real_tr = '/<tr>\s*<th [^>]*class="diluxone-users-summary__what"[^>]*>The real feature<\/th>.*?<\/tr>/s';
 
 		foreach ( array( 1, 0 ) as $previews ) {
 			diluxone_users_update_option( 'diluxone_users_pro_previews', $previews );
