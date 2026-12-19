@@ -1,6 +1,7 @@
 /**
  * "Move from Nextend Social Login": one request per batch, with the progress
- * on screen, and the report the server drew at the end.
+ * on screen, and the page loaded again at the end, where the server draws the
+ * report.
  *
  * Without JavaScript the form posts to admin-post.php, which runs every batch
  * in one request and comes back with the totals.
@@ -60,10 +61,9 @@
 					return;
 				}
 
-				progress.hidden = true;
-				// Drawn and escaped by the server (diluxone_users_nextend_report_html()).
-				report.innerHTML = answer.data.report;
-				controls( false );
+				// The server keeps the finished run and draws its report in the
+				// box (diluxone_users_nextend_box()): the page is loaded again.
+				window.location.reload();
 			} )
 			.catch( function ( error ) {
 				failed( String( error ) );

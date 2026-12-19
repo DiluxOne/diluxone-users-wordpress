@@ -15,6 +15,9 @@ defined( 'ABSPATH' ) || exit;
 /** The run in progress of each person, kept between two batches. */
 const DILUXONE_USERS_NEXTEND_RUN = 'diluxone_users_nextend_run_';
 
+/** The run each person finished last, drawn once on the next load of the box. */
+const DILUXONE_USERS_NEXTEND_DONE = 'diluxone_users_nextend_done_';
+
 /** Whether the box and the notice belong where the admin is looked at. */
 function diluxone_users_nextend_here(): bool {
 	return 'network' !== diluxone_users_admin_context()
@@ -85,9 +88,20 @@ function diluxone_users_nextend_box(): void {
 			);
 
 			printf(
-				'<p class="du-nextend__progress" hidden><progress max="100" value="0"></progress> <span aria-live="polite">%s</span></p><div class="du-nextend__report" aria-live="polite"></div>',
+				'<p class="du-nextend__progress" hidden><progress max="100" value="0"></progress> <span aria-live="polite">%s</span></p><div class="du-nextend__report" aria-live="polite">',
 				esc_html__( 'Working…', 'diluxone-users' )
 			);
+
+			// The run that just ended, once: the page is loaded again when
+			// the last batch is done, and the report is drawn here.
+			$done = get_transient( DILUXONE_USERS_NEXTEND_DONE . get_current_user_id() );
+
+			if ( is_array( $done ) ) {
+				delete_transient( DILUXONE_USERS_NEXTEND_DONE . get_current_user_id() );
+				diluxone_users_nextend_report_draw( $done );
+			}
+
+			echo '</div>';
 		},
 		false,
 		'diluxone_users_nextend'
@@ -114,6 +128,8 @@ function diluxone_users_nextend_post(): void {
 		$allowed && ! empty( $_POST['settings'] )
 	);
 	$totals  = diluxone_users_nextend_totals( $run );
+
+	set_transient( DILUXONE_USERS_NEXTEND_DONE . get_current_user_id(), $run, HOUR_IN_SECONDS );
 
 	if ( ! empty( $run['dry'] ) ) {
 		/* translators: 1: links that would be moved, 2: links read */
@@ -200,7 +216,10 @@ function diluxone_users_nextend_step(): void {
 	if ( empty( $run['done'] ) ) {
 		set_transient( $key, $run, HOUR_IN_SECONDS );
 	} else {
+		// Kept for the box to draw on the load that follows: counts and
+		// providers, never a secret (diluxone_users_nextend_finish()).
 		delete_transient( $key );
+		set_transient( DILUXONE_USERS_NEXTEND_DONE . get_current_user_id(), $run, HOUR_IN_SECONDS );
 	}
 
 	$total = max( 1, (int) $run['total'] );
@@ -209,7 +228,6 @@ function diluxone_users_nextend_step(): void {
 		array(
 			'done'    => ! empty( $run['done'] ),
 			'percent' => min( 100, (int) floor( 100 * (int) $run['offset'] / $total ) ),
-			'report'  => ! empty( $run['done'] ) ? diluxone_users_nextend_report_html( $run ) : '',
 		)
 	);
 }
@@ -221,11 +239,21 @@ add_action( 'wp_ajax_diluxone_users_nextend_step', 'diluxone_users_nextend_step'
  * @param array<string, mixed> $run
  */
 function diluxone_users_nextend_report_html( array $run ): string {
+	ob_start();
+	diluxone_users_nextend_report_draw( $run );
+
+	return (string) ob_get_clean();
+}
+
+/**
+ * Prints the report of a finished run.
+ *
+ * @param array<string, mixed> $run
+ */
+function diluxone_users_nextend_report_draw( array $run ): void {
 	$dry     = ! empty( $run['dry'] );
 	$totals  = diluxone_users_nextend_totals( $run );
 	$reasons = diluxone_users_nextend_reasons();
-
-	ob_start();
 
 	if ( $dry ) {
 		diluxone_users_ui_notice( esc_html__( 'Nothing was changed: this is what moving would do.', 'diluxone-users' ) );
@@ -255,8 +283,6 @@ function diluxone_users_nextend_report_html( array $run ): string {
 
 	diluxone_users_nextend_settings_html( (array) $run['changed'], $dry );
 	diluxone_users_nextend_credentials_html( (array) $run['brought'], $dry );
-
-	return (string) ob_get_clean();
 }
 
 /**

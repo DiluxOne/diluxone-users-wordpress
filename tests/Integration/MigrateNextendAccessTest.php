@@ -43,6 +43,7 @@ class MigrateNextendAccessTest extends IntegrationTestCase {
 	protected function tearDown(): void {
 		NextendFixture::drop();
 		delete_transient( DILUXONE_USERS_NEXTEND_RUN . get_current_user_id() );
+		delete_transient( DILUXONE_USERS_NEXTEND_DONE . get_current_user_id() );
 		$this->cover_admin_reset();
 		parent::tearDown();
 	}
@@ -171,5 +172,17 @@ class MigrateNextendAccessTest extends IntegrationTestCase {
 		$this->assertSame( 'g-access-' . $this->person, get_user_meta( $this->person, 'diluxone_users_sso_google', true ), 'the links moved' );
 		$this->assertSame( '', diluxone_users_sso_credentials( 'google' )['id'], 'the network’s credentials untouched, though posted' );
 		$this->assertSame( 0, (int) diluxone_users_option( 'diluxone_users_sso_register' ), 'the network’s setting untouched, though posted' );
+	}
+
+	public function test_the_box_draws_the_finished_run_s_report_once_on_the_load_that_follows(): void {
+		$this->the_admin();
+		$this->move( $this->everything() );
+
+		$box = $this->draw( 'diluxone_users_nextend_box' );
+		$this->assertStringContainsString( 'du-nextend__result', $box, 'the report, after the page is loaded again' );
+		$this->assertStringContainsString( esc_attr( diluxone_users_sso_redirect_uri( 'google' ) ), $box, 'with the callback address of the provider brought' );
+		$this->assertStringNotContainsString( 'nextend-secret', $box, 'never the secret' );
+
+		$this->assertStringNotContainsString( 'du-nextend__result', $this->draw( 'diluxone_users_nextend_box' ), 'once' );
 	}
 }
