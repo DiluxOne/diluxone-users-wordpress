@@ -93,7 +93,7 @@ class UninstallSiteTest extends IntegrationTestCase {
 		set_transient( 'diluxone_users_flash_x_' . $this->user, 'm', HOUR_IN_SECONDS );
 		set_site_transient( 'diluxone_users_burst_register_x', array( 'n' => 1 ), HOUR_IN_SECONDS );
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'diluxone_users_log_purge' );
-		foreach ( array( 'diluxone_users_totp' => 'S', 'diluxone_users_passkeys' => array( array( 'id' => 'x' ) ), 'diluxone_users_handle' => 'ana', '_diluxone_users_link_hash' => 'h', 'diluxone_users_removed_from' => array( 2 ) ) as $key => $value ) {
+		foreach ( array( 'diluxone_users_totp' => 'S', 'diluxone_users_passkeys' => array( array( 'id' => 'x' ) ), 'diluxone_users_handle' => 'ana', '_diluxone_users_link_hash' => 'h', 'diluxone_users_removed_from' => array( 2 ), 'diluxone_users_sso_legacy_microsoft' => 'graph-id' ) as $key => $value ) {
 			update_user_meta( $this->user, $key, $value );
 		}
 		$mine    = $this->photo( $this->user );
@@ -111,7 +111,7 @@ class UninstallSiteTest extends IntegrationTestCase {
 		global $wpdb;
 		$this->assertSame( '0', (string) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%transient%diluxone\\_users\\_%'" ), 'the transients' );
 		$this->assertFalse( wp_next_scheduled( 'diluxone_users_log_purge' ), 'the cron events' );
-		foreach ( array( 'diluxone_users_totp', 'diluxone_users_passkeys', 'diluxone_users_handle', '_diluxone_users_link_hash', 'diluxone_users_removed_from', 'diluxone_users_avatar' ) as $key ) {
+		foreach ( array( 'diluxone_users_totp', 'diluxone_users_passkeys', 'diluxone_users_handle', '_diluxone_users_link_hash', 'diluxone_users_removed_from', 'diluxone_users_avatar', 'diluxone_users_sso_legacy_microsoft' ) as $key ) {
 			$this->assertSame( '', get_user_meta( $this->user, $key, true ), $key );
 		}
 		$this->assertNull( get_post( $mine ), 'the photo they uploaded' );
