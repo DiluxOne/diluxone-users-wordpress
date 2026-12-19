@@ -62,6 +62,10 @@ const SHOP_WINDOW = {
 		google: { active: 1, id: 'listing-google-id', secret: 'listing-google-secret', tested: 1 },
 		microsoft: { active: 1, id: 'listing-microsoft-id', secret: 'listing-microsoft-secret', tested: 1 },
 	},
+	// The browser runs offline (support/offline.ts), so a Gravatar is a
+	// broken image in the picture: the plugin's own initials stand in for it.
+	diluxone_users_avatar_gravatar: 0,
+	diluxone_users_avatar_initials: 1,
 };
 
 /** The member the front-end pictures are of: an address, not a test id. */
