@@ -1095,14 +1095,16 @@ function diluxone_users_screen_assistant(): void {
 		echo '</section>';
 	}
 
+	// Next comes first in the form, so it is the button Enter presses; the
+	// stylesheet draws Back on the left all the same.
 	echo '<p class="du-assistant__nav">';
 
-	if ( $position > 0 ) {
-		printf( '<button type="submit" class="button" name="diluxone_users_assistant_go" value="back" formnovalidate>%s</button> ', esc_html__( 'Back', 'diluxone-users' ) );
+	if ( 'review' !== $here ) {
+		printf( '<button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="next">%s</button> ', esc_html__( 'Next', 'diluxone-users' ) );
 	}
 
-	if ( 'review' !== $here ) {
-		printf( '<button type="submit" class="button button-primary" name="diluxone_users_assistant_go" value="next">%s</button>', esc_html__( 'Next', 'diluxone-users' ) );
+	if ( $position > 0 ) {
+		printf( '<button type="submit" class="button" name="diluxone_users_assistant_go" value="back" formnovalidate>%s</button>', esc_html__( 'Back', 'diluxone-users' ) );
 	}
 
 	echo '</p></form></div>';
@@ -2252,6 +2254,9 @@ function diluxone_users_assistant_dismiss(): void {
 
 	$network = 'network' === sanitize_key( wp_unslash( $_GET['where'] ?? '' ) ) && is_multisite();
 
+	// Not diluxone_users_admin_cap(): admin-post.php is never Network Admin as
+	// WordPress sees it, so that helper would always answer manage_options
+	// here. The link says where it came from, and the same rule is applied.
 	if ( ! current_user_can( $network ? DILUXONE_USERS_NETWORK_CAP : 'manage_options' ) ) {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'diluxone-users' ), '', array( 'response' => 403 ) );
 	}

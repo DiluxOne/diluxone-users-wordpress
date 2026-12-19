@@ -220,3 +220,24 @@ test.describe('A step that needs an answer', () => {
 		await expect(page.locator('button[value="next"]')).toBeEnabled();
 	});
 });
+
+test.describe('Moving through it', () => {
+	test('Enter goes on: Next is the form\'s first button, and Back is still drawn on its left', async ({ page, options }) => {
+		await options.set({ diluxone_users_login_method: 'both', diluxone_users_sso_login: 0 });
+
+		await page.goto(assistantUrl());
+		await next(page);
+		await expectStep(page, 'ways');
+
+		// Enter submits a form with its first submit button in the document's
+		// order; on a step with both, that has to be Next.
+		await expect(page.locator('form button[type="submit"]').first()).toHaveAttribute('value', 'next');
+
+		const back = await page.locator('button[value="back"]').boundingBox();
+		const forward = await page.locator('button[value="next"]').boundingBox();
+
+		expect(back).not.toBeNull();
+		expect(forward).not.toBeNull();
+		expect(back!.x).toBeLessThan(forward!.x);
+	});
+});
