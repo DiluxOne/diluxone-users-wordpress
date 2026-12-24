@@ -86,6 +86,26 @@ function diluxone_users_privacy_export( string $email, int $page = 1 ): array {
 		);
 	}
 
+	// The links kept from Nextend Social Login, which sign nobody in by
+	// themselves: the provider and the identifier it gave (sso-legacy.php).
+	$legacy = diluxone_users_privacy_legacy( $user_id );
+
+	if ( array() !== $legacy ) {
+		$items[] = array(
+			'group_id'    => 'diluxone-users-legacy',
+			'group_label' => __( 'Links kept from Nextend Social Login', 'diluxone-users' ),
+			'item_id'     => 'diluxone-users-legacy',
+			'data'        => array_map(
+				static fn( string $provider, string $identifier ): array => array(
+					'name'  => diluxone_users_nextend_name( $provider ),
+					'value' => $identifier,
+				),
+				array_keys( $legacy ),
+				array_values( $legacy )
+			),
+		);
+	}
+
 	// What the plugin's namespace holds about them that nothing above put
 	// into words: kept by an add-on that is not running now, say. Named, so
 	// the person knows it is there; never quoted, because nothing here knows
@@ -146,6 +166,24 @@ function diluxone_users_privacy_meta_keys( int $user_id ): array {
 			static fn( string $key ): bool => 0 === strpos( $key, 'diluxone_users_' ) || 0 === strpos( $key, '_diluxone_users_' )
 		)
 	);
+}
+
+/**
+ * The links kept from Nextend Social Login this person has: the identifier
+ * each provider gave, by provider.
+ *
+ * @return array<string, string>
+ */
+function diluxone_users_privacy_legacy( int $user_id ): array {
+	$legacy = array();
+
+	foreach ( diluxone_users_privacy_meta_keys( $user_id ) as $key ) {
+		if ( 0 === strpos( $key, DILUXONE_USERS_SSO_LEGACY ) ) {
+			$legacy[ substr( $key, strlen( DILUXONE_USERS_SSO_LEGACY ) ) ] = (string) get_user_meta( $user_id, $key, true );
+		}
+	}
+
+	return $legacy;
 }
 
 /**
@@ -448,6 +486,14 @@ function diluxone_users_privacy_keys( int $user_id ): array {
 	foreach ( array_keys( diluxone_users_notification_prefs() ) as $key ) {
 		$keys[] = (string) $key;
 	}
+
+	// Nextend's links kept as they were, and whether the notice about moving
+	// them was dismissed (migrate-nextend.php).
+	foreach ( array_keys( diluxone_users_privacy_legacy( $user_id ) ) as $provider ) {
+		$keys[] = DILUXONE_USERS_SSO_LEGACY . $provider;
+	}
+
+	$keys[] = 'diluxone_users_nextend_dismissed';
 
 	/**
 	 * Filters the meta keys the plugin erases and accounts for in the export.

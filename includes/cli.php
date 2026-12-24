@@ -15,6 +15,12 @@
  *
  *   wp diluxone-users network membership sync
  *
+ * And the move from Nextend Social Login, the same one Maintenance › Tools
+ * runs (migrate-nextend.php), for a site with more links than a browser tab
+ * wants to wait for.
+ *
+ *   wp diluxone-users migrate nextend --dry-run
+ *
  * @package DiluxOneUsers
  */
 
@@ -117,3 +123,67 @@ function diluxone_users_cli_membership_sync(): void {
 }
 
 WP_CLI::add_command( 'diluxone-users network membership sync', 'diluxone_users_cli_membership_sync' );
+
+/**
+ * Moves Nextend Social Login's links, credentials and two settings to Users+.
+ *
+ * The same move as Maintenance › Tools › "Move from Nextend Social Login":
+ * nothing of Nextend's is changed, and a second run only writes what the
+ * first did not. On a network, `--url` picks the site whose table is read.
+ *
+ * ## OPTIONS
+ *
+ * [--dry-run]
+ * : Print what moving would do, and write nothing.
+ *
+ * [--skip-credentials]
+ * : Leave the client IDs and secrets where they are.
+ *
+ * [--skip-settings]
+ * : Leave "Link accounts by email" and "Create accounts" as they are.
+ *
+ * ## EXAMPLES
+ *
+ *     wp diluxone-users migrate nextend --dry-run
+ *     wp diluxone-users migrate nextend --skip-credentials
+ *
+ * @param array<int, string>         $args
+ * @param array<string, string|bool> $options
+ */
+function diluxone_users_cli_migrate_nextend( array $args = array(), array $options = array() ): void {
+	unset( $args );
+
+	if ( ! diluxone_users_nextend_present() ) {
+		WP_CLI::error( 'This site has no Nextend Social Login links to move: its table is not there, or it is empty.' );
+	}
+
+	$dry = ! empty( $options['dry-run'] );
+	$run = diluxone_users_nextend_start( $dry, empty( $options['skip-credentials'] ), empty( $options['skip-settings'] ) );
+
+	while ( empty( $run['done'] ) ) {
+		$run = diluxone_users_nextend_batch( $run );
+		WP_CLI::log( sprintf( '%d of %d rows read.', (int) $run['offset'], (int) $run['total'] ) );
+	}
+
+	\WP_CLI\Utils\format_items( 'table', diluxone_users_nextend_report( $run ), array_merge( array( 'provider' ), array_keys( diluxone_users_nextend_reasons() ), array( 'outcome' ) ) );
+
+	foreach ( (array) $run['brought'] as $row ) {
+		WP_CLI::log( sprintf( 'Credentials of %s: %s%s', $row['name'], $row['status'], $row['tenant'] ? ' (an app of one tenant: allow any organisation and personal accounts in it)' : '' ) );
+	}
+
+	foreach ( (array) $run['changed'] as $key => $values ) {
+		WP_CLI::log( sprintf( '%s: %d → %d', $key, $values['before'], $values['after'] ) );
+	}
+
+	$totals = diluxone_users_nextend_totals( $run );
+
+	if ( $dry ) {
+		WP_CLI::success( sprintf( 'Nothing was changed: moving would write %d of %d links.', $totals['moved'], $totals['links'] ) );
+
+		return;
+	}
+
+	WP_CLI::success( 0 === $totals['moved'] ? 'There was nothing new to move.' : sprintf( '%d of %d links moved.', $totals['moved'], $totals['links'] ) );
+}
+
+WP_CLI::add_command( 'diluxone-users migrate nextend', 'diluxone_users_cli_migrate_nextend' );

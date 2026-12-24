@@ -469,6 +469,15 @@ function diluxone_users_log_says( array $row, bool $network = false ): string {
 		case 'sso_failed':
 			return diluxone_users_log_sso_refused( (string) ( $detail['provider'] ?? '' ), (string) ( $detail['reason'] ?? '' ) );
 
+		case 'nextend_moved':
+			return sprintf(
+				/* translators: 1: links moved, 2: links not moved, 3: providers whose credentials were brought */
+				__( '%1$s links moved, %2$s not · credentials of %3$s providers', 'diluxone-users' ),
+				number_format_i18n( (int) ( $detail['moved'] ?? 0 ) ),
+				number_format_i18n( (int) ( $detail['skipped'] ?? 0 ) ),
+				number_format_i18n( (int) ( $detail['credentials'] ?? 0 ) )
+			);
+
 		case 'email_changed':
 		case 'name_changed':
 			return trim( (string) ( $detail['was'] ?? '' ) . ' → ' . (string) ( $detail['now'] ?? '' ), ' →' );

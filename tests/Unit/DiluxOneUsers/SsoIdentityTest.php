@@ -29,6 +29,7 @@ class SsoIdentityTest extends TestCase {
 		// The engine and its provider table together: once the engine is in the
 		// process, any test that asks which networks are on needs the table too.
 		require_once DILUXONE_USERS_DIR . 'includes/sso-providers.php';
+		require_once DILUXONE_USERS_DIR . 'includes/sso-legacy.php';
 		require_once DILUXONE_USERS_DIR . 'includes/sso.php';
 
 		$GLOBALS['_test_wp_options'] = array();

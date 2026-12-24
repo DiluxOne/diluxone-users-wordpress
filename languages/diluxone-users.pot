@@ -33,9 +33,19 @@ msgstr ""
 msgid "%1$s is also %2$s, which nobody can reach while the sign-in page answers there."
 msgstr ""
 
+#. translators: 1: links moved, 2: links not moved, 3: providers whose credentials were brought
+#, php-format
+msgid "%1$s links moved, %2$s not · credentials of %3$s providers"
+msgstr ""
+
 #. translators: 1: how many people, 2: how many accounts in total
 #, php-format
 msgid "%1$s of %2$s"
+msgstr ""
+
+#. translators: 1: links moved, 2: links read
+#, php-format
+msgid "%1$s of %2$s links moved."
 msgstr ""
 
 #. translators: 1: number of people, 2: current page, 3: total pages
@@ -513,6 +523,9 @@ msgstr ""
 msgid "Add the ones ticked"
 msgstr ""
 
+msgid "Add this address to the app, at the provider."
+msgstr ""
+
 msgid "Added by something else on this site"
 msgstr ""
 
@@ -526,6 +539,9 @@ msgid "Address"
 msgstr ""
 
 msgid "Afghanistan"
+msgstr ""
+
+msgid "After"
 msgstr ""
 
 msgid "After sign-in"
@@ -568,6 +584,12 @@ msgid "Almost nothing: most people change these once and never again."
 msgstr ""
 
 msgid "Already have an account?"
+msgstr ""
+
+msgid "Already linked to another account"
+msgstr ""
+
+msgid "Already there"
 msgstr ""
 
 msgid "Always in tabs"
@@ -803,6 +825,9 @@ msgstr ""
 msgid "Becomes"
 msgstr ""
 
+msgid "Before"
+msgstr ""
+
 msgid "Before what the plugin shows"
 msgstr ""
 
@@ -866,10 +891,19 @@ msgstr ""
 msgid "Brazil"
 msgstr ""
 
+msgid "Bring the client IDs and secrets"
+msgstr ""
+
+msgid "Bring “Link accounts by email” and “Create accounts”"
+msgstr ""
+
 msgid "British Indian Ocean Territory"
 msgstr ""
 
 msgid "British Virgin Islands"
+msgstr ""
+
+msgid "Brought"
 msgstr ""
 
 msgid "Brunei"
@@ -903,6 +937,9 @@ msgid "By default, nothing. The settings stay, the activity log stays, and so do
 msgstr ""
 
 msgid "By invitation"
+msgstr ""
+
+msgid "Callback address"
 msgstr ""
 
 msgid "Cambodia"
@@ -1159,6 +1196,9 @@ msgstr ""
 msgid "Cookies"
 msgstr ""
 
+msgid "Copy"
+msgstr ""
+
 msgid "Copy any file from the plugin’s templates/ folder into the folder below and edit it there. The plugin will use yours."
 msgstr ""
 
@@ -1195,6 +1235,9 @@ msgid "Country code"
 msgstr ""
 
 msgid "Country selected by default"
+msgstr ""
+
+msgid "Create accounts"
 msgstr ""
 
 msgid "Create my account"
@@ -2234,6 +2277,9 @@ msgstr ""
 msgid "Kenya"
 msgstr ""
 
+msgid "Kept"
+msgstr ""
+
 msgid "Kept as a second sign-in screen"
 msgstr ""
 
@@ -2352,6 +2398,9 @@ msgstr ""
 msgid "Link"
 msgstr ""
 
+msgid "Link accounts by email"
+msgstr ""
+
 msgid "Linked"
 msgstr ""
 
@@ -2374,9 +2423,15 @@ msgstr ""
 msgid "Linked to your account"
 msgstr ""
 
+msgid "Links"
+msgstr ""
+
 #. translators: %s: an example of a link, literal HTML
 #, php-format
 msgid "Links are allowed, and they are the point: %s"
+msgstr ""
+
+msgid "Links kept from Nextend Social Login"
 msgstr ""
 
 msgid "Links to “my account” from the rest of the site go to the front page."
@@ -2522,10 +2577,25 @@ msgstr ""
 msgid "Morocco"
 msgstr ""
 
+msgid "Move"
+msgstr ""
+
 msgid "Move down"
 msgstr ""
 
+msgid "Move from Nextend Social Login"
+msgstr ""
+
+msgid "Move them, and the people who signed in with a social account keep signing in to the same account."
+msgstr ""
+
 msgid "Move up"
+msgstr ""
+
+msgid "Moved"
+msgstr ""
+
+msgid "Moved from Nextend Social Login"
 msgstr ""
 
 msgid "Mozambique"
@@ -2620,6 +2690,9 @@ msgid "New sign-in to your account on %s"
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "Nextend Social Login’s links are here."
 msgstr ""
 
 msgid "Nicaragua"
@@ -2802,6 +2875,15 @@ msgstr ""
 msgid "Not asked when they sign in."
 msgstr ""
 
+msgid "Not brought: Nextend has no secret for it"
+msgstr ""
+
+msgid "Not brought: Users+ already has a client ID"
+msgstr ""
+
+msgid "Not brought: Users+ does not have this provider"
+msgstr ""
+
 msgid "Not configured"
 msgstr ""
 
@@ -2835,6 +2917,9 @@ msgstr ""
 #. translators: %s: the suggested fields not on the list, comma separated
 #, php-format
 msgid "Not on the list yet: %s."
+msgstr ""
+
+msgid "Not readable"
 msgstr ""
 
 msgid "Not rewritten for this version yet."
@@ -2934,6 +3019,14 @@ msgid "Nothing to show yet. The sections above are all yours."
 msgstr ""
 
 msgid "Nothing was added: no suggested field was ticked, or the ones ticked were already on the list."
+msgstr ""
+
+#. translators: 1: links that would be moved, 2: links read
+#, php-format
+msgid "Nothing was changed: moving would write %1$s of %2$s links."
+msgstr ""
+
+msgid "Nothing was changed: this is what moving would do."
 msgstr ""
 
 msgid "Nothing was saved: a phone number is not the right length for its country."
@@ -3141,6 +3234,9 @@ msgstr ""
 msgid "Open it →"
 msgstr ""
 
+msgid "Open its console"
+msgstr ""
+
 msgid "Open its dashboard"
 msgstr ""
 
@@ -3270,6 +3366,9 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+msgid "People"
+msgstr ""
+
 msgid "People can sign in with a social account"
 msgstr ""
 
@@ -3360,6 +3459,9 @@ msgstr ""
 msgid "Plugin version"
 msgstr ""
 
+msgid "Plugins"
+msgstr ""
+
 msgid "Pointing these at the site’s own tokens, from the site’s own stylesheet, is almost always enough on its own — and unlike a sheet written by hand it survives the plugin growing a component next month. That is worth trying before this answer."
 msgstr ""
 
@@ -3385,6 +3487,9 @@ msgid "Profile photo"
 msgstr ""
 
 msgid "Profile picture"
+msgstr ""
+
+msgid "Provider"
 msgstr ""
 
 msgid "Provider off."
@@ -3580,6 +3685,9 @@ msgid "Rules"
 msgstr ""
 
 msgid "Run the live test"
+msgstr ""
+
+msgid "Run the live test."
 msgstr ""
 
 msgid "Russia"
@@ -4408,6 +4516,9 @@ msgstr ""
 msgid "The accent, with the plugin’s palette"
 msgstr ""
 
+msgid "The account already has its own"
+msgstr ""
+
 msgid "The account area"
 msgstr ""
 
@@ -4426,6 +4537,9 @@ msgid "The account area with a cover"
 msgstr ""
 
 msgid "The account is closed"
+msgstr ""
+
+msgid "The account no longer exists"
 msgstr ""
 
 msgid "The account page"
@@ -4464,6 +4578,9 @@ msgstr ""
 #. translators: %s: what was typed
 #, php-format
 msgid "The address “%s” has to be one word, with no slashes: letters, numbers and dashes."
+msgstr ""
+
+msgid "The app signs in people of one organisation only. Users+ signs in through “common”: in the app, allow accounts in any organisation and personal Microsoft accounts."
 msgstr ""
 
 msgid "The assistant asks how people sign in, register and what they see, one question at a time, and saves nothing until you accept what changes."
@@ -4786,6 +4903,9 @@ msgstr ""
 msgid "The page %s was created and chosen."
 msgstr ""
 
+msgid "The page expired. Load it again."
+msgstr ""
+
 msgid "The page holding it"
 msgstr ""
 
@@ -4891,6 +5011,9 @@ msgstr ""
 #. translators: %s: provider name
 #, php-format
 msgid "The round trip with %s finished correctly. You can enable the button now."
+msgstr ""
+
+msgid "The run stopped. Start it again: what was already moved stays."
 msgstr ""
 
 msgid "The same as on the sign-in page, on the registration form. It is a separate sentence because the two screens are allowed to speak differently."
@@ -5208,6 +5331,9 @@ msgstr ""
 msgid "There is nothing to choose here: this site decides what it sends. This is what reaches you."
 msgstr ""
 
+msgid "There was nothing new to move."
+msgstr ""
+
 msgid "These apply to every provider. They decide what happens when someone comes back from a social network."
 msgstr ""
 
@@ -5365,6 +5491,9 @@ msgstr ""
 msgid "This site has registration closed: no door into an account is open, so nobody signs themselves up."
 msgstr ""
 
+msgid "This site has the links Nextend Social Login kept. Moving them lets the same people sign in to the same accounts here. Nothing of Nextend’s is changed or deleted, and it can be run again: a second run only writes what the first did not."
+msgstr ""
+
 msgid "This site is by invitation"
 msgstr ""
 
@@ -5472,6 +5601,9 @@ msgstr ""
 msgid "Trusted proxies"
 msgstr ""
 
+msgid "Try it without changing anything"
+msgstr ""
+
 msgid "Tunisia"
 msgstr ""
 
@@ -5499,6 +5631,9 @@ msgid "Turn it on"
 msgstr ""
 
 msgid "Turn it on →"
+msgstr ""
+
+msgid "Turn it on."
 msgstr ""
 
 msgid "Turn the social buttons off in Network Admin › Social login: they are the network’s, and stay on until then."
@@ -5859,6 +5994,9 @@ msgstr ""
 msgid "What happened on this site, newest first. It shows only what was being recorded at the time: a group ticked this morning has nothing in it from yesterday."
 msgstr ""
 
+msgid "What happens to them"
+msgstr ""
+
 msgid "What happens to wp-login.php"
 msgstr ""
 
@@ -5971,6 +6109,9 @@ msgid "When somebody signs in to my account from a new device"
 msgstr ""
 
 msgid "When something in my security changes"
+msgstr ""
+
+msgid "When the people who use it can sign in here, deactivate Nextend Social Login."
 msgstr ""
 
 msgid "When you carry it out"
@@ -6217,9 +6358,27 @@ msgstr ""
 msgid "WordPress’s screen"
 msgstr ""
 
+msgid "Work from the first sign-in"
+msgstr ""
+
+msgid "Work now"
+msgstr ""
+
+msgid "Work with Users+ Pro"
+msgstr ""
+
 #. translators: %s: providers working, comma separated
 #, php-format
 msgid "Working right now: %s. Off, the buttons go, and whoever already linked a social account keeps it."
+msgstr ""
+
+msgid "Working…"
+msgstr ""
+
+msgid "Would be"
+msgstr ""
+
+msgid "Would be brought"
 msgstr ""
 
 msgid "Write these down now"

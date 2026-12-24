@@ -605,6 +605,9 @@ function diluxone_users_screen_tools_boxes(): void {
 
 	diluxone_users_intro( __( 'The buttons for when something went wrong and somebody is waiting on the other side.', 'diluxone-users' ) );
 
+	// Only on a site where Nextend Social Login left links behind.
+	diluxone_users_nextend_box();
+
 	diluxone_users_tool_box(
 		__( 'Rebuild the rewrite rules', 'diluxone-users' ),
 		__( 'Use this when a section of the account area returns a 404. The account area routes its sections through rewrite rules, and those go stale when permalinks change or another plugin rewrites them.', 'diluxone-users' ),

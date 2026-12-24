@@ -453,7 +453,8 @@ function diluxone_users_sso_authorize( string $id, array $provider, bool $test =
 			'client_id'     => rawurlencode( $credentials['id'] ),
 			'redirect_uri'  => rawurlencode( diluxone_users_sso_redirect_uri( $id ) ),
 			'response_type' => 'code',
-			'scope'         => rawurlencode( $provider['scope'] ),
+			// Microsoft's, plus what a link kept from Nextend needs (sso-legacy.php).
+			'scope'         => rawurlencode( diluxone_users_sso_legacy_scope( $id, (string) $provider['scope'] ) ),
 			'state'         => $state,
 		),
 		$provider['extra']
@@ -1112,6 +1113,13 @@ function diluxone_users_sso_handle( $wp = null ): void {
 
 		wp_safe_redirect( add_query_arg( 'diluxone-users', 'linked', $back ) );
 		exit;
+	}
+
+	// Somebody Nextend Social Login linked to Microsoft, on their first
+	// sign-in here: their account gets this `sub` when Graph says it is them,
+	// and the sign-in goes on as any linked account's (sso-legacy.php).
+	if ( 'microsoft' === $id && '' !== $identity['id'] && 0 === diluxone_users_sso_owner( $id, $identity['id'] ) ) {
+		diluxone_users_sso_legacy_claim( $identity['id'], $token );
 	}
 
 	// A provider that did not vouch for the address, on a site that asks for

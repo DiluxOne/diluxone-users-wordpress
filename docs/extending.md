@@ -560,6 +560,27 @@ the state and the provider's error description are never kept. The
 administrator's live test writes no
 row.
 
+### Links moved from Nextend Social Login
+
+The move from Nextend Social Login (Maintenance › Tools, or
+`wp diluxone-users migrate nextend [--dry-run] [--skip-credentials] [--skip-settings]`)
+writes a provider's link as `diluxone_users_sso_{id}` when its identifier is
+the same in both plugins (`diluxone_users_nextend_final()`: `google`,
+`linkedin`, `yahoo`, `twitter`, `facebook`, `github`, `wordpress`, `discord`,
+`amazon`, `twitch`), whether or not a provider of that id is registered today:
+an add-on that registers it through `diluxone_users_sso_providers` with that
+id finds its links already there, and its credentials too if Nextend had them
+and the add-on was active during the move. Microsoft's, and any other
+provider's, are kept as `diluxone_users_sso_legacy_{id}`: nothing signs in with
+them, they are exported with their identifier and erased with the person. A
+Microsoft one becomes the account's `diluxone_users_sso_microsoft` on its first
+sign-in (`diluxone_users_sso_legacy_claim()`).
+
+A finished move writes one `nextend_moved` row ("Moved from Nextend Social
+Login", group `social`, the account that ran it) whose detail carries only the
+totals: `moved`, `skipped`, `credentials` (providers whose credentials were
+brought) and `settings` (settings looked at). A dry run writes none.
+
 ## Account area sections
 
 ```php
