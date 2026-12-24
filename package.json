@@ -22,8 +22,8 @@
     "test:e2e:network": "playwright test -c playwright.network.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "@wordpress/env": "^12.3.0"
+    "@playwright/test": "^1.66.1",
+    "@wordpress/env": "^12.4.1"
   },
   "overrides": {
     "qs": "6.16.1",
