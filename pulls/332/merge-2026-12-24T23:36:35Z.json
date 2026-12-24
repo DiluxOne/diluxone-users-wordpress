@@ -1,0 +1,10 @@
+{
+  "kind": "merge-decision",
+  "pull_request": 332,
+  "decided": "policy",
+  "rule": "scripts/autopilot.py#dependabot-decide",
+  "head": "a427ae6bd394cd70770db528a3bf672d67194280",
+  "policy": "DiluxOne/.github@d77a309e4cd923eea2a76ef1dc19fdc13b1a8c89",
+  "at": "2026-12-24T23:36:35Z",
+  "run": "https://github.com/DiluxOne/diluxone-users-wordpress/actions/runs/51581685428"
+}
