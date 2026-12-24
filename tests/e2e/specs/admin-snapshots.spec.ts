@@ -1,6 +1,7 @@
 import { test, expect } from '../support/fixtures';
 import { Site } from '../support/api';
-import { adminTabs } from '../support/screens';
+import { adminTabs, ASSISTANT_STEPS } from '../support/screens';
+import { walkAssistant } from '../support/assistant';
 import { adminUrl } from '../support/ui';
 import { masks, pictureOf, settled } from '../support/pictures';
 import { pinVisualState } from '../support/visual-state';
@@ -80,6 +81,26 @@ test.describe('Every screen looks like it did', () => {
 
 			await expect(page.locator('.wrap.diluxone-users-admin')).toHaveScreenshot(pictureOf(tab.name), {
 				mask: masks(page, MASKED_ON[tab.name]),
+			});
+		});
+	}
+});
+
+/**
+ * The setup assistant, one picture per step.
+ *
+ * It is not in the tab list (no menu item, no tab strip), so each step is
+ * walked to the way a person gets there, with the preset that asks them all,
+ * and photographed like a tab. Only Next is pressed: nothing is saved.
+ */
+test.describe('The setup assistant looks like it did', () => {
+	for (const stepId of ASSISTANT_STEPS) {
+		test(stepId, async ({ page }) => {
+			await walkAssistant(page, stepId);
+			await settled(page);
+
+			await expect(page.locator('.wrap.diluxone-users-admin')).toHaveScreenshot(`diluxone-users-assistant-${stepId}.png`, {
+				mask: masks(page),
 			});
 		});
 	}

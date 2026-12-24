@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
-import { adminTabs, SCREENS } from '../support/screens';
+import { adminTabs, ASSISTANT_STEPS, SCREENS } from '../support/screens';
+import { walkAssistant } from '../support/assistant';
 import {
 	ADMIN_RULES,
 	FRONT_RULES,
@@ -34,6 +35,23 @@ test.describe('Every screen holds together', () => {
 	for (const tab of adminTabs()) {
 		test(tab.name, async ({ page }) => {
 			await page.goto(tab.url);
+
+			await expectSoundLayout(page);
+		});
+	}
+});
+
+/**
+ * The setup assistant, measured step by step.
+ *
+ * It has no menu item and no tab strip, so `adminTabs()` does not reach it:
+ * each step is walked to the way a person gets there, and measured with the
+ * same rules as every tab.
+ */
+test.describe('The setup assistant holds together', () => {
+	for (const stepId of ASSISTANT_STEPS) {
+		test(stepId, async ({ page }) => {
+			await walkAssistant(page, stepId);
 
 			await expectSoundLayout(page);
 		});

@@ -125,3 +125,26 @@ export function networkAdminTabs(): AdminTab[] {
 
 	return tabs;
 }
+
+/**
+ * The setup assistant's steps, in the order it asks them.
+ *
+ * Not a screen of `SCREENS`: the assistant has no menu item and no tab
+ * strip, so the suites that walk the menu and the tabs would fail on it for
+ * a reason that is not a bug. Each step is reached the way a person reaches
+ * it, by `walkAssistant()` in `support/assistant.ts`, with the preset that
+ * asks every one of them ("Passwordless with Google and Microsoft").
+ */
+export const ASSISTANT_STEPS = [
+	'start',
+	'ways',
+	'providers',
+	'registration',
+	'signin-page',
+	'account',
+	'second-step',
+	'look',
+	'review',
+] as const;
+
+export type AssistantStep = (typeof ASSISTANT_STEPS)[number];

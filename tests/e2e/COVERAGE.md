@@ -265,9 +265,11 @@ everybody, with the code by e-mail, and skips it for nobody.
 | Setup assistant: an add-on's step at its position, in the review, saved only on accepting | `admin-assistant-hook` |
 | Setup assistant on a network: Network Admin asks only `providers` (with the network's social-buttons switch, the one thing it saves) and `second-step`, with a link to the hub's; the hub asks only its own steps, never writes the switch (the review says it waits, `done` links to Network Admin) and refuses a registration open only to social buttons that are off; another site has no button and answers 403 | `network/admin-assistant-network` › C7 |
 | Setup assistant: refused without the nonce, without the capability, off the hub; a role not offered never saved | unit: `AssistantSaveTest` |
+| Setup assistant: every step (`ASSISTANT_STEPS` in `support/screens.ts`, walked to by `walkAssistant()` with "Passwordless with Google and Microsoft") measured like a tab | `admin-layout` › The setup assistant holds together |
+| Pictures of the setup assistant: every step, `start` and `ways` on a phone, and Network Admin's at its first step | `admin-snapshots` › The setup assistant looks like it did; `admin-mobile-snapshots`; `network-snapshots` › network › assistant (`make test-visual`, `make test-visual-network`) |
 | User fields: add, show, delete | `admin-tools` › User fields |
 | User fields › Suggested fields: seeded names only, the rest added from the tab | `coexistence` › A fresh site asks for a name… |
-| The wordpress.org listing screenshots | `listing-screenshots` (`make screenshots`, writes files) |
+| The wordpress.org listing screenshots, the fourteenth the setup assistant at "How people sign in" | `listing-screenshots` (`make screenshots`, writes files); unit: `ReadmeListingTest` (14 pictures, the captions the same as the readme's) |
 | Every admin_post / wp_ajax handler, admin_init form, social switch, Tools button, preview and Try token refuses no nonce, a forged nonce, a role without the right (own valid nonce) and a stranger, and writes nothing | `refusals` › Every handler that writes refuses what it should |
 | Every settings panel refuses a tampered real form (no nonce / forged), an editor and a subscriber with their own nonce, and a stranger | `refusals` › Every settings panel refuses a save it should not take |
 | Another account's data export download, and "Yes, delete my account" with another's request and key | `refusals` › A data request is its owner’s alone |

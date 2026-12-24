@@ -3,10 +3,11 @@ import { mkdirSync } from 'node:fs';
 import { test, expect } from '../support/fixtures';
 import { Site, codeIn, waitForMail } from '../support/api';
 import { accountSection, adminUrl, challengeCode, challengeScreen, signInWithPassword } from '../support/ui';
+import { assistantUrl, choose, expectStep, next } from '../support/assistant';
 import { ADMIN_STATE } from '../../../playwright.config';
 
 /**
- * The thirteen pictures the wordpress.org listing shows.
+ * The fourteen pictures the wordpress.org listing shows.
  *
  * Not the same thing as `admin-snapshots.spec.ts`, and the difference is the
  * whole reason this file exists. Those pictures are assertions: they are
@@ -18,7 +19,7 @@ import { ADMIN_STATE } from '../../../playwright.config';
  * redesigned, "Status" became "Maintenance", Reports appeared, and the
  * listing went on showing screens that no longer existed. A picture taken by
  * hand is a picture nobody retakes. So this is a spec, it runs against the
- * same seeded site as the rest of the suite, and re-taking all thirteen is
+ * same seeded site as the rest of the suite, and re-taking all fourteen is
  * one command.
  *
  * The numbering and the order are the readme's: `screenshot-N.png` matches
@@ -61,6 +62,10 @@ const SHOP_WINDOW = {
 		google: { active: 1, id: 'listing-google-id', secret: 'listing-google-secret', tested: 1 },
 		microsoft: { active: 1, id: 'listing-microsoft-id', secret: 'listing-microsoft-secret', tested: 1 },
 	},
+	// The browser runs offline (support/offline.ts), so a Gravatar is a
+	// broken image in the picture: the plugin's own initials stand in for it.
+	diluxone_users_avatar_gravatar: 0,
+	diluxone_users_avatar_initials: 1,
 };
 
 /** The member the front-end pictures are of: an address, not a test id. */
@@ -355,5 +360,17 @@ test.describe('The dashboard', () => {
 
 		await expect(page.locator('table.wp-list-table')).toBeVisible();
 		await shootBlock(page, 12, 'table.wp-list-table');
+	});
+
+	test('14 · the setup assistant at “How people sign in”, with the preset “Passwordless with Google and Microsoft” chosen', async ({ page }) => {
+		// Next posts the answers back and writes nothing: the site is only
+		// changed by accepting the review, which this never reaches.
+		await page.goto(assistantUrl());
+		await choose(page, 'start', 'preset', 'passwordless-social');
+		await next(page);
+		await expectStep(page, 'ways');
+
+		await expect(page.locator(ADMIN_BLOCK)).toBeVisible();
+		await shootBlock(page, 14, ADMIN_BLOCK);
 	});
 });

@@ -64,6 +64,17 @@ test.describe('Every network screen looks like it did', () => {
 	}
 });
 
+/**
+ * The setup assistant of Network Admin, at its first step: it asks only what
+ * is the network's, so it starts at the social providers, with no presets.
+ */
+test.describe('The network’s setup assistant looks like it did', () => {
+	test('network › assistant', async ({ page }) => {
+		await page.goto(`${NETWORK_URL}/wp-admin/network/admin.php?page=diluxone-users-assistant`);
+		await picture(page, 'network › assistant');
+	});
+});
+
 test.describe('What a site of a network looks like where it differs', () => {
 	test('network › site › overview', async ({ page, alpha }) => {
 		await page.goto(alpha.admin('admin.php?page=diluxone-users'));

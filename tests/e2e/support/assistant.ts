@@ -120,3 +120,36 @@ export async function accept(page: Page): Promise<void> {
 	await Promise.all([page.waitForURL(/page=diluxone-users-assistant/), page.locator('button[value="save"]').click()]);
 	await expectStep(page, 'done');
 }
+
+/**
+ * Opens the assistant and walks it to one step, the way a person does.
+ *
+ * The preset is "Passwordless with Google and Microsoft", which asks every
+ * step, social buttons included. Only Next is pressed, never "Accept": the
+ * assistant writes nothing before its review is accepted, so a walk leaves
+ * the site as it was.
+ */
+export async function walkAssistant(page: Page, stepId: string, url = assistantUrl()): Promise<void> {
+	await page.goto(url);
+	await choose(page, 'start', 'preset', 'passwordless-social');
+
+	const seen: string[] = [];
+
+	for (let at = 0; at < 12; at += 1) {
+		const id = (await step(page).getAttribute('data-diluxone-users-step')) ?? '';
+
+		seen.push(id);
+
+		if (id === stepId) {
+			return;
+		}
+
+		if ('review' === id) {
+			break;
+		}
+
+		await next(page);
+	}
+
+	throw new Error(`no step ${stepId} after ${seen.join(', ')}`);
+}

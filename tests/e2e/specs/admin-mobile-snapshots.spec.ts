@@ -1,5 +1,6 @@
 import { test, expect } from '../support/fixtures';
 import { adminUrl } from '../support/ui';
+import { walkAssistant } from '../support/assistant';
 import { masks, pictureOf, settled } from '../support/pictures';
 import { pinVisualState } from '../support/visual-state';
 import { ADMIN_STATE } from '../../../playwright.config';
@@ -41,6 +42,19 @@ test.describe('The dashboard on a phone looks like it did', () => {
 			await settled(page);
 
 			await expect(page.locator('.wrap.diluxone-users-admin')).toHaveScreenshot(pictureOf(`${screen} › ${tab}`), {
+				mask: masks(page),
+			});
+		});
+	}
+
+	// The setup assistant's cards, which take the whole width on a phone:
+	// the first step, and the first that asks two questions.
+	for (const stepId of ['start', 'ways']) {
+		test(`the setup assistant › ${stepId}`, async ({ page }) => {
+			await walkAssistant(page, stepId);
+			await settled(page);
+
+			await expect(page.locator('.wrap.diluxone-users-admin')).toHaveScreenshot(`diluxone-users-assistant-${stepId}.png`, {
 				mask: masks(page),
 			});
 		});
