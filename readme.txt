@@ -4,7 +4,7 @@ Tags: users, login, passwordless, two-factor, account
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -242,6 +242,11 @@ plugin also asks Microsoft for `User.Read` and reads `graph.microsoft.com/v1.0/m
 
 == Changelog ==
 
+
+= 1.1.0 =
+* User fields, Social login and Design open on a Summary of what each has set up, like Access, Security and the account area, and every Summary (and the network's Membership screen) lists, one row each, what DiluxOne Users+ Pro would add to it. Every "Learn about Users+ Pro" link goes to the same page in every language.
+* Move from Nextend Social Login: on Maintenance › Tools (or with `wp diluxone-users migrate nextend`), the links Nextend kept are counted per provider, tried without changing anything and moved, so the same people sign in to the same accounts; the client IDs and secrets and the "Link accounts by email" and "Create accounts" settings come too when ticked, each provider off until its live test passes. A Microsoft link starts working on that person's first sign-in. Nothing of Nextend's is changed or deleted.
+* A setup assistant: "Set up Users+" on Users+ › Overview asks how people sign in, who can register, where they sign in, whether there is an account area, the second step and the look, one question at a time, starting from what the site has or from a preset. Nothing is saved until you accept the list of what changes, and the end lists what is left to do. While nothing is set up yet, Overview invites you to it.
 
 = 1.0.1 =
 * Every screen shows what the site does: with nothing saved, each choice is drawn at the value in force (WordPress's own behaviour), no Summary row reads "Not configured", and saving a tab without changing anything changes nothing. Setting up a social provider no longer puts its button on the sign-in form until "A social account" is ticked on Access › Ways in.
