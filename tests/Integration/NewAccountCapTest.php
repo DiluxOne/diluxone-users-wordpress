@@ -24,6 +24,9 @@ class NewAccountCapTest extends IntegrationTestCase {
 	/** How many people this test has sent through Google, to give each its own identity. */
 	private int $people = 0;
 
+	/** Who the last trip to Google signed in, 0 for nobody. */
+	private int $signed_in = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -93,6 +96,7 @@ class NewAccountCapTest extends IntegrationTestCase {
 
 		$url = $this->expectRedirect( 'diluxone_users_sso_handle' );
 
+		$this->signed_in = get_current_user_id();
 		wp_set_current_user( 0 );
 
 		return $url;
@@ -123,5 +127,42 @@ class NewAccountCapTest extends IntegrationTestCase {
 		$this->assertSame( 'busy', $this->redirectState( $url ) );
 		$this->assertStringStartsWith( diluxone_users_login_url(), $url, 'back to the sign-in page' );
 		$this->assertStringContainsString( 'Too many new accounts right now. Try again later.', $this->sign_in_page( 'busy' ) );
+	}
+
+	/* ── C2: people with an account are not stopped ──────────────────── */
+
+	public function test_c2_somebody_with_an_account_signs_in_with_google_from_an_address_at_its_limit(): void {
+		$known = (int) wp_insert_user(
+			array(
+				'user_login' => $this->email( 'known' ),
+				'user_email' => $this->email( 'known' ),
+				'user_pass'  => wp_generate_password( 24 ),
+				'role'       => 'subscriber',
+			)
+		);
+
+		for ( $i = 1; $i <= 6; $i++ ) {
+			$this->google( $this->email( 'filler-' . $i ) );
+		}
+
+		$at_limit = diluxone_users_new_accounts_allowed( 'social' );
+		$this->assertWPError( $at_limit, 'the address is at its limit' );
+		$this->assertSame( 'capped_address', $at_limit->get_error_code() );
+
+		// Linked by e-mail the first time, by the identity the second.
+		diluxone_users_update_option( 'diluxone_users_sso_link_by_email', 1 );
+		$sub = 'sub-known-' . $this->run;
+
+		foreach ( array( 'linked by e-mail', 'linked already' ) as $how ) {
+			$url = $this->google( $this->email( 'known' ), $sub );
+
+			$this->assertSame( $known, $this->signed_in, 'they get in: ' . $how );
+			$this->assertNotSame( 'busy', $this->redirectState( $url ) );
+		}
+	}
+
+	/** @param mixed $actual */
+	private function assertWPError( $actual, string $message = '' ): void {
+		$this->assertInstanceOf( \WP_Error::class, $actual, $message );
 	}
 }
