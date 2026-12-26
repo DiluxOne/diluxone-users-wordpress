@@ -361,8 +361,13 @@ function diluxone_users_register_request(): void {
 		exit;
 	}
 
-	if ( ! diluxone_users_register_allowed() ) {
-		wp_safe_redirect( add_query_arg( 'diluxone-users', 'slow', $back ) );
+	// The site's hourly limit first, then this machine's count. A machine
+	// past its own count keeps its gentle "slow"; a site past its limit says
+	// it is busy, which is true for everybody.
+	$allowed = diluxone_users_new_accounts_allowed( 'form' );
+
+	if ( true !== $allowed ) {
+		wp_safe_redirect( add_query_arg( 'diluxone-users', 'capped_hourly' === $allowed->get_error_code() ? 'busy' : 'slow', $back ) );
 		exit;
 	}
 

@@ -34,6 +34,7 @@ class NewAccountCapTest extends IntegrationTestCase {
 
 		MockProvider::install();
 		diluxone_users_update_option( 'diluxone_users_sso_register', 1 );
+		diluxone_users_update_option( 'diluxone_users_login_register', 1 );
 	}
 
 	protected function tearDown(): void {
@@ -102,6 +103,93 @@ class NewAccountCapTest extends IntegrationTestCase {
 		return $url;
 	}
 
+	/** The registration form open, on a page of its own, asking for nothing but the address. */
+	private function open_the_form(): void {
+		$page = (int) wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => 'Register',
+				'post_content' => '[diluxone_users_register]',
+			)
+		);
+
+		diluxone_users_update_option( 'diluxone_users_register_page', $page );
+		diluxone_users_update_option( 'diluxone_users_register_form', 1 );
+		diluxone_users_update_option( 'diluxone_users_fields', array() );
+	}
+
+	/** Sends the registration form as this address, from this machine; returns the state it ended in. */
+	private function form( string $email, string $ip ): string {
+		$_SERVER['REMOTE_ADDR'] = $ip;
+
+		$this->postAs(
+			0,
+			array(
+				'diluxone_users_register_nonce' => wp_create_nonce( 'diluxone_users_register' ),
+				'diluxone_users_email'          => $email,
+			)
+		);
+
+		return $this->redirectState( $this->expectRedirect( 'diluxone_users_register_request' ) );
+	}
+
+	/**
+	 * Asks for a sign-in link as an address nobody has, from this machine,
+	 * and returns the link of the pending sign-up it mailed.
+	 *
+	 * @return array{diluxone_users_signup: string, diluxone_users_token: string}
+	 */
+	private function link_mailed( string $email, string $ip ): array {
+		$_SERVER['REMOTE_ADDR'] = $ip;
+		self::$mail             = array();
+
+		$this->postAs(
+			0,
+			array(
+				'diluxone_users_nonce' => wp_create_nonce( 'diluxone_users_login' ),
+				'diluxone_users_email' => $email,
+			)
+		);
+		$this->expectRedirect( 'diluxone_users_login_request' );
+
+		$this->assertSame( 1, preg_match( '/diluxone_users_signup=([a-z0-9]+)(?:&amp;|&#038;|&)diluxone_users_token=([A-Za-z0-9]+)/', (string) ( $this->lastMail()['message'] ?? '' ), $link ), 'the mail carries the sign-up link' );
+
+		return array(
+			'diluxone_users_signup' => $link[1],
+			'diluxone_users_token'  => $link[2],
+		);
+	}
+
+	/**
+	 * Opens a pending sign-up's link, signed out; returns where it went.
+	 *
+	 * @param array{diluxone_users_signup: string, diluxone_users_token: string} $link
+	 */
+	private function open_link( array $link ): string {
+		wp_set_current_user( 0 );
+
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_POST                     = array();
+		$_GET                      = $link;
+
+		$url = $this->expectRedirect( 'diluxone_users_signup_consume' );
+
+		wp_set_current_user( 0 );
+
+		return $url;
+	}
+
+	/** The hour of the count of new accounts is over, as if an hour had passed. */
+	private function an_hour_later(): void {
+		$count = get_site_transient( 'diluxone_users_new_accounts' );
+
+		$this->assertIsArray( $count, 'the new accounts are counted' );
+
+		$count['until'] = time() - 1;
+		set_site_transient( 'diluxone_users_new_accounts', $count, HOUR_IN_SECONDS );
+	}
+
 	/** The sign-in page, as it is drawn with this notice. */
 	private function sign_in_page( string $state ): string {
 		$_GET = array( 'diluxone-users' => $state );
@@ -159,6 +247,48 @@ class NewAccountCapTest extends IntegrationTestCase {
 			$this->assertSame( $known, $this->signed_in, 'they get in: ' . $how );
 			$this->assertNotSame( 'busy', $this->redirectState( $url ) );
 		}
+	}
+
+	/* ── C3: the hourly limit, through every door together ────────────── */
+
+	public function test_c3_with_the_hourly_limit_at_3_a_fourth_new_account_is_refused_through_every_door_until_the_hour_is_over(): void {
+		$this->open_the_form();
+		diluxone_users_update_option( 'diluxone_users_register_hourly_cap', 3 );
+		$this->assertSame( 3, diluxone_users_register_hourly_cap() );
+
+		// Three new accounts, from three addresses, through three doors.
+		$this->assertSame( 'registered', $this->form( $this->email( 'form' ), '198.51.100.1' ) );
+		$this->assertNotFalse( get_user_by( 'email', $this->email( 'form' ) ), 'the form makes the first' );
+
+		$link = $this->link_mailed( $this->email( 'link' ), '198.51.100.2' );
+		$this->open_link( $link );
+		$this->assertNotFalse( get_user_by( 'email', $this->email( 'link' ) ), 'the link makes the second' );
+
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.3';
+		$this->google( $this->email( 'google' ) );
+		$this->assertNotFalse( get_user_by( 'email', $this->email( 'google' ) ), 'Google makes the third' );
+
+		// The fourth, from a fourth address, through each door: none is made.
+		$this->assertSame( 'busy', $this->form( $this->email( 'fourth-form' ), '198.51.100.4' ) );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'fourth-form' ) ), 'not through the form' );
+
+		$fourth = $this->link_mailed( $this->email( 'fourth-link' ), '198.51.100.4' );
+		$url    = $this->open_link( $fourth );
+		$this->assertSame( 'busy', $this->redirectState( $url ) );
+		$this->assertStringStartsWith( diluxone_users_login_url(), $url, 'the link goes to the sign-in page' );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'fourth-link' ) ), 'not through the link' );
+
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.4';
+		$this->assertSame( 'busy', $this->redirectState( $this->google( $this->email( 'fourth-google' ) ) ) );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'fourth-google' ) ), 'not through Google' );
+
+		$this->assertStringContainsString( 'Too many new accounts right now. Try again later.', $this->sign_in_page( 'busy' ) );
+
+		// An hour later: the link refused before was not spent, and works.
+		$this->an_hour_later();
+
+		$this->open_link( $fourth );
+		$this->assertNotFalse( get_user_by( 'email', $this->email( 'fourth-link' ) ), 'an hour later a new one is created' );
 	}
 
 	/** @param mixed $actual */
