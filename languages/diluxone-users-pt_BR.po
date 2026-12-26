@@ -978,6 +978,9 @@ msgstr "República Centro-Africana"
 msgid "Chad"
 msgstr "Chade"
 
+msgid "Change it there"
+msgstr "Alterá-lo lá"
+
 msgid "Change it →"
 msgstr "Mudar →"
 
@@ -2057,6 +2060,9 @@ msgstr "Como “Entrar” aparece"
 msgid "How, when it is open"
 msgstr "Como, quando está aberto"
 
+msgid "However many addresses a script uses, it cannot create more accounts than this in an hour. Each address is also limited to a few new accounts an hour on its own. People who already have an account are never stopped by either."
+msgstr "Por mais endereços que um script use, ele não consegue criar mais contas do que isso em uma hora. Cada endereço também tem seu próprio limite de poucas contas novas por hora. Quem já tem uma conta nunca é barrado por nenhum dos dois."
+
 msgid "However you identify. Write anything you like, or leave it empty."
 msgstr "Como você se identifica. Escreva o que quiser, ou deixe vazio."
 
@@ -2396,6 +2402,9 @@ msgstr "Líbia"
 msgid "Liechtenstein"
 msgstr "Liechtenstein"
 
+msgid "Limits"
+msgstr "Limites"
+
 msgid "Lines"
 msgstr "Linhas"
 
@@ -2670,6 +2679,18 @@ msgstr "Nova Caledônia"
 
 msgid "New Zealand"
 msgstr "Nova Zelândia"
+
+msgid "New account stopped as a script"
+msgstr "Conta nova barrada como script"
+
+msgid "New account stopped by a limit"
+msgstr "Conta nova barrada por um limite"
+
+msgid "New accounts"
+msgstr "Contas novas"
+
+msgid "New accounts an hour, at most"
+msgstr "Contas novas por hora, no máximo"
 
 msgid "New accounts and new sites follow the policy on their own. What existed before it is added with this. Removals made by an administrator stay."
 msgstr "Contas e sites novos seguem a política sozinhos. O que existia antes é adicionado com isto. As remoções feitas por um administrador continuam valendo."
@@ -3163,6 +3184,9 @@ msgstr "Uma cor e um canto, e o plugin constrói o resto em volta disso. O paine
 
 msgid "One door for the whole network, and back to the site they came from afterwards. Unticked, every site keeps its own wp-login.php, as WordPress has it. A site on a domain of its own always keeps its own."
 msgstr "Uma só porta para toda a rede, e de volta ao site de onde vieram depois. Desmarcado, cada site mantém seu próprio wp-login.php, como o WordPress tem. Um site em um domínio próprio sempre mantém o seu."
+
+msgid "One limit for every site of the network, set in Network Admin."
+msgstr "Um único limite para todos os sites da rede, definido na Administração da rede."
 
 msgid "One line that scrolls sideways"
 msgstr "Uma linha só, que rola para o lado"
@@ -4039,11 +4063,17 @@ msgstr "Mostrado quando um dos campos que este site marca como obrigatórios vol
 msgid "Shown when somebody clicks a link that has run out of time or was already used once."
 msgstr "Mostrado quando alguém clica num link cujo tempo acabou ou que já foi usado uma vez."
 
+msgid "Shown when somebody new comes back from a social network or opens the link of a sign-up while a limit on new accounts is reached: the address has created several in the last hour, or the site has created as many as it takes in an hour. People who already have an account are not stopped by it."
+msgstr "Exibido quando alguém novo volta de uma rede social ou abre o link de um cadastro enquanto um limite de contas novas foi atingido: o endereço já criou várias na última hora, ou o site criou tantas quantas aceita em uma hora. Quem já tem uma conta não é barrado."
+
 msgid "Shown when somebody tries to register an address the site already knows. The way out — the link to the sign-in page — is added after whatever this says."
 msgstr "Mostrado quando alguém tenta cadastrar um endereço que o site já conhece. A saída — o link para a página de entrada — é acrescentada depois do que isto disser."
 
 msgid "Shown when the same machine has just asked for several accounts in a row. It is the throttle talking, and it says so gently: whoever reads it is far more often impatient than malicious."
 msgstr "Mostrado quando a mesma máquina acabou de pedir várias contas seguidas. É o freio falando, e fala com jeito: quem lê isto é muito mais vezes impaciente do que mal-intencionado."
+
+msgid "Shown when the site has created as many accounts as it takes in an hour, through every way of creating one together. The limit is on the Limits tab of this screen."
+msgstr "Exibido quando o site criou tantas contas quantas aceita em uma hora, somando todas as formas de criar uma. O limite fica na aba Limites desta tela."
 
 msgid "Shown when the six digits do not match, or matched a code that has since expired."
 msgstr "Mostrado quando os seis dígitos não batem, ou batiam com um código que já venceu."
@@ -5572,6 +5602,9 @@ msgstr "Três camadas, nesta ordem: a foto que a pessoa enviou, depois o Gravata
 msgid "Three things the plugin cannot guess. Each one disappears from this list once it is done."
 msgstr "Três coisas que o plugin não consegue adivinhar. Cada uma some desta lista assim que estiver feita."
 
+msgid "Through every way of creating one together: the registration form, the e-mail link and social sign-in. Past it, a new account waits until the hour is over, and the activity log says it happened. 0 is no limit."
+msgstr "Somando todas as formas de criar uma: o formulário de cadastro, o link por e-mail e o login social. Acima disso, uma conta nova espera a hora passar, e o registro de atividades anota. 0 é sem limite."
+
 msgid "Through the doors ticked below and no others, and what they get is the role underneath them."
 msgstr "Pelas portas marcadas abaixo e nenhuma outra, e o que recebem é a função que está embaixo delas."
 
@@ -5609,6 +5642,12 @@ msgstr "Tonga"
 
 msgid "Too many accounts, too fast"
 msgstr "Contas demais, rápido demais"
+
+msgid "Too many new accounts right now"
+msgstr "Contas novas demais neste momento"
+
+msgid "Too many new accounts right now. Try again later."
+msgstr "Contas novas demais neste momento. Tente de novo mais tarde."
 
 msgid "Too many wrong codes"
 msgstr "Códigos errados demais"
@@ -6659,6 +6698,9 @@ msgstr "Zâmbia"
 msgid "Zimbabwe"
 msgstr "Zimbábue"
 
+msgid "a limit on new accounts was reached"
+msgstr "um limite de contas novas foi atingido"
+
 msgid "a link sent to your email"
 msgstr "um link enviado para o seu e-mail"
 
@@ -6845,6 +6887,9 @@ msgstr "definido para toda a rede"
 msgid "social login"
 msgstr "login social"
 
+msgid "social sign-in"
+msgstr "login social"
+
 msgid "social sign-in is not one of the ways in"
 msgstr "o acesso com redes sociais não é uma das formas de entrar"
 
@@ -6909,6 +6954,12 @@ msgstr "o formulário ainda não tem página"
 msgid "the last e-mail this site sent did not go out"
 msgstr "o último e-mail que este site enviou não saiu"
 
+msgid "the limit an hour for one address"
+msgstr "o limite por hora de um endereço"
+
+msgid "the limit an hour for the whole site"
+msgstr "o limite por hora de todo o site"
+
 msgid "the link we email you"
 msgstr "o link que enviamos por e-mail"
 
@@ -6935,6 +6986,9 @@ msgstr "a rede não deu um endereço de e-mail válido"
 
 msgid "the provider handed over no access token"
 msgstr "o provedor não entregou nenhum token de acesso"
+
+msgid "the registration form"
+msgstr "o formulário de cadastro"
 
 msgid "the role new accounts get may not use social sign-in"
 msgstr "o papel que as contas novas recebem não pode usar o acesso com redes sociais"

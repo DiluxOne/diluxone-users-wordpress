@@ -978,6 +978,9 @@ msgstr ""
 msgid "Chad"
 msgstr ""
 
+msgid "Change it there"
+msgstr ""
+
 msgid "Change it →"
 msgstr ""
 
@@ -2050,6 +2053,9 @@ msgstr ""
 msgid "How, when it is open"
 msgstr ""
 
+msgid "However many addresses a script uses, it cannot create more accounts than this in an hour. Each address is also limited to a few new accounts an hour on its own. People who already have an account are never stopped by either."
+msgstr ""
+
 msgid "However you identify. Write anything you like, or leave it empty."
 msgstr ""
 
@@ -2389,6 +2395,9 @@ msgstr ""
 msgid "Liechtenstein"
 msgstr ""
 
+msgid "Limits"
+msgstr ""
+
 msgid "Lines"
 msgstr ""
 
@@ -2662,6 +2671,18 @@ msgid "New Caledonia"
 msgstr ""
 
 msgid "New Zealand"
+msgstr ""
+
+msgid "New account stopped as a script"
+msgstr ""
+
+msgid "New account stopped by a limit"
+msgstr ""
+
+msgid "New accounts"
+msgstr ""
+
+msgid "New accounts an hour, at most"
 msgstr ""
 
 msgid "New accounts and new sites follow the policy on their own. What existed before it is added with this. Removals made by an administrator stay."
@@ -3155,6 +3176,9 @@ msgid "One colour and one corner, and the plugin builds the rest around them. Th
 msgstr ""
 
 msgid "One door for the whole network, and back to the site they came from afterwards. Unticked, every site keeps its own wp-login.php, as WordPress has it. A site on a domain of its own always keeps its own."
+msgstr ""
+
+msgid "One limit for every site of the network, set in Network Admin."
 msgstr ""
 
 msgid "One line that scrolls sideways"
@@ -4032,10 +4056,16 @@ msgstr ""
 msgid "Shown when somebody clicks a link that has run out of time or was already used once."
 msgstr ""
 
+msgid "Shown when somebody new comes back from a social network or opens the link of a sign-up while a limit on new accounts is reached: the address has created several in the last hour, or the site has created as many as it takes in an hour. People who already have an account are not stopped by it."
+msgstr ""
+
 msgid "Shown when somebody tries to register an address the site already knows. The way out — the link to the sign-in page — is added after whatever this says."
 msgstr ""
 
 msgid "Shown when the same machine has just asked for several accounts in a row. It is the throttle talking, and it says so gently: whoever reads it is far more often impatient than malicious."
+msgstr ""
+
+msgid "Shown when the site has created as many accounts as it takes in an hour, through every way of creating one together. The limit is on the Limits tab of this screen."
 msgstr ""
 
 msgid "Shown when the six digits do not match, or matched a code that has since expired."
@@ -5545,6 +5575,9 @@ msgstr ""
 msgid "Three things the plugin cannot guess. Each one disappears from this list once it is done."
 msgstr ""
 
+msgid "Through every way of creating one together: the registration form, the e-mail link and social sign-in. Past it, a new account waits until the hour is over, and the activity log says it happened. 0 is no limit."
+msgstr ""
+
 msgid "Through the doors ticked below and no others, and what they get is the role underneath them."
 msgstr ""
 
@@ -5581,6 +5614,12 @@ msgid "Tonga"
 msgstr ""
 
 msgid "Too many accounts, too fast"
+msgstr ""
+
+msgid "Too many new accounts right now"
+msgstr ""
+
+msgid "Too many new accounts right now. Try again later."
 msgstr ""
 
 msgid "Too many wrong codes"
@@ -6607,6 +6646,9 @@ msgstr ""
 msgid "Zimbabwe"
 msgstr ""
 
+msgid "a limit on new accounts was reached"
+msgstr ""
+
 msgid "a link sent to your email"
 msgstr ""
 
@@ -6793,6 +6835,9 @@ msgstr ""
 msgid "social login"
 msgstr ""
 
+msgid "social sign-in"
+msgstr ""
+
 msgid "social sign-in is not one of the ways in"
 msgstr ""
 
@@ -6857,6 +6902,12 @@ msgstr ""
 msgid "the last e-mail this site sent did not go out"
 msgstr ""
 
+msgid "the limit an hour for one address"
+msgstr ""
+
+msgid "the limit an hour for the whole site"
+msgstr ""
+
 msgid "the link we email you"
 msgstr ""
 
@@ -6882,6 +6933,9 @@ msgid "the provider gave no valid e-mail address"
 msgstr ""
 
 msgid "the provider handed over no access token"
+msgstr ""
+
+msgid "the registration form"
 msgstr ""
 
 msgid "the role new accounts get may not use social sign-in"

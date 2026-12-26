@@ -18,6 +18,8 @@ Whichever way the person gets in (e-mail link, password, social account, second 
 
 Social sign-in works on the main site only: register one redirect address per network in the providers' consoles. Whether new accounts may be created at all is the network's **Allow new registrations**.
 
+How many new accounts the network takes in an hour, through every door together (the registration form, the e-mail link and social sign-in), is one limit for the network: **Network Admin → DiluxOne Users+ → Registration → Limits**, 200 by default, 0 for no limit. The main site's **Registration** screen shows it on its own **Limits** tab without a way to change it. Each address is also limited to six new accounts an hour, counted for the whole network. People who already have an account are never stopped by either, and a limit reached is one row of the activity log per door, limit and hour.
+
 ## Membership
 
 Which sites an account is a member of is one decision for the network, on **Network Admin → DiluxOne Users+ → Membership**, and nothing is added until it is confirmed there (Network Admin says so; until then WordPress's own memberships stand).
