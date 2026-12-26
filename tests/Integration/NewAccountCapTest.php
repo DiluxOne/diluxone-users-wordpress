@@ -364,6 +364,34 @@ class NewAccountCapTest extends IntegrationTestCase {
 		$this->assertStringContainsString( esc_url( network_admin_url( 'admin.php' ) ), $html, 'with the way to where it is set' );
 	}
 
+	/* ── C6: a flood is one row of the activity log ──────────────────── */
+
+	public function test_c6_twenty_new_accounts_stopped_in_an_hour_through_the_form_are_one_register_capped_row(): void {
+		$this->open_the_form();
+		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'access' ) );
+		diluxone_users_update_option( 'diluxone_users_register_hourly_cap', 1 );
+
+		$this->assertSame( 'registered', $this->form( $this->email( 'first' ), '192.0.2.1' ) );
+
+		for ( $i = 1; $i <= 20; $i++ ) {
+			$this->assertSame( 'busy', $this->form( $this->email( 'stopped-' . $i ), '192.0.2.' . ( $i + 1 ) ), 'stopped ' . $i );
+		}
+
+		$rows = (array) diluxone_users_log_search( array( 'event' => 'register_capped' ), 1, 50 )['rows'];
+
+		$this->assertCount( 1, $rows, 'one row for the twenty' );
+
+		$row = (array) $rows[0];
+
+		$this->assertSame( 'form', ( (array) $row['detail'] )['door'] ?? null );
+		$this->assertSame( 'hourly', ( (array) $row['detail'] )['limit'] ?? null );
+		$this->assertSame( 0, (int) $row['user_id'] );
+
+		// As the Activity tab says it.
+		$this->assertSame( 'New account stopped by a limit', diluxone_users_log_label( 'register_capped' ) );
+		$this->assertSame( 'the registration form · the limit an hour for the whole site', diluxone_users_log_says( $row ) );
+	}
+
 	/** @param mixed $actual */
 	private function assertWPError( $actual, string $message = '' ): void {
 		$this->assertInstanceOf( \WP_Error::class, $actual, $message );

@@ -422,6 +422,27 @@ function diluxone_users_log_sso_refused( string $provider, string $reason ): str
 }
 
 /**
+ * What a new account stopped says: the door it came to, and which limit.
+ *
+ * @param string $door  'form', 'link' or 'social', as the row keeps it.
+ * @param string $limit 'hourly', 'address' or ''.
+ */
+function diluxone_users_log_new_account_stopped( string $door, string $limit ): string {
+	$doors = array(
+		'form'   => __( 'the registration form', 'diluxone-users' ),
+		'link'   => __( 'the e-mail link', 'diluxone-users' ),
+		'social' => __( 'social sign-in', 'diluxone-users' ),
+	);
+
+	$limits = array(
+		'hourly'  => __( 'the limit an hour for the whole site', 'diluxone-users' ),
+		'address' => __( 'the limit an hour for one address', 'diluxone-users' ),
+	);
+
+	return trim( (string) ( $doors[ $door ] ?? $door ) . ' · ' . (string) ( $limits[ $limit ] ?? $limit ), ' ·' );
+}
+
+/**
  * The site a sign-in on the hub came from, or 0.
  *
  * @param array<string, mixed> $row One row as diluxone_users_log_search() returns it.
@@ -466,6 +487,10 @@ function diluxone_users_log_says( array $row, bool $network = false ): string {
 
 		case 'sign_in_failed':
 			return (string) ( $detail['tried'] ?? '' );
+
+		case 'register_capped':
+		case 'register_trapped':
+			return diluxone_users_log_new_account_stopped( (string) ( $detail['door'] ?? '' ), (string) ( $detail['limit'] ?? '' ) );
 
 		case 'sso_failed':
 			return diluxone_users_log_sso_refused( (string) ( $detail['provider'] ?? '' ), (string) ( $detail['reason'] ?? '' ) );
