@@ -43,6 +43,11 @@ class NewAccountCapTest extends IntegrationTestCase {
 	}
 
 	protected function tearDown(): void {
+		// The suite's database is the network end-to-end suite's too, which
+		// runs after it and sets no limit of its own: a limit of 1 left here
+		// would refuse its second new account.
+		diluxone_users_delete_option( 'diluxone_users_register_hourly_cap' );
+
 		MockProvider::remove();
 		$this->cover_settings_reset();
 
@@ -371,13 +376,21 @@ class NewAccountCapTest extends IntegrationTestCase {
 		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'access' ) );
 		diluxone_users_update_option( 'diluxone_users_register_hourly_cap', 1 );
 
+		// The table is shared with whatever ran before: only this test's rows count.
+		$before = array_map( static fn( $row ): int => (int) ( (array) $row )['id'], (array) diluxone_users_log_search( array( 'event' => 'register_capped' ), 1, 500 )['rows'] );
+
 		$this->assertSame( 'registered', $this->form( $this->email( 'first' ), '192.0.2.1' ) );
 
 		for ( $i = 1; $i <= 20; $i++ ) {
 			$this->assertSame( 'busy', $this->form( $this->email( 'stopped-' . $i ), '192.0.2.' . ( $i + 1 ) ), 'stopped ' . $i );
 		}
 
-		$rows = (array) diluxone_users_log_search( array( 'event' => 'register_capped' ), 1, 50 )['rows'];
+		$rows = array_values(
+			array_filter(
+				(array) diluxone_users_log_search( array( 'event' => 'register_capped' ), 1, 500 )['rows'],
+				static fn( $row ): bool => ! in_array( (int) ( (array) $row )['id'], $before, true )
+			)
+		);
 
 		$this->assertCount( 1, $rows, 'one row for the twenty' );
 
