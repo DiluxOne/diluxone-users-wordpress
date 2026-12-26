@@ -301,13 +301,13 @@ test.describe('Registration › Messages', () => {
 		await options.set({ diluxone_users_login_messages: [] });
 	});
 
-	test('it holds the seven registration messages and no other, and a rewrite is saved', async ({ page, site }) => {
+	test('it holds the eight registration messages and no other, and a rewrite is saved', async ({ page, site }) => {
 		await page.goto(registerTab('messages'));
 
 		const boxes = page.locator('textarea[name^="diluxone_users_message["]');
 		const names = await boxes.evaluateAll((areas) => areas.map((area) => (area as HTMLTextAreaElement).name));
 
-		expect(names).toHaveLength(7);
+		expect(names).toHaveLength(8);
 		expect(names.every((name) => name.startsWith('diluxone_users_message[register_')), names.join(', ')).toBe(true);
 
 		const box = page.locator('details[data-diluxone-users-rewritable="register_closed"]');

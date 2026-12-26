@@ -529,6 +529,10 @@ function diluxone_users_create_account( string $email ): int {
 		return 0;
 	}
 
+	// Counted against the hour once it exists, whichever door it came
+	// through: every one of them creates it here.
+	diluxone_users_new_accounts_charge();
+
 	diluxone_users_join_site( (int) $id );
 
 	return (int) $id;

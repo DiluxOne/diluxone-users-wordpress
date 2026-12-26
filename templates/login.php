@@ -147,6 +147,7 @@ defined( 'ABSPATH' ) || exit;
 			'expired' => 'login_expired',
 			'email'   => 'login_email',
 			'social'  => 'login_social',
+			'busy'    => 'login_busy',
 			'error'   => 'login_error',
 			'confirm' => 'login_confirm',
 			'closed'  => 'login_closed',

@@ -67,6 +67,9 @@ function diluxone_users_option_scopes(): array {
 		// See includes/membership.php.
 		'diluxone_users_membership_queue'      => 'network',
 		'diluxone_users_log_levels'            => 'network',
+		// The ceiling on new accounts an hour: the accounts are the
+		// network's, so the count and its limit are too.
+		'diluxone_users_register_hourly_cap'   => 'network',
 		'diluxone_users_session_long_days'     => 'network',
 		'diluxone_users_session_short_days'    => 'network',
 		'diluxone_users_sessions_show'         => 'network',

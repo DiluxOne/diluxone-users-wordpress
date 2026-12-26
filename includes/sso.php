@@ -728,7 +728,7 @@ function diluxone_users_sso_pending_wanted( string $id, array $identity ): bool 
  *
  * @param array<string, mixed> $identity
  * @param string|null          $why      Set to why, when it returns 0: role, no_email, link_off,
- *                                       email_unverified, register_off, register_role or create_failed.
+ *                                       email_unverified, register_off, register_role, busy or create_failed.
  */
 function diluxone_users_sso_user( string $id, array $identity, ?string &$why = null ): int {
 	$meta     = 'diluxone_users_sso_' . $id;
@@ -753,6 +753,16 @@ function diluxone_users_sso_user( string $id, array $identity, ?string &$why = n
 	// Its own switch decides, not the e-mail link's: a site can create
 	// accounts from social sign-in and not from a typed address.
 	if ( $user_id < 0 ) {
+		// Counted like any other new account: per machine, and against the
+		// site's hourly limit. An address proved by mail was already counted
+		// per machine when the mail went (diluxone_users_sso_pending_start()),
+		// so only the hourly limit is asked there.
+		if ( true !== diluxone_users_new_accounts_allowed( 'social', true !== ( $identity['proved'] ?? null ) ) ) {
+			$why = 'busy';
+
+			return 0;
+		}
+
 		$user_id = diluxone_users_create_account( (string) $identity['email'] );
 
 		if ( $user_id <= 0 ) {
@@ -1136,7 +1146,7 @@ function diluxone_users_sso_handle( $wp = null ): void {
 
 	if ( $user_id <= 0 ) {
 		diluxone_users_sso_log_refused( $id, $why ?? 'account' );
-		diluxone_users_sso_fail();
+		diluxone_users_sso_fail( 'busy' === $why ? 'busy' : 'social' );
 	}
 
 		/** See the filter of the same name in includes/login.php. */
@@ -1194,9 +1204,12 @@ function diluxone_users_sso_log_refused( string $id, string $reason ): void {
  *
  * In a popup trip the redirect is caught on its way out, and the page that
  * opened the popup is the one sent there (diluxone_users_sso_popup_finish()).
+ *
+ * @param string $code The notice: `social`, or `busy` when a limit on new
+ *                     accounts refused the account.
  */
-function diluxone_users_sso_fail(): void {
-	wp_safe_redirect( add_query_arg( 'diluxone-users', 'social', diluxone_users_login_url() ) );
+function diluxone_users_sso_fail( string $code = 'social' ): void {
+	wp_safe_redirect( add_query_arg( 'diluxone-users', 'busy' === $code ? 'busy' : 'social', diluxone_users_login_url() ) );
 	exit;
 }
 
