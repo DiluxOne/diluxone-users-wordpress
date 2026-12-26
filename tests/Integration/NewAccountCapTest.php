@@ -291,6 +291,23 @@ class NewAccountCapTest extends IntegrationTestCase {
 		$this->assertNotFalse( get_user_by( 'email', $this->email( 'fourth-link' ) ), 'an hour later a new one is created' );
 	}
 
+	/* ── C4: 0 is no limit ─────────────────────────────────────────── */
+
+	public function test_c4_with_the_hourly_limit_at_0_more_than_200_new_accounts_in_an_hour_are_all_created(): void {
+		$this->open_the_form();
+		diluxone_users_update_option( 'diluxone_users_register_hourly_cap', 0 );
+		$this->assertSame( 0, diluxone_users_register_hourly_cap() );
+
+		for ( $i = 1; $i <= 201; $i++ ) {
+			$email = $this->email( 'many-' . $i );
+
+			$this->assertSame( 'registered', $this->form( $email, '10.' . intdiv( $i, 250 ) . '.' . ( $i % 250 ) . '.1' ), 'account ' . $i );
+		}
+
+		$this->assertNotFalse( get_user_by( 'email', $this->email( 'many-201' ) ), 'the 201st is created' );
+		$this->assertTrue( diluxone_users_new_accounts_allowed( 'form', false ), 'and the next one would be too' );
+	}
+
 	/** @param mixed $actual */
 	private function assertWPError( $actual, string $message = '' ): void {
 		$this->assertInstanceOf( \WP_Error::class, $actual, $message );
