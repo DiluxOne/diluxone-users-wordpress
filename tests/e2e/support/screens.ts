@@ -18,7 +18,7 @@ import { adminUrl } from './ui';
  */
 export const SCREENS: Record<string, string[]> = {
 	'diluxone-users': ['usage', 'doors', 'asked'],
-	'diluxone-users-register': ['summary', 'who', 'messages'],
+	'diluxone-users-register': ['summary', 'who', 'limits', 'messages'],
 	'diluxone-users-login': ['summary', 'page', 'ways', 'arrangement', 'messages'],
 	'diluxone-users-security': ['summary', '2fa', 'sessions', 'proxy'],
 	'diluxone-users-social': ['summary', 'providers', 'general'],
@@ -41,6 +41,7 @@ export const SCREENS: Record<string, string[]> = {
  */
 export const NETWORK_SCREENS: Record<string, string[]> = {
 	'diluxone-users': ['network', 'hub', 'previews', 'uninstall'],
+	'diluxone-users-register': ['limits'],
 	'diluxone-users-membership': ['policy'],
 	'diluxone-users-security': ['summary', '2fa', 'sessions', 'proxy'],
 	'diluxone-users-social': ['summary', 'providers', 'general'],

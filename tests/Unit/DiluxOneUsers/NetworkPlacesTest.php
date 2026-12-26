@@ -50,7 +50,8 @@ class NetworkPlacesTest extends TestCase {
 			$this->assertSame( 'hub', diluxone_users_panel_scope( $screen ), $screen );
 			$this->assertTrue( diluxone_users_screen_here( $screen, 'hub' ), $screen );
 			$this->assertFalse( diluxone_users_screen_here( $screen, 'site' ), $screen );
-			$this->assertFalse( diluxone_users_screen_here( $screen, 'network' ), $screen );
+			// Registration holds one setting of the network's, its Limits tab.
+			$this->assertSame( 'diluxone-users-register' === $screen, diluxone_users_screen_here( $screen, 'network' ), $screen );
 		}
 	}
 
@@ -68,7 +69,12 @@ class NetworkPlacesTest extends TestCase {
 		$this->assertTrue( diluxone_users_screen_here( 'diluxone-users-register', 'hub' ) );
 		$this->assertTrue( diluxone_users_screen_here( 'diluxone-users-register', 'single' ) );
 		$this->assertFalse( diluxone_users_screen_here( 'diluxone-users-register', 'site' ) );
-		$this->assertFalse( diluxone_users_screen_here( 'diluxone-users-register', 'network' ) );
+
+		// Except the limit on new accounts, which is the network's: saved in
+		// Network Admin, and shown on the hub by a tab that saves nothing.
+		$this->assertSame( 'network', diluxone_users_panel_scope( 'diluxone-users-register', 'limits' ) );
+		$this->assertSame( 'hub', diluxone_users_panel_scope( 'diluxone-users-register', 'limits-hub' ) );
+		$this->assertTrue( diluxone_users_screen_here( 'diluxone-users-register', 'network' ) );
 
 		$slugs = array_keys( diluxone_users_screens() );
 		$at    = array_search( 'diluxone-users-register', $slugs, true );

@@ -96,6 +96,12 @@ function diluxone_users_panel_scopes(): array {
 			'network-activity' => 'network',
 			'logging'          => 'network',
 		),
+		// The limit on new accounts is the network's, saved in Network
+		// Admin; the hub has its own tab that shows it and saves nothing.
+		'diluxone-users-register' => array(
+			'limits'     => 'network',
+			'limits-hub' => 'hub',
+		),
 	);
 }
 

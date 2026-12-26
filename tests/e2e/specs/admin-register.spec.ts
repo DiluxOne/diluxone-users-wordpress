@@ -32,7 +32,7 @@ test.describe('Registration in the menu', () => {
 
 		await entries.nth(at).click();
 		await expect(page.locator('.wrap.diluxone-users-admin h1')).toContainText('Registration');
-		await expect(page.locator('.nav-tab-wrapper a.nav-tab')).toHaveText(['Summary', 'Who can register', 'Messages']);
+		await expect(page.locator('.nav-tab-wrapper a.nav-tab')).toHaveText(['Summary', 'Who can register', 'Limits', 'Messages']);
 	});
 
 	test('the old address of Access’s Registration tab lands on the Registration screen', async ({ page }) => {
@@ -292,6 +292,27 @@ test.describe('Registration › Who can register', () => {
 
 		expect(Number((await site.getOptions(['diluxone_users_register_form'])).diluxone_users_register_form), 'nothing was saved by the blocked press').toBe(0);
 		await expect(adminError(page)).toHaveCount(0);
+	});
+});
+
+test.describe('Registration › Limits', () => {
+	test('the hourly limit on new accounts is saved, stored and drawn back', async ({ page, site, options }) => {
+		await options.keep(['diluxone_users_register_hourly_cap']);
+
+		await page.goto(registerTab('limits'));
+
+		const field = page.locator('input[name="diluxone_users_register_hourly_cap"]');
+
+		await expect(field, '200 until somebody says otherwise').toHaveValue('200');
+		await expect(field).toBeEnabled();
+
+		await field.fill('50');
+		await savePanel(page);
+
+		await expect(page, 'the save came back to the same tab').toHaveURL(/page=diluxone-users-register&tab=limits/);
+		await page.goto(registerTab('limits'));
+		await expect(field).toHaveValue('50');
+		expect((await storedNumbers(site, ['diluxone_users_register_hourly_cap'])).diluxone_users_register_hourly_cap).toBe(50);
 	});
 });
 

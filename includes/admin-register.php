@@ -56,8 +56,94 @@ function diluxone_users_register_panels(): void {
 			'save'     => 'diluxone_users_screen_register_save',
 		)
 	);
+
+	// The limit on new accounts is the network's, on a network: saved in
+	// Network Admin (diluxone_users_panel_scopes()), and shown on the hub,
+	// where the rest of registering is, without a way to change it.
+	diluxone_users_register_panel(
+		'diluxone-users-register',
+		'limits',
+		array(
+			'label'    => __( 'Limits', 'diluxone-users' ),
+			'position' => 20,
+			'render'   => 'diluxone_users_screen_register_limits',
+			'save'     => 'diluxone_users_register_limits_save',
+		)
+	);
+
+	if ( diluxone_users_scoped_storage_active() ) {
+		diluxone_users_register_panel(
+			'diluxone-users-register',
+			'limits-hub',
+			array(
+				'label'    => __( 'Limits', 'diluxone-users' ),
+				'position' => 20,
+				'render'   => 'diluxone_users_screen_register_limits',
+				'form'     => false,
+			)
+		);
+	}
 }
 add_action( 'diluxone_users_register_panels', 'diluxone_users_register_panels' );
+
+/**
+ * Saves the limit on new accounts an hour.
+ *
+ * Through diluxone_users_save_options(), which writes it only where it may be
+ * written: on a network, in Network Admin, and never from the hub.
+ */
+function diluxone_users_register_limits_save(): void {
+	check_admin_referer( 'diluxone_users_panel_diluxone-users-register', 'diluxone_users_panel_nonce' );
+	diluxone_users_panel_allowed();
+
+	if ( ! isset( $_POST['diluxone_users_register_hourly_cap'] ) || ! is_scalar( $_POST['diluxone_users_register_hourly_cap'] ) ) {
+		return;
+	}
+
+	diluxone_users_save_options(
+		array(
+			'diluxone_users_register_hourly_cap' => absint( wp_unslash( $_POST['diluxone_users_register_hourly_cap'] ) ),
+		)
+	);
+}
+
+/**
+ * The limit on new accounts an hour: a number to change, or, on the hub, the
+ * network's number and the way to where it is changed.
+ */
+function diluxone_users_screen_register_limits(): void {
+	$here = diluxone_users_option_editable_here( 'diluxone_users_register_hourly_cap' );
+
+	diluxone_users_intro(
+		__( 'However many addresses a script uses, it cannot create more accounts than this in an hour. Each address is also limited to a few new accounts an hour on its own. People who already have an account are never stopped by either.', 'diluxone-users' )
+	);
+
+	diluxone_users_ui_section( __( 'New accounts', 'diluxone-users' ) );
+
+	diluxone_users_ui_number(
+		array(
+			'label'    => __( 'New accounts an hour, at most', 'diluxone-users' ),
+			'name'     => 'diluxone_users_register_hourly_cap',
+			'value'    => (string) diluxone_users_register_hourly_cap(),
+			'min'      => 0,
+			'disabled' => ! $here,
+			'help'     => __( 'Through every way of creating one together: the registration form, the e-mail link and social sign-in. Past it, a new account waits until the hour is over, and the activity log says it happened. 0 is no limit.', 'diluxone-users' ),
+		)
+	);
+
+	if ( ! $here ) {
+		$url = diluxone_users_admin_url( 'diluxone-users-register', array( 'tab' => 'limits' ) );
+
+		echo '<p class="description">';
+		echo esc_html__( 'One limit for every site of the network, set in Network Admin.', 'diluxone-users' );
+
+		if ( diluxone_users_admin_can_open( 'network' ) ) {
+			printf( ' <a href="%1$s">%2$s</a>', esc_url( $url ), esc_html__( 'Change it there', 'diluxone-users' ) );
+		}
+
+		echo '</p>';
+	}
+}
 
 /**
  * The old address of the tab this screen was, sent here.

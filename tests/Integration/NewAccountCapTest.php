@@ -14,9 +14,14 @@
 
 namespace Tests\Integration;
 
+use Tests\Integration\Support\CoverSettingsSupport;
+use Tests\Integration\Support\MarkupAssertions;
 use Tests\Integration\Support\MockProvider;
 
 class NewAccountCapTest extends IntegrationTestCase {
+
+	use CoverSettingsSupport;
+	use MarkupAssertions;
 
 	/** Every address and identity of this run is its own. */
 	private string $run = '';
@@ -39,6 +44,7 @@ class NewAccountCapTest extends IntegrationTestCase {
 
 	protected function tearDown(): void {
 		MockProvider::remove();
+		$this->cover_settings_reset();
 
 		parent::tearDown();
 	}
@@ -306,6 +312,56 @@ class NewAccountCapTest extends IntegrationTestCase {
 
 		$this->assertNotFalse( get_user_by( 'email', $this->email( 'many-201' ) ), 'the 201st is created' );
 		$this->assertTrue( diluxone_users_new_accounts_allowed( 'form', false ), 'and the next one would be too' );
+	}
+
+	/* ── C5: the setting, on the Registration screen ─────────────────── */
+
+	/** The Registration screen's tab, as it is drawn from here. */
+	private function limits_tab( string $tab ): string {
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_POST                     = array();
+		$_GET                      = array(
+			'page' => 'diluxone-users-register',
+			'tab'  => $tab,
+		);
+
+		return $this->draw( 'diluxone_users_screen_registration' );
+	}
+
+	public function test_c5_the_hourly_limit_is_saved_on_the_registration_screen_and_on_a_network_only_in_network_admin(): void {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+		$this->the_admin();
+		do_action( 'diluxone_users_register_panels' );
+		$this->where_the_network_is_set();
+
+		$this->assertSame( 200, diluxone_users_register_hourly_cap(), '200 until somebody says otherwise' );
+
+		$this->send_panel( 'diluxone-users-register', array( 'diluxone_users_register_hourly_cap' => '50' ) );
+		$this->ended( 'diluxone_users_register_limits_save' );
+
+		$this->assertSame( 50, diluxone_users_register_hourly_cap() );
+		$this->assertSame( 50, (int) ( is_multisite() ? get_site_option( 'diluxone_users_register_hourly_cap' ) : get_option( 'diluxone_users_register_hourly_cap' ) ), 'stored where the setting lives' );
+
+		$html = $this->limits_tab( 'limits' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_register_hourly_cap', 'value' => '50' ) );
+		$this->assertNoElement( $html, 'input', array( 'name' => 'diluxone_users_register_hourly_cap', 'disabled' => true ) );
+
+		if ( ! is_multisite() ) {
+			return;
+		}
+
+		// On the hub: shown, not changed.
+		unset( $GLOBALS['current_screen'] );
+		$this->assertSame( 'hub', diluxone_users_admin_context() );
+
+		$this->send_panel( 'diluxone-users-register', array( 'diluxone_users_register_hourly_cap' => '75' ) );
+		$this->ended( 'diluxone_users_register_limits_save' );
+		$this->assertSame( 50, diluxone_users_register_hourly_cap(), 'the hub saves nothing' );
+
+		$html = $this->limits_tab( 'limits-hub' );
+		$this->assertHasElement( $html, 'input', array( 'name' => 'diluxone_users_register_hourly_cap', 'value' => '50', 'disabled' => true ) );
+		$this->assertStringContainsString( esc_url( network_admin_url( 'admin.php' ) ), $html, 'with the way to where it is set' );
 	}
 
 	/** @param mixed $actual */

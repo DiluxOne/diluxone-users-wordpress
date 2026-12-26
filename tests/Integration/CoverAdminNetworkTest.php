@@ -147,7 +147,7 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 		$this->assertSame( 'diluxone-users-login', $slugs[ $at + 1 ] ?? '', 'right above Access' );
 
 		do_action( 'diluxone_users_register_panels' );
-		$this->assertSame( array( 'summary', 'who', 'messages' ), array_keys( diluxone_users_panels( 'diluxone-users-register' ) ), 'every tab drawn on the hub' );
+		$this->assertSame( array( 'summary', 'who', 'limits-hub', 'messages' ), array_keys( diluxone_users_panels( 'diluxone-users-register' ) ), 'every tab drawn on the hub' );
 	}
 
 	public function test_c6_network_admin_and_another_site_have_neither_and_send_to_the_hub(): void {
@@ -159,7 +159,11 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 		diluxone_users_network_menu();
 		$slugs = array_column( $GLOBALS['submenu'][ DILUXONE_USERS_MENU ] ?? array(), 2 );
 
-		$this->assertNotContains( 'diluxone-users-register', $slugs, 'the hub’s, like Access' );
+		// Registration is the hub's, like Access, except its limit on new
+		// accounts, which is the network's: Network Admin has that tab alone.
+		$this->assertContains( 'diluxone-users-register', $slugs, 'for its Limits tab' );
+		do_action( 'diluxone_users_register_panels' );
+		$this->assertSame( array( 'limits' ), array_keys( diluxone_users_panels( 'diluxone-users-register' ) ), 'and nothing else of it' );
 		$this->assertNotContains( 'diluxone-users-login', $slugs );
 		$this->assertStringStartsWith( get_admin_url( diluxone_users_hub_site_id(), 'admin.php' ), diluxone_users_admin_url( 'diluxone-users-register' ), 'a link to it from here goes to the hub' );
 
