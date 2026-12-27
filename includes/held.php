@@ -410,10 +410,11 @@ function diluxone_users_held_log( string $event, int $user_id, array $row ): voi
 /**
  * Resumes a held account: creates it and ends it the way its door would.
  *
- * In the browser it was held in, the session opens through
- * diluxone_users_complete_login(), which ends the request with a redirect.
- * Anywhere else, or with no browser at all, no session opens: the way in is
- * mailed to the address, and the account's id is returned.
+ * For the link and social doors, in the browser it was held in, the session
+ * opens through diluxone_users_complete_login(), which ends the request with a
+ * redirect. Anywhere else, with no browser at all, or for the form door in
+ * any browser (its address was typed, never proved), no session opens: the
+ * way in is mailed to the address, and the account's id is returned.
  *
  * The limits are asked again: the site's hourly limit always, the count per
  * machine unless whoever resumes may manage the plugin's settings. Refused by
@@ -488,7 +489,10 @@ function diluxone_users_held_resume( string $handle ) {
 
 	diluxone_users_held_log( 'account_held_resumed', $user_id, $row );
 
-	if ( diluxone_users_held_same_browser( $row ) ) {
+	// The form's address was typed, never proved: like the ordinary form, it
+	// only mails the way in, in any browser. The link and social doors had
+	// the address proved or vouched for, and end as they would have.
+	if ( 'form' !== $door && diluxone_users_held_same_browser( $row ) ) {
 		diluxone_users_held_forget();
 
 		$return = diluxone_users_hub_on() ? diluxone_users_safe_return( (string) $row['return_to'] ) : '';

@@ -433,6 +433,30 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( $user_id, get_user_by( 'email', $this->email( 'form' ) )->ID );
 	}
 
+	public function test_a_held_form_registration_resumed_in_the_holding_browser_opens_no_session_and_mails_the_way_in(): void {
+		$this->hold_there();
+		$email   = $this->email( 'typed' );
+		$handle  = $this->handle( $this->form( $email ) );
+		$browser = $this->browser();
+
+		// The add-on resumes it in the very browser that typed the address:
+		// nobody proved it, so it ends as the ordinary form does.
+		$this->answer = null;
+		self::$mail   = array();
+		wp_set_current_user( 0 );
+		$_GET    = array( 'diluxone_users_signup' => $handle );
+		$_COOKIE = $browser;
+
+		$user_id = diluxone_users_held_resume( $handle );
+
+		$this->assertIsInt( $user_id, 'no redirect: the id comes back' );
+		$this->assertSame( $user_id, get_user_by( 'email', $email )->ID, 'the account is created' );
+		$this->assertSame( 0, get_current_user_id(), 'no session for a typed address' );
+		$this->assertCount( 1, self::$mail, 'one mail' );
+		$this->assertSame( $email, $this->lastMail()['to'], 'to the address' );
+		$this->assertStringContainsString( 'diluxone_users_login=' . $user_id, (string) $this->lastMail()['message'], 'with the way in' );
+	}
+
 	public function test_c16_what_the_filter_answers_is_kept_between_a_second_and_thirty_days(): void {
 		$answer = null;
 

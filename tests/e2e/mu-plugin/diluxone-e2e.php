@@ -1674,8 +1674,9 @@ add_action( 'plugins_loaded', 'diluxone_e2e_hold_switch' );
 /**
  * The add-on's page that resumes a hold: `?diluxone_e2e_resume=<handle>`.
  *
- * In the browser it was held in, diluxone_users_held_resume() opens the
- * session and redirects; anywhere else it answers JSON with what it returned:
+ * In the browser it was held in (the link and social doors),
+ * diluxone_users_held_resume() opens the session and redirects; anywhere
+ * else, and for the form door, it answers JSON with what it returned:
  * the account's id, or the error's code.
  */
 function diluxone_e2e_resume_page(): void {

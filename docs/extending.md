@@ -372,12 +372,15 @@ $result = diluxone_users_held_resume( $handle ); // or diluxone_users_held_refus
 `diluxone_users_held_resume( string $handle ): int|WP_Error` creates the
 account through `diluxone_users_create_account()` and ends it the way its door
 would: the form's answers are saved and `diluxone_users_registered` fires, a
-social identity is linked (`diluxone_users_sso_link_new()`). In the browser the
-account was held in, the one holding the `diluxone_users_held` cookie (an
-HttpOnly random secret, kept as long as the hold), the session opens through
+social identity is linked (`diluxone_users_sso_link_new()`). For the e-mail
+link and social sign-in, in the browser the account was held in, the one
+holding the `diluxone_users_held` cookie (an HttpOnly random secret, kept as
+long as the hold), the session opens through
 `diluxone_users_complete_login()`, so the second step and the missing fields
-still apply, and the request ends with its redirect. Anywhere else, or from
-code with no browser, no session opens: the way in is mailed to the address
+still apply, and the request ends with its redirect. Anywhere else, from code
+with no browser, or for the registration form in any browser (its address was
+typed, never proved, and the ordinary form never opens a session either), no
+session opens: the way in is mailed to the address
 (the sign-in link, or WordPress's mail to choose a password on a password-only
 site) and the account's id is returned. Before it creates anything it asks the
 limits again: the hourly limit always (`capped_hourly`), the count per machine
