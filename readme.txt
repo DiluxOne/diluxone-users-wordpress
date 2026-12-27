@@ -126,9 +126,17 @@ the **IP address** and the browser's user-agent; for a refused sign-in, the
 name typed; for a changed account, the old and new e-mail or public name.
 Rows are kept 90 days unless you choose otherwise.
 
+In a second table, `{prefix}diluxone_users_held`, only while an add-on holds a
+new account before it is created: the e-mail address, which way it came in
+(and the social network), what the registration form answered, the site, and
+when it expires (30 minutes unless the add-on says otherwise, 30 days at most).
+Each row is deleted a day after it expires.
+
 Cookies: short-lived ones while somebody signs in, links a social account,
-chooses a new password or confirms a request; on a network, one that holds the
-page to go back to for twenty minutes; and one for the way in used last.
+chooses a new password or confirms a request; while an add-on holds their new
+account, one that holds a random secret for as long as the hold lasts; on a
+network, one that holds the page to go back to for twenty minutes; and one for
+the way in used last.
 
 The plugin itself sends nothing anywhere: no telemetry, no licence check.
 
