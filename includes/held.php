@@ -188,7 +188,12 @@ function diluxone_users_held_sweep(): int {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
 	return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE expires < %d', diluxone_users_held_table(), time() - DAY_IN_SECONDS ) );
 }
-add_action( DILUXONE_USERS_HELD_SWEEP, 'diluxone_users_held_sweep' );
+
+/** The hourly event: the sweep, whose count nobody reads. */
+function diluxone_users_held_sweep_run(): void {
+	diluxone_users_held_sweep();
+}
+add_action( DILUXONE_USERS_HELD_SWEEP, 'diluxone_users_held_sweep_run' );
 
 /**
  * How long a hold lasts, in seconds: 30 minutes, or what an add-on says,
