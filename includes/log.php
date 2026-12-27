@@ -374,6 +374,7 @@ function diluxone_users_log_unschedule( $network_wide = false ): void {
  */
 function diluxone_users_switched_off_here(): void {
 	wp_clear_scheduled_hook( DILUXONE_USERS_LOG_PURGE );
+	wp_clear_scheduled_hook( DILUXONE_USERS_HELD_SWEEP );
 	delete_option( 'rewrite_rules' );
 	diluxone_users_delete_option( 'diluxone_users_rewrite_version' );
 }
