@@ -94,6 +94,9 @@ function diluxone_users_option_defaults_own(): array {
 		// doors into an account, beside the e-mail link and the social ones:
 		// they are independent, and a site can open any of them together.
 		'diluxone_users_register_form'         => 0,
+		// How many new accounts, through every door together, the site (or
+		// the network) takes in an hour. 0 is no limit.
+		'diluxone_users_register_hourly_cap'   => 200,
 		// Whether WordPress's own registration form, wp-login.php?action=register,
 		// asks for the fields too. Off, that form is exactly WordPress's.
 		'diluxone_users_wp_register_fields'    => 0,

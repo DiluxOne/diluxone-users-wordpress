@@ -83,7 +83,7 @@ view while the settings scroll, in the same place on every tab.
 
 Every screen takes panels, with no exceptions left: `diluxone-users`
 (Overview), `diluxone-users-register` (Registration — summary, who can
-register, messages), `diluxone-users-login` (Access — summary, sign-in page,
+register, limits, messages), `diluxone-users-login` (Access — summary, sign-in page,
 ways in, how they are arranged, messages), `diluxone-users-security`,
 `diluxone-users-social`, `diluxone-users-account`, `diluxone-users-fields`,
 `diluxone-users-design`, `diluxone-users-notices`, `diluxone-users-status`
@@ -268,6 +268,41 @@ account gets WordPress's "choose your password" mail
 While the e-mail link is the only way in, `users_can_register` reads as off
 whatever is stored (`diluxone_users_block_registration()`), and both screens
 say so.
+
+### Limits on new accounts
+
+Every door that creates an account asks one gate before it does:
+`diluxone_users_new_accounts_allowed( string $door, bool $check_address = true )`,
+with `$door` one of `form`, `link` or `social`. It answers `true`, or a
+`WP_Error` whose code is `capped_hourly` (the site, or the network, has
+created as many accounts this hour as `diluxone_users_register_hourly_cap()`
+allows) or `capped_address` (this machine has created
+`diluxone_users_register_burst` accounts this hour, six by default). The
+hourly limit is asked first and is not charged by asking; the count per
+machine is charged by asking, as `diluxone_users_register_allowed()` always
+was. `diluxone_users_new_accounts_charge()` counts one account against the
+hour, and `diluxone_users_create_account()` calls it once WordPress has
+created the account, so an add-on that creates accounts through that function
+is counted too. The hour is fixed from the first account; the count is a
+network transient.
+
+The setting is `diluxone_users_register_hourly_cap` (scope `network`, default
+`200`, `0` for no limit), on Registration › Limits: on a network it is saved
+in Network Admin, and the hub shows it on a tab of its own (`limits-hub`)
+without a way to change it. The form answers `busy` past the hourly limit
+and `slow` past the machine's count; opening a sign-up link past the hourly
+limit goes to the sign-in page with `busy` and does not spend the link
+(`diluxone_users_signup_peek()` reads it without spending it), and a social
+sign-in that would create an account goes there with `busy` too. People who
+already have an account are never stopped by either limit. The two notices
+are `login_busy` and `register_busy` in `diluxone_users_login_messages()`.
+
+A refusal writes `register_capped` to the activity log (group `access`,
+account 0) with `door` and `limit` in its detail, at most once per door,
+limit and hour: `diluxone_users_register_capped_log( string $event, string $door, string $limit = '' )`
+writes it behind a network transient and answers whether a row was written.
+`register_trapped`, with the same detail, is in the map for the step that
+stops scripts before the gate.
 
 ### Ways in
 
@@ -554,7 +589,8 @@ return is held for the address to be proved by mail, and that hold writes this
 row too, since nobody is signed in yet: the link in the mail may still sign the
 person in), `register_off` (new accounts from social
 sign-in are off), `register_role` (the role new accounts get may not use
-social sign-in), `create_failed` (creating the account failed) — `account`
+social sign-in), `busy` (a limit on new accounts refused the account, see
+"Limits on new accounts"), `create_failed` (creating the account failed) — `account`
 when nothing said why, or else the provider's own OAuth error code. The code,
 the state and the provider's error description are never kept. The
 administrator's live test writes no

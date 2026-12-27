@@ -412,12 +412,34 @@ function diluxone_users_log_sso_refused( string $provider, string $reason ): str
 		'register_off'     => __( 'new accounts from social sign-in are off', 'diluxone-users' ),
 		'register_role'    => __( 'the role new accounts get may not use social sign-in', 'diluxone-users' ),
 		'create_failed'    => __( 'the account could not be created', 'diluxone-users' ),
+		'busy'             => __( 'a limit on new accounts was reached', 'diluxone-users' ),
 		'account'          => __( 'no account found or created', 'diluxone-users' ),
 	);
 
 	$why = (string) ( $reasons[ $reason ] ?? $reason );
 
 	return '' === $why ? $name : $name . ' · ' . $why;
+}
+
+/**
+ * What a new account stopped says: the door it came to, and which limit.
+ *
+ * @param string $door  'form', 'link' or 'social', as the row keeps it.
+ * @param string $limit 'hourly', 'address' or ''.
+ */
+function diluxone_users_log_new_account_stopped( string $door, string $limit ): string {
+	$doors = array(
+		'form'   => __( 'the registration form', 'diluxone-users' ),
+		'link'   => __( 'the e-mail link', 'diluxone-users' ),
+		'social' => __( 'social sign-in', 'diluxone-users' ),
+	);
+
+	$limits = array(
+		'hourly'  => __( 'the limit an hour for the whole site', 'diluxone-users' ),
+		'address' => __( 'the limit an hour for one address', 'diluxone-users' ),
+	);
+
+	return trim( (string) ( $doors[ $door ] ?? $door ) . ' · ' . (string) ( $limits[ $limit ] ?? $limit ), ' ·' );
 }
 
 /**
@@ -465,6 +487,10 @@ function diluxone_users_log_says( array $row, bool $network = false ): string {
 
 		case 'sign_in_failed':
 			return (string) ( $detail['tried'] ?? '' );
+
+		case 'register_capped':
+		case 'register_trapped':
+			return diluxone_users_log_new_account_stopped( (string) ( $detail['door'] ?? '' ), (string) ( $detail['limit'] ?? '' ) );
 
 		case 'sso_failed':
 			return diluxone_users_log_sso_refused( (string) ( $detail['provider'] ?? '' ), (string) ( $detail['reason'] ?? '' ) );

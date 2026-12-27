@@ -61,12 +61,12 @@ class LoginMessagesTest extends IntegrationTestCase {
 
 	/* ── Which screen holds which sentences ─────────────────────────── */
 
-	public function test_c2_the_registration_screen_draws_the_seven_registration_messages_and_no_other(): void {
+	public function test_c2_the_registration_screen_draws_the_eight_registration_messages_and_no_other(): void {
 		$this->the_admin();
 
 		$register = array_keys( wp_list_filter( diluxone_users_login_messages(), array( 'group' => 'register' ) ) );
 
-		$this->assertCount( 7, $register );
+		$this->assertCount( 8, $register );
 		$this->assertSame( $register, $this->boxes( 'diluxone-users-register' ) );
 	}
 

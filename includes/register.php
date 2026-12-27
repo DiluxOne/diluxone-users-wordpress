@@ -196,6 +196,127 @@ function diluxone_users_register_allowed(): bool {
 }
 
 /**
+ * How many new accounts the whole site, or the whole network, may get in an
+ * hour, through every door together. 0 is no limit.
+ *
+ * The count per machine stops one machine. A script that rotates its
+ * addresses is a new machine on every request, and only a ceiling that does
+ * not depend on where a request comes from stops that.
+ */
+function diluxone_users_register_hourly_cap(): int {
+	return max( 0, (int) diluxone_users_option( 'diluxone_users_register_hourly_cap' ) );
+}
+
+/** The network transient holding this hour's count of new accounts. */
+const DILUXONE_USERS_NEW_ACCOUNTS_KEY = 'diluxone_users_new_accounts';
+
+/**
+ * This hour's count of new accounts, or a fresh one when the hour is over.
+ *
+ * @return array{n: int, until: int}
+ */
+function diluxone_users_new_accounts_count(): array {
+	$now  = time();
+	$seen = get_site_transient( DILUXONE_USERS_NEW_ACCOUNTS_KEY );
+
+	if ( is_array( $seen ) && (int) ( $seen['until'] ?? 0 ) > $now ) {
+		return array(
+			'n'     => max( 0, (int) ( $seen['n'] ?? 0 ) ),
+			'until' => (int) $seen['until'],
+		);
+	}
+
+	return array(
+		'n'     => 0,
+		'until' => $now + HOUR_IN_SECONDS,
+	);
+}
+
+/**
+ * May one more account be created right now, through this door?
+ *
+ * Asked by the three doors that create an account — the form, the e-mail
+ * link when it is opened, and social sign-in — before it is created. The
+ * site's hourly limit is asked first and is not charged here: an account is
+ * counted once it exists (diluxone_users_new_accounts_charge()). Only then,
+ * when `$check_address` is true, the count per machine, which is charged by
+ * asking, as it always was; checking the hourly limit first means a refusal
+ * by it does not use up the machine's allowance.
+ *
+ * @param string $door          'form', 'link' or 'social'.
+ * @param bool   $check_address Whether this machine's count is asked too.
+ *                              False where that door already counted it.
+ * @return true|WP_Error `capped_hourly` or `capped_address` when refused.
+ */
+function diluxone_users_new_accounts_allowed( string $door, bool $check_address = true ) {
+	$cap = diluxone_users_register_hourly_cap();
+
+	if ( $cap > 0 && diluxone_users_new_accounts_count()['n'] >= $cap ) {
+		diluxone_users_register_capped_log( 'register_capped', $door, 'hourly' );
+
+		return new WP_Error( 'capped_hourly', __( 'Too many new accounts right now. Try again later.', 'diluxone-users' ) );
+	}
+
+	if ( $check_address && ! diluxone_users_register_allowed() ) {
+		diluxone_users_register_capped_log( 'register_capped', $door, 'address' );
+
+		return new WP_Error( 'capped_address', __( 'Too many new accounts right now. Try again later.', 'diluxone-users' ) );
+	}
+
+	return true;
+}
+
+/**
+ * Counts one new account against the hour.
+ *
+ * Called by diluxone_users_create_account() once WordPress has created it,
+ * the one function every door creates an account through, so there is one
+ * place that can forget to count. The hour is fixed from the first account,
+ * as the count per machine is: renewing it on every account would let a
+ * steady flow keep it open for ever. Two requests in the same moment can
+ * both read the same number, so the ceiling is approximate by an account or
+ * two, which is right for a ceiling on flooding.
+ */
+function diluxone_users_new_accounts_charge(): void {
+	$seen      = diluxone_users_new_accounts_count();
+	$seen['n'] = $seen['n'] + 1;
+
+	set_site_transient( DILUXONE_USERS_NEW_ACCOUNTS_KEY, $seen, max( 1, $seen['until'] - time() ) );
+}
+
+/**
+ * Writes that a limit stopped a new account, once an hour per door and limit.
+ *
+ * A flood is thousands of refusals, and one row says what an administrator
+ * needs to know: that it happened, where and which limit. A row per refusal
+ * would be the flood again, in the log table. The guard is a network
+ * transient, like the counts.
+ *
+ * @param string $event `register_capped` or `register_trapped`.
+ * @param string $door  'form', 'link' or 'social'.
+ * @param string $limit 'hourly' or 'address', or '' when no limit is meant.
+ * @return bool Whether a row was written.
+ */
+function diluxone_users_register_capped_log( string $event, string $door, string $limit = '' ): bool {
+	$guard = 'diluxone_users_capped_' . md5( $event . '|' . $door . '|' . $limit );
+
+	if ( false !== get_site_transient( $guard ) ) {
+		return false;
+	}
+
+	set_site_transient( $guard, 1, HOUR_IN_SECONDS );
+
+	return diluxone_users_log_record(
+		$event,
+		0,
+		array(
+			'door'  => $door,
+			'limit' => $limit,
+		)
+	);
+}
+
+/**
  * Handles the registration form.
  *
  * Unlike the sign-in form, this one does NOT answer the same thing whatever
@@ -240,8 +361,13 @@ function diluxone_users_register_request(): void {
 		exit;
 	}
 
-	if ( ! diluxone_users_register_allowed() ) {
-		wp_safe_redirect( add_query_arg( 'diluxone-users', 'slow', $back ) );
+	// The site's hourly limit first, then this machine's count. A machine
+	// past its own count keeps its gentle "slow"; a site past its limit says
+	// it is busy, which is true for everybody.
+	$allowed = diluxone_users_new_accounts_allowed( 'form' );
+
+	if ( true !== $allowed ) {
+		wp_safe_redirect( add_query_arg( 'diluxone-users', 'capped_hourly' === $allowed->get_error_code() ? 'busy' : 'slow', $back ) );
 		exit;
 	}
 

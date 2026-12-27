@@ -50,6 +50,29 @@ test.describe('Network Admin › DiluxOne Users+ › The network', () => {
 	});
 });
 
+test.describe('Registration › Limits, on a network', () => {
+	test('Network Admin saves the hourly limit, and the hub shows it without a way to change it', async ({ page, hub }) => {
+		await hub.keep(['diluxone_users_register_hourly_cap']);
+
+		await page.goto(network('admin.php?page=diluxone-users-register&tab=limits'));
+		await expect(page.locator('.nav-tab-wrapper a.nav-tab'), 'Network Admin has this tab of Registration alone').toHaveCount(0);
+
+		const field = page.locator('input[name="diluxone_users_register_hourly_cap"]');
+
+		await field.fill('50');
+		await savePanel(page);
+		await page.goto(network('admin.php?page=diluxone-users-register&tab=limits'));
+		await expect(field).toHaveValue('50');
+		expect(Number((await hub.site.getOptions(['diluxone_users_register_hourly_cap'])).diluxone_users_register_hourly_cap)).toBe(50);
+
+		await page.goto(hub.admin('admin.php?page=diluxone-users-register&tab=limits-hub'));
+		await expect(field, 'the network’s number, on the hub').toHaveValue('50');
+		await expect(field).toBeDisabled();
+		await expect(page.locator('.diluxone-users-admin a[href*="/wp-admin/network/admin.php?page=diluxone-users-register"]'), 'the way to where it is set').toHaveCount(1);
+		await expect(page.locator('form:has(input[name="diluxone_users_register_hourly_cap"])'), 'nothing to save on the hub').toHaveCount(0);
+	});
+});
+
 test.describe('The network’s activity log', () => {
 	/** A refused sign-in on a site's emergency door: one row of that site's, carrying the address tried. */
 	async function refusedOn(page: import('@playwright/test').Page, siteUrl: string, tried: string): Promise<void> {

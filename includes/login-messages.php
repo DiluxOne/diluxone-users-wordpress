@@ -191,6 +191,16 @@ function diluxone_users_login_messages(): array {
 		},
 	);
 
+	$messages['login_busy'] = array(
+		'group'   => 'login',
+		'tone'    => 'error',
+		'label'   => __( 'Too many new accounts right now', 'diluxone-users' ),
+		'when'    => __( 'Shown when somebody new comes back from a social network or opens the link of a sign-up while a limit on new accounts is reached: the address has created several in the last hour, or the site has created as many as it takes in an hour. People who already have an account are not stopped by it.', 'diluxone-users' ),
+		'shipped' => static function (): string {
+			return __( 'Too many new accounts right now. Try again later.', 'diluxone-users' );
+		},
+	);
+
 	$messages['login_error'] = array(
 		'group'   => 'login',
 		'tone'    => 'error',
@@ -288,6 +298,16 @@ function diluxone_users_login_messages(): array {
 		'when'    => __( 'Shown when the same machine has just asked for several accounts in a row. It is the throttle talking, and it says so gently: whoever reads it is far more often impatient than malicious.', 'diluxone-users' ),
 		'shipped' => static function (): string {
 			return __( 'One moment: wait a few seconds and try again.', 'diluxone-users' );
+		},
+	);
+
+	$messages['register_busy'] = array(
+		'group'   => 'register',
+		'tone'    => 'error',
+		'label'   => __( 'Too many new accounts right now', 'diluxone-users' ),
+		'when'    => __( 'Shown when the site has created as many accounts as it takes in an hour, through every way of creating one together. The limit is on the Limits tab of this screen.', 'diluxone-users' ),
+		'shipped' => static function (): string {
+			return __( 'Too many new accounts right now. Try again later.', 'diluxone-users' );
 		},
 	);
 

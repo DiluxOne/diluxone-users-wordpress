@@ -402,6 +402,25 @@ function diluxone_users_signup_create( string $email ): array {
  * same link can both find it valid; only one of them deletes it.
  */
 function diluxone_users_signup_take( string $id, string $token ): string {
+	$email = diluxone_users_signup_peek( $id, $token );
+
+	if ( '' === $email || ! delete_site_transient( DILUXONE_USERS_SIGNUP_PREFIX . $id ) ) {
+		return '';
+	}
+
+	return $email;
+}
+
+/**
+ * The address of a pending sign-up whose link is valid, without spending it.
+ *
+ * For what has to be asked before the link is spent (a limit on new accounts
+ * that would refuse it now and not in an hour); spending it is
+ * diluxone_users_signup_take()'s, which asks this first.
+ *
+ * @return string The address, or '' when the link is not valid.
+ */
+function diluxone_users_signup_peek( string $id, string $token ): string {
 	if ( '' === $id || '' === $token ) {
 		return '';
 	}
@@ -413,10 +432,6 @@ function diluxone_users_signup_take( string $id, string $token ): string {
 	}
 
 	if ( time() > (int) $signup['expires'] || ! hash_equals( (string) $signup['hash'], wp_hash( $token ) ) ) {
-		return '';
-	}
-
-	if ( ! delete_site_transient( DILUXONE_USERS_SIGNUP_PREFIX . $id ) ) {
 		return '';
 	}
 
@@ -528,6 +543,10 @@ function diluxone_users_create_account( string $email ): int {
 	if ( is_wp_error( $id ) ) {
 		return 0;
 	}
+
+	// Counted against the hour once it exists, whichever door it came
+	// through: every one of them creates it here.
+	diluxone_users_new_accounts_charge();
 
 	diluxone_users_join_site( (int) $id );
 
@@ -927,6 +946,17 @@ function diluxone_users_signup_consume(): void {
 
 	if ( ! diluxone_users_link_registers() || ! diluxone_users_network_takes_accounts() ) {
 		wp_safe_redirect( $expired );
+		exit;
+	}
+
+	// An address with no account yet is a new account, and the site's
+	// hourly limit is asked before the link is spent: refused, it still
+	// works once the hour is over. The address was counted per machine when
+	// the link was mailed (diluxone_users_login_request()).
+	$pending = diluxone_users_signup_peek( $id, $token );
+
+	if ( '' !== $pending && diluxone_users_user_for( $pending ) <= 0 && true !== diluxone_users_new_accounts_allowed( 'link', false ) ) {
+		wp_safe_redirect( add_query_arg( 'diluxone-users', 'busy', diluxone_users_login_url() ) );
 		exit;
 	}
 

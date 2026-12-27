@@ -204,7 +204,7 @@ test.describe('A site’s menu keeps only what is its own', () => {
 		expect((await menuOf(page)).sort()).toEqual([...SITE_SCREENS_ON_A_NETWORK.hub].sort());
 	});
 
-	test('Registration is on the hub, right above Access, and in neither Network Admin nor another site', async ({ page, hub, alpha }) => {
+	test('Registration is on the hub, right above Access, in Network Admin only for its limit, and not on another site', async ({ page, hub, alpha }) => {
 		await page.goto(`${hub.url}wp-admin/admin.php?page=diluxone-users`);
 
 		const menu = await menuOf(page);
@@ -214,15 +214,20 @@ test.describe('A site’s menu keeps only what is its own', () => {
 		expect(menu[at + 1], 'right above Access').toBe('diluxone-users-login');
 
 		await page.goto(`${hub.url}wp-admin/admin.php?page=diluxone-users-register`);
-		await expect(page.locator('.nav-tab-wrapper a.nav-tab')).toHaveText(['Summary', 'Who can register', 'Messages']);
+		await expect(page.locator('.nav-tab-wrapper a.nav-tab')).toHaveText(['Summary', 'Who can register', 'Limits', 'Messages']);
 
 		// The old address of the tab, asked for in Network Admin, lands there too.
 		await page.goto(network('admin.php?page=diluxone-users-login&tab=register'));
 		await page.waitForURL(/page=diluxone-users-register/);
 		expect(page.url()).toBe(`${hub.url}wp-admin/admin.php?page=diluxone-users-register&tab=who`);
 
+		// Network Admin has Registration for the limit on new accounts, the
+		// network's, and nothing else of it.
 		await page.goto(network('admin.php?page=diluxone-users'));
-		expect(await menuOf(page)).not.toContain('diluxone-users-register');
+		expect(await menuOf(page)).toContain('diluxone-users-register');
+		await page.goto(network('admin.php?page=diluxone-users-register'));
+		await expect(page.locator('input[name="diluxone_users_register_hourly_cap"]')).toBeEnabled();
+		await expect(page.locator('input[name="diluxone_users_register_form"]'), 'who can register stays the hub’s').toHaveCount(0);
 
 		await page.goto(alpha.admin('admin.php?page=diluxone-users'));
 		expect(await menuOf(page)).not.toContain('diluxone-users-register');

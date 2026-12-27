@@ -1047,19 +1047,20 @@ function diluxone_users_ui_fields_close(): void {
  * that wanted one used to write the input and then drop a bare `esc_html_e()`
  * next to it, which is why the spacing was different on each of them.
  *
- * @param array<string, mixed> $field name, value and optionally id, min, max, step.
+ * @param array<string, mixed> $field name, value and optionally id, min, max, step, disabled.
  */
 function diluxone_users_ui_number_box( array $field ): string {
 	$name = (string) $field['name'];
 
 	return sprintf(
-		'<input type="number" id="%1$s" name="%2$s" class="small-text" value="%3$s"%4$s%5$s%6$s>',
+		'<input type="number" id="%1$s" name="%2$s" class="small-text" value="%3$s"%4$s%5$s%6$s%7$s>',
 		esc_attr( (string) ( $field['id'] ?? $name ) ),
 		esc_attr( $name ),
 		esc_attr( (string) ( $field['value'] ?? '' ) ),
 		isset( $field['min'] ) ? ' min="' . esc_attr( (string) $field['min'] ) . '"' : '',
 		isset( $field['max'] ) ? ' max="' . esc_attr( (string) $field['max'] ) . '"' : '',
-		isset( $field['step'] ) ? ' step="' . esc_attr( (string) $field['step'] ) . '"' : ''
+		isset( $field['step'] ) ? ' step="' . esc_attr( (string) $field['step'] ) . '"' : '',
+		! empty( $field['disabled'] ) ? ' disabled' : ''
 	);
 }
 
@@ -1073,7 +1074,7 @@ function diluxone_users_ui_number_box( array $field ): string {
  * the box, where it reads as an answer to something else.
  *
  * @param array<string, mixed> $field label, name, value and optionally id,
- *                                    suffix, help, min, max, step.
+ *                                    suffix, help, min, max, step, disabled.
  */
 function diluxone_users_ui_number( array $field ): void {
 	diluxone_users_ui_field_open(
