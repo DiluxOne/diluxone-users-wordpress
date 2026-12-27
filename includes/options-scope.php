@@ -90,6 +90,9 @@ function diluxone_users_option_scopes(): array {
 		// The log is one table for the whole network, so its shape is the
 		// network's to keep track of. See includes/log.php.
 		'diluxone_users_log_schema'            => 'network',
+		// The held accounts are one table for the whole network too. See
+		// includes/held.php.
+		'diluxone_users_held_schema'           => 'network',
 		// Whether the other sites send people to the hub (network-hub.php).
 		'diluxone_users_network_hub'           => 'network',
 

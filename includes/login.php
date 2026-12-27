@@ -962,20 +962,32 @@ function diluxone_users_signup_consume(): void {
 
 	// Then an add-on, before the link is spent too: asked here and not when
 	// the link was mailed, where the sign-in form answers the same thing
-	// whatever the address.
-	if ( '' !== $pending && diluxone_users_user_for( $pending ) <= 0 ) {
-		$note = diluxone_users_new_account_refused( 'link', $pending );
+	// whatever the address. A refusal leaves the link unspent; a hold spends
+	// it first, so one mail makes one hold at most (held.php).
+	$hold = '';
 
-		if ( '' !== $note ) {
-			wp_safe_redirect( diluxone_users_new_account_refused_url( diluxone_users_login_url(), $note ) );
+	if ( '' !== $pending && diluxone_users_user_for( $pending ) <= 0 ) {
+		$answer = diluxone_users_new_account_ask( 'link', $pending );
+
+		if ( $answer instanceof WP_Error ) {
+			wp_safe_redirect( diluxone_users_new_account_refused_url( diluxone_users_login_url(), diluxone_users_new_account_note( $answer ) ) );
 			exit;
 		}
+
+		$hold = is_string( $answer ) ? $answer : '';
 	}
 
 	$email = diluxone_users_signup_take( $id, $token );
 
 	if ( '' === $email ) {
 		wp_safe_redirect( $expired );
+		exit;
+	}
+
+	if ( '' !== $hold ) {
+		$answer = diluxone_users_new_account_hold( $hold, 'link', $email );
+
+		wp_safe_redirect( diluxone_users_new_account_held( $answer ) ? $answer : diluxone_users_new_account_refused_url( diluxone_users_login_url(), $answer ) );
 		exit;
 	}
 
