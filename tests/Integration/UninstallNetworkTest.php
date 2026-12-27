@@ -163,8 +163,9 @@ class UninstallNetworkTest extends IntegrationTestCase {
 		);
 		$this->site_keeps( $site, 'diluxone_users_team' );
 
-		// The network's log.
+		// The network's log, and its held accounts.
 		diluxone_users_log_install();
+		diluxone_users_held_install();
 
 		return $site;
 	}
@@ -186,8 +187,14 @@ class UninstallNetworkTest extends IntegrationTestCase {
 		update_user_meta( $lost, 'diluxone_users_avatar_site', 999999 );
 		set_site_transient( 'diluxone_users_burst_register_x', array( 'n' => 1 ), HOUR_IN_SECONDS );
 		update_site_option( 'diluxone_offload_net', 'a sister plugin' );
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'diluxone_users_held_sweep' );
 
 		$this->uninstall();
+
+		global $wpdb;
+		$this->assertFalse( $this->table_exists( $wpdb->base_prefix . 'diluxone_users_held' ), 'The network’s held accounts' );
+		$this->assertFalse( wp_next_scheduled( 'diluxone_users_held_sweep' ), 'their sweep, on the main site' );
+		$this->assertFalse( get_site_option( 'diluxone_users_held_schema' ) );
 
 		switch_to_blog( $site );
 		$this->assertNull( get_post( $photo ), 'the photo, on the site it was uploaded to' );
@@ -245,6 +252,8 @@ class UninstallNetworkTest extends IntegrationTestCase {
 		$this->assertSame( 'required', get_site_option( 'diluxone_users_2fa_mode' ), 'The network’s settings' );
 		$this->assertSame( 'off', get_blog_option( $site, 'diluxone_users_2fa_mode' ), 'The site’s own' );
 		$this->assertTrue( $this->table_exists( $this->network_log() ), 'The network’s log' );
+		global $wpdb;
+		$this->assertTrue( $this->table_exists( $wpdb->base_prefix . 'diluxone_users_held' ), 'The network’s held accounts' );
 		$this->assertSame( '1', get_user_meta( $this->user, 'diluxone_users_2fa_on', true ), 'The second factor' );
 		$this->assertSame( '555', get_user_meta( $this->user, 'diluxone_users_phone', true ), 'The answers' );
 	}

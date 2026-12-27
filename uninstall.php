@@ -12,7 +12,7 @@
  * So the wiping is a decision somebody makes beforehand, on
  * DiluxOne Users+ → Maintenance → Tools, and it is off until they do. Once
  * ticked, this file runs on delete — not on deactivate — and takes it all:
- * the table, the settings, and every meta key the plugin ever wrote,
+ * the tables (the activity log and the held accounts), the settings, and every meta key the plugin ever wrote,
  * including the answers to the fields the site invented.
  *
  * On a network — where the plugin only works activated for the whole network
@@ -49,6 +49,7 @@ function diluxone_users_uninstall_options(): array {
 		'diluxone_users_account_sections',
 		'diluxone_users_home_cards_off',
 		'diluxone_users_log_schema',
+		'diluxone_users_held_schema',
 		'diluxone_users_rewrite_version',
 		'diluxone_users_mail_last',
 	);
@@ -66,12 +67,18 @@ function diluxone_users_uninstall_site(): void {
 
 	wp_clear_scheduled_hook( 'diluxone_users_log_purge' );
 	wp_clear_scheduled_hook( 'diluxone_users_membership_drain' );
+	wp_clear_scheduled_hook( 'diluxone_users_held_sweep' );
 
 	// The site's own table. On the network's first site its prefix is the
 	// network's, so this is also the network's activity log, one table for
 	// every site; on any other site there is none, and the statement says so.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- dropping our own table is the one thing there is no API for.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'diluxone_users_log' ) );
+
+	// The held accounts (includes/held.php): the network's, under the same
+	// prefix, and the same on a single site.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- dropping our own table is the one thing there is no API for.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'diluxone_users_held' ) );
 
 	foreach ( diluxone_users_uninstall_options() as $option ) {
 		delete_option( $option );

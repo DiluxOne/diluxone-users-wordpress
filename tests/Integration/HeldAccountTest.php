@@ -456,4 +456,54 @@ class HeldAccountTest extends IntegrationTestCase {
 			$this->assertSame( $case[1], diluxone_users_held_for( 'form', 'a@example.test' ), wp_json_encode( $case[0] ) );
 		}
 	}
+
+	/* ── Privacy, and the sweep ──────────────────────────────────────── */
+
+	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {
+		$handle = $this->held( 'privacy' );
+		$this->held( 'privacy', 'social' );
+		$other = $this->held( 'someone-else' );
+
+		$exporters = (array) apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$this->assertArrayHasKey( 'diluxone-users-held', $exporters );
+
+		$out = call_user_func( $exporters['diluxone-users-held']['callback'], $this->email( 'privacy' ), 1 );
+		$this->assertTrue( $out['done'] );
+		$this->assertCount( 2, $out['data'] );
+		$this->assertSame( array( 'Door', 'Provider', 'Held on', 'Held until', 'Status' ), wp_list_pluck( $out['data'][0]['data'], 'name' ) );
+		$this->assertSame( MockProvider::ID, $out['data'][1]['data'][1]['value'] );
+
+		$json = (string) wp_json_encode( $out );
+		$this->assertStringNotContainsString( $handle, $json, 'no handle' );
+		$this->assertStringNotContainsString( hash( 'sha256', $handle ), $json, 'not even its hash' );
+		$this->assertStringNotContainsString( (string) diluxone_users_held_get( $handle )['browser'], $json, 'no browser hash' );
+
+		$erasers = (array) apply_filters( 'wp_privacy_personal_data_erasers', array() );
+		$gone    = call_user_func( $erasers['diluxone-users-held']['callback'], $this->email( 'privacy' ), 1 );
+		$this->assertTrue( $gone['items_removed'] );
+		$this->assertNull( diluxone_users_held_get( $handle ), 'erased' );
+		$this->assertNotNull( diluxone_users_held_get( $other ), 'nobody else\'s' );
+	}
+
+	public function test_the_sweep_deletes_holds_a_day_past_their_time_and_runs_hourly(): void {
+		$_COOKIE = array();
+		$old     = $this->held( 'old' );
+		$recent  = $this->held( 'recent' );
+
+		$this->age( $old, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+		$this->age( $recent, HOUR_IN_SECONDS );
+
+		$this->assertSame( 'held_expired', diluxone_users_held_resume( $recent )->get_error_code(), 'expired, still answering with its code' );
+
+		diluxone_users_held_sweep();
+
+		$this->assertNull( diluxone_users_held_get( $old ), 'swept' );
+		$this->assertSame( 'held_expired', diluxone_users_held_resume( $recent )->get_error_code(), 'kept for a day' );
+		$this->assertSame( 'held_unknown', diluxone_users_held_resume( $old )->get_error_code() );
+
+		if ( diluxone_users_held_sweeps_here() ) {
+			$this->assertNotFalse( wp_next_scheduled( 'diluxone_users_held_sweep' ) );
+			$this->assertSame( 'hourly', wp_get_schedule( 'diluxone_users_held_sweep' ) );
+		}
+	}
 }

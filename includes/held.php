@@ -531,3 +531,111 @@ function diluxone_users_held_refuse( string $handle ) {
 
 	return true;
 }
+
+/**
+ * Adds the held accounts to what WordPress exports.
+ *
+ * @param array<string, array<string, mixed>> $exporters
+ * @return array<string, array<string, mixed>>
+ */
+function diluxone_users_held_exporter( array $exporters ): array {
+	$exporters['diluxone-users-held'] = array(
+		'exporter_friendly_name' => __( 'Held accounts', 'diluxone-users' ),
+		'callback'               => 'diluxone_users_held_export',
+	);
+
+	return $exporters;
+}
+add_filter( 'wp_privacy_personal_data_exporters', 'diluxone_users_held_exporter' );
+
+/**
+ * The holds of an address, as WordPress wants them: the door, the provider,
+ * when, until when and what became of it. Never the handle or the browser's
+ * hash, which are keys and not data about the person.
+ *
+ * @return array{data: array<int, array<string, mixed>>, done: bool}
+ */
+function diluxone_users_held_export( string $email, int $page = 1 ): array {
+	global $wpdb;
+
+	$items = array();
+
+	if ( 1 === max( 1, $page ) && is_email( $email ) && diluxone_users_held_table_exists() ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, door, provider, status, created, expires FROM %i WHERE email = %s ORDER BY id', diluxone_users_held_table(), $email ), ARRAY_A );
+
+		foreach ( $rows as $row ) {
+			$items[] = array(
+				'group_id'    => 'diluxone-users-held',
+				'group_label' => __( 'Held accounts', 'diluxone-users' ),
+				'item_id'     => 'diluxone-users-held-' . (int) $row['id'],
+				'data'        => array(
+					array(
+						'name'  => __( 'Door', 'diluxone-users' ),
+						'value' => (string) $row['door'],
+					),
+					array(
+						'name'  => __( 'Provider', 'diluxone-users' ),
+						'value' => (string) $row['provider'],
+					),
+					array(
+						'name'  => __( 'Held on', 'diluxone-users' ),
+						'value' => (string) wp_date( 'Y-m-d H:i:s', (int) $row['created'] ),
+					),
+					array(
+						'name'  => __( 'Held until', 'diluxone-users' ),
+						'value' => (string) wp_date( 'Y-m-d H:i:s', (int) $row['expires'] ),
+					),
+					array(
+						'name'  => __( 'Status', 'diluxone-users' ),
+						'value' => (string) $row['status'],
+					),
+				),
+			);
+		}
+	}
+
+	return array(
+		'data' => $items,
+		'done' => true,
+	);
+}
+
+/**
+ * Adds the held accounts to what WordPress erases.
+ *
+ * @param array<string, array<string, mixed>> $erasers
+ * @return array<string, array<string, mixed>>
+ */
+function diluxone_users_held_eraser( array $erasers ): array {
+	$erasers['diluxone-users-held'] = array(
+		'eraser_friendly_name' => __( 'Held accounts', 'diluxone-users' ),
+		'callback'             => 'diluxone_users_held_erase',
+	);
+
+	return $erasers;
+}
+add_filter( 'wp_privacy_personal_data_erasers', 'diluxone_users_held_eraser' );
+
+/**
+ * Deletes the holds of an address.
+ *
+ * @return array{items_removed: bool, items_retained: bool, messages: array<int, string>, done: bool}
+ */
+function diluxone_users_held_erase( string $email, int $page = 1 ): array {
+	global $wpdb;
+
+	$removed = 0;
+
+	if ( is_email( $email ) && diluxone_users_held_table_exists() ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table.
+		$removed = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE email = %s', diluxone_users_held_table(), $email ) );
+	}
+
+	return array(
+		'items_removed'  => $removed > 0,
+		'items_retained' => false,
+		'messages'       => array(),
+		'done'           => true,
+	);
+}
