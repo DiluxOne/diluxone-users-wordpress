@@ -201,6 +201,16 @@ function diluxone_users_login_messages(): array {
 		},
 	);
 
+	$messages['login_refused'] = array(
+		'group'   => 'login',
+		'tone'    => 'error',
+		'label'   => __( 'A new account was refused', 'diluxone-users' ),
+		'when'    => __( 'Shown when somebody new comes back from a social network or opens the link of a sign-up and an add-on refuses the account. When the add-on gives its own reason, its words are shown instead of these.', 'diluxone-users' ),
+		'shipped' => static function (): string {
+			return __( 'Your account could not be created.', 'diluxone-users' );
+		},
+	);
+
 	$messages['login_error'] = array(
 		'group'   => 'login',
 		'tone'    => 'error',
@@ -308,6 +318,16 @@ function diluxone_users_login_messages(): array {
 		'when'    => __( 'Shown when the site has created as many accounts as it takes in an hour, through every way of creating one together. The limit is on the Limits tab of this screen.', 'diluxone-users' ),
 		'shipped' => static function (): string {
 			return __( 'Too many new accounts right now. Try again later.', 'diluxone-users' );
+		},
+	);
+
+	$messages['register_refused'] = array(
+		'group'   => 'register',
+		'tone'    => 'error',
+		'label'   => __( 'A new account was refused', 'diluxone-users' ),
+		'when'    => __( 'Shown when the form was filled in and an add-on refuses the account. When the add-on gives its own reason, its words are shown instead of these.', 'diluxone-users' ),
+		'shipped' => static function (): string {
+			return __( 'Your account could not be created.', 'diluxone-users' );
 		},
 	);
 
@@ -490,6 +510,13 @@ function diluxone_users_login_message( string $key ): string {
  */
 function diluxone_users_login_notice( string $key, string $extra = '' ): void {
 	$text = diluxone_users_login_message( $key );
+
+	// A refused new account: the add-on's own reason, when it gave one and
+	// this is the first time it is drawn (diluxone_users_new_account_note()).
+	if ( in_array( $key, array( 'login_refused', 'register_refused' ), true ) ) {
+		$note = diluxone_users_new_account_note_take();
+		$text = '' !== $note ? $note : $text;
+	}
 
 	if ( '' === $text ) {
 		return;

@@ -187,6 +187,35 @@ test.describe('Registering with the site’s own form', () => {
 		expect((await site.user(seventh)).exists, 'the seventh account must not exist').toBe(false);
 	});
 
+	test('the trap for scripts is never reached by the keyboard nor read by a screen reader', async ({
+		page,
+		pages,
+	}) => {
+		await page.goto(pages.register.url);
+
+		const form = registerForm(page);
+		const trap = form.locator('input[name="diluxone_users_homepage"]');
+
+		// There, and off-screen: in the page, not in the view.
+		await expect(trap).toHaveCount(1);
+		await expect(trap).toHaveAttribute('tabindex', '-1');
+		await expect(trap).not.toBeInViewport();
+
+		// Out of the accessibility tree: no role finds it, and the form as a
+		// screen reader reads it names no such field.
+		await expect(page.getByRole('textbox', { name: 'Leave this field empty' })).toHaveCount(0);
+		expect(await form.ariaSnapshot()).not.toContain('Leave this field empty');
+
+		// Tab from the address to the button: the trap never gets the focus.
+		await page.locator('input[name="diluxone_users_email"]').focus();
+
+		for (let step = 0; step < 6; step++) {
+			await page.keyboard.press('Tab');
+			const focused = await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name ?? '');
+			expect(focused, 'Tab never lands on the trap').not.toBe('diluxone_users_homepage');
+		}
+	});
+
 	test('an address that is not one is refused before anything is created', async ({ page, pages }) => {
 		await page.goto(pages.register.url);
 

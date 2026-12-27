@@ -308,6 +308,9 @@ msgstr "Un menú al costado"
 msgid "A new account gets the role"
 msgstr "Una cuenta nueva recibe el rol"
 
+msgid "A new account was refused"
+msgstr "Se rechazó una cuenta nueva"
+
 #. translators: %s: the e-mail address of a new account
 #, php-format
 msgid "A new account, %s, on every site"
@@ -2357,6 +2360,9 @@ msgstr "Dejarlo como lo trae WordPress"
 msgid "Leave it on “None” unless this site really is behind a proxy: a header nobody is writing is a header the visitor can write. When there is one, pick the one it writes — X-Forwarded-For for nginx, Traefik and most load balancers, CF-Connecting-IP behind Cloudflare, True-Client-IP behind Akamai."
 msgstr "Déjalo en «Ninguna» salvo que este sitio esté realmente detrás de un proxy: una cabecera que nadie escribe es una cabecera que escribe el visitante. Si hay proxy, elige la que escribe él: X-Forwarded-For para nginx, Traefik y la mayoría de los balanceadores, CF-Connecting-IP detrás de Cloudflare, True-Client-IP detrás de Akamai."
 
+msgid "Leave this field empty"
+msgstr "Deja este campo vacío"
+
 msgid "Lebanon"
 msgstr "Líbano"
 
@@ -4063,11 +4069,17 @@ msgstr "Se muestra cuando uno de los campos que este sitio marca como obligatori
 msgid "Shown when somebody clicks a link that has run out of time or was already used once."
 msgstr "Se muestra cuando alguien hace clic en un enlace al que se le acabó el tiempo o que ya se usó una vez."
 
+msgid "Shown when somebody new comes back from a social network or opens the link of a sign-up and an add-on refuses the account. When the add-on gives its own reason, its words are shown instead of these."
+msgstr "Se muestra cuando alguien nuevo vuelve de una red social o abre el enlace de un registro y un complemento rechaza la cuenta. Si el complemento da su propio motivo, se muestran sus palabras en lugar de estas."
+
 msgid "Shown when somebody new comes back from a social network or opens the link of a sign-up while a limit on new accounts is reached: the address has created several in the last hour, or the site has created as many as it takes in an hour. People who already have an account are not stopped by it."
 msgstr "Se muestra cuando alguien nuevo vuelve de una red social o abre el enlace de un registro mientras se alcanzó un límite de cuentas nuevas: la dirección ya creó varias en la última hora, o el sitio creó tantas como acepta en una hora. Quien ya tiene una cuenta no queda detenido."
 
 msgid "Shown when somebody tries to register an address the site already knows. The way out — the link to the sign-in page — is added after whatever this says."
 msgstr "Se muestra cuando alguien intenta registrar una dirección que el sitio ya conoce. La salida —el enlace a la pantalla de acceso— se agrega después de lo que diga esto."
+
+msgid "Shown when the form was filled in and an add-on refuses the account. When the add-on gives its own reason, its words are shown instead of these."
+msgstr "Se muestra cuando se llenó el formulario y un complemento rechaza la cuenta. Si el complemento da su propio motivo, se muestran sus palabras en lugar de estas."
 
 msgid "Shown when the same machine has just asked for several accounts in a row. It is the throttle talking, and it says so gently: whoever reads it is far more often impatient than malicious."
 msgstr "Se muestra cuando la misma máquina acaba de pedir varias cuentas seguidas. Es el freno hablando, y lo dice con suavidad: quien lo lee es mucho más a menudo un impaciente que un malintencionado."
@@ -6590,6 +6602,9 @@ msgstr "Tu color Pro (inactivo)"
 msgid "Your account area, as the site serves it. It is the real thing and not a drawing, so a template your theme has replaced shows up here as it does on the site."
 msgstr "Tu área de cuenta, tal como la sirve el sitio. Es lo real y no un dibujo: si tu tema reemplazó una plantilla, aquí se ve igual que en el sitio."
 
+msgid "Your account could not be created."
+msgstr "No se pudo crear tu cuenta."
+
 msgid "Your account is closed: deleted if you have nothing published here, or left with no name, e-mail or password if you do."
 msgstr "Tu cuenta se cierra: se elimina si no tienes nada publicado aquí, o queda sin nombre, correo ni contraseña si lo tienes."
 
@@ -6726,6 +6741,9 @@ msgstr "cuentas que son miembros solo de %s"
 
 msgid "an account has the address and linking by e-mail is off"
 msgstr "una cuenta tiene esa dirección y la vinculación por correo está apagada"
+
+msgid "an add-on refused the new account"
+msgstr "un complemento rechazó la cuenta nueva"
 
 msgid "came back in another browser or session"
 msgstr "volvió en otro navegador o sesión"

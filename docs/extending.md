@@ -301,8 +301,55 @@ A refusal writes `register_capped` to the activity log (group `access`,
 account 0) with `door` and `limit` in its detail, at most once per door,
 limit and hour: `diluxone_users_register_capped_log( string $event, string $door, string $limit = '' )`
 writes it behind a network transient and answers whether a row was written.
-`register_trapped`, with the same detail, is in the map for the step that
-stops scripts before the gate.
+`register_trapped`, with the same detail and no limit, is written by the
+registration form's trap for scripts: a hidden field, `diluxone_users_homepage`
+(off-screen, `aria-hidden`, `tabindex="-1"`), that only a script fills in.
+Filled in, the form answers `registered`, exactly as a registration that
+worked, and creates no account, mails nothing, fires no
+`diluxone_users_registered` and charges neither count. It is read right after
+the nonce, before any other check. A theme's copy of `register.php` without the
+field has no trap and works as before.
+
+### Asked before a new account
+
+After its own checks and the limits, and right before it creates the account,
+each of the three doors asks add-ons through the filter
+`diluxone_users_new_account` (since 1.2.0):
+
+```php
+add_filter( 'diluxone_users_new_account', function ( $answer, array $context ) {
+	// $context: 'door' => 'form'|'link'|'social', 'email' => string,
+	// 'provider' => the network's slug for 'social', '' otherwise.
+	if ( ! my_club_has( $context['email'] ) ) {
+		return new WP_Error( 'club_only', __( 'This site is for members of the club.', 'my-addon' ) );
+	}
+
+	return $answer;
+}, 10, 2 );
+```
+
+`null` lets the account be created. A `WP_Error` refuses it: nothing is
+created, and its message is shown as plain text (tags stripped, escaped) on the
+registration form, for the form, or on the sign-in page, for the link and
+social sign-in. Any other answer refuses with the generic sentence, "Your
+account could not be created."; a same-site URL is reserved for holding the
+account at that page, and until holding exists it refuses too. Only a new
+account is asked about: somebody who already has an account signs in through
+every door without the filter being asked. The link is asked when it is opened,
+not when it is mailed, so the sign-in form keeps answering the same thing
+whatever the address, and a refused link is not spent. A refused social sign-in
+writes `sso_failed` with the reason `refused`.
+
+`diluxone_users_new_account_ask( string $door, string $email, string $provider = '' )`
+asks the filter and normalises its answer: `null`, the `WP_Error` as it is, a
+same-site URL (`wp_validate_redirect()`) as it is, or else a `WP_Error` with
+the code `refused`. A door that refuses redirects with `diluxone-users=refused`
+and `diluxone_users_note=<key>`: a random key, 20 lower-case letters and
+digits, naming a ten-minute site transient that holds the message and is
+deleted when it is read, so the address never carries the text. Without a note
+(expired, read already, never one) the notice shows its own words. The two
+notices are `register_refused` and `login_refused` in
+`diluxone_users_login_messages()`, editable on the Messages tabs like the others.
 
 ### Ways in
 
@@ -590,7 +637,8 @@ row too, since nobody is signed in yet: the link in the mail may still sign the
 person in), `register_off` (new accounts from social
 sign-in are off), `register_role` (the role new accounts get may not use
 social sign-in), `busy` (a limit on new accounts refused the account, see
-"Limits on new accounts"), `create_failed` (creating the account failed) — `account`
+"Limits on new accounts"), `refused` (an add-on refused the new account, see
+"Asked before a new account"), `create_failed` (creating the account failed) — `account`
 when nothing said why, or else the provider's own OAuth error code. The code,
 the state and the provider's error description are never kept. The
 administrator's live test writes no

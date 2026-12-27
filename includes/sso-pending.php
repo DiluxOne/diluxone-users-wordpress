@@ -305,10 +305,11 @@ function diluxone_users_sso_pending_consume(): void {
 	);
 
 	$why     = null;
-	$user_id = diluxone_users_sso_user( $id, $identity, $why );
+	$note    = null;
+	$user_id = diluxone_users_sso_user( $id, $identity, $why, $note );
 
 	if ( $user_id <= 0 ) {
-		diluxone_users_sso_fail( 'busy' === $why ? 'busy' : 'social' );
+		diluxone_users_sso_fail( (string) $why, (string) $note );
 	}
 
 	// On a network, back to the site the person came from: kept with the

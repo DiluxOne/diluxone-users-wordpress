@@ -228,6 +228,10 @@ suppressions:
     sniff: WordPress.Security.NonceVerification.Recommended
     fingerprint: fd8b71c5ad9f
     reason: "A GET parameter that only decides whether a hidden field is printed in the sign-in form; it is sanitised and compared, and nothing is written."
+  - file: includes/register.php
+    sniff: WordPress.Security.NonceVerification.Recommended
+    fingerprint: dbff5bd091d6
+    reason: "A GET parameter that only names, by a random key, the message a refused new account left for the page it is sent to; it is sanitised with sanitize_key(), the one site transient it names is read and deleted, and the text is printed escaped. A forged key finds nothing and the notice shows its own words, so there is no request to forge."
   - file: includes/reset.php
     sniff: WordPress.Security.NonceVerification.Recommended
     fingerprint: c98d4b86fe24

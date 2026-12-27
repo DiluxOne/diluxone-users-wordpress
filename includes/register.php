@@ -317,6 +317,134 @@ function diluxone_users_register_capped_log( string $event, string $door, string
 }
 
 /**
+ * Asks add-ons whether this new account may be created.
+ *
+ * Asked by the three doors that create an account — the form, the e-mail
+ * link when it is opened, and social sign-in — after each door's own checks
+ * and the limits, right before the account is created, and only then:
+ * somebody who already has an account never reaches it.
+ *
+ * @param string $door     'form', 'link' or 'social'.
+ * @param string $email    The address the account would have.
+ * @param string $provider The network's slug, for 'social'; '' otherwise.
+ * @return null|WP_Error|string `null` to go on; a `WP_Error` to refuse, its
+ *                              message shown to the person; a same-site URL
+ *                              to hold the account there (refused for now).
+ */
+function diluxone_users_new_account_ask( string $door, string $email, string $provider = '' ) {
+	/**
+	 * Filters whether a new account may be created.
+	 *
+	 * Return `null` to let it be created, or a `WP_Error` to refuse it: its
+	 * message is shown on the registration form or the sign-in page, as
+	 * plain text. A same-site URL is the place to hold it at; until holding
+	 * exists it refuses with the generic message, as any other answer does.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param null|WP_Error|string $answer  `null`.
+	 * @param array<string, string> $context {
+	 *     @type string $door     'form', 'link' or 'social'.
+	 *     @type string $email    The address the account would have.
+	 *     @type string $provider The network's slug for 'social', '' otherwise.
+	 * }
+	 */
+	$answer = apply_filters(
+		'diluxone_users_new_account',
+		null,
+		array(
+			'door'     => $door,
+			'email'    => $email,
+			'provider' => $provider,
+		)
+	);
+
+	if ( null === $answer || $answer instanceof WP_Error ) {
+		return $answer;
+	}
+
+	if ( is_string( $answer ) && '' !== $answer && '' !== wp_validate_redirect( $answer, '' ) ) {
+		return $answer;
+	}
+
+	return new WP_Error( 'refused', __( 'Your account could not be created.', 'diluxone-users' ) );
+}
+
+/**
+ * Keeps a refusal's message for the page the person is sent to; returns the
+ * key that page is given (`diluxone_users_note`).
+ *
+ * The message stays on the server and the address carries only a random key:
+ * a message in the address would let anybody put any sentence on the site's
+ * sign-in page. Ten minutes, and read once (diluxone_users_new_account_note_take()).
+ */
+function diluxone_users_new_account_note( WP_Error $error ): string {
+	$key = strtolower( wp_generate_password( 20, false ) );
+
+	set_site_transient( 'diluxone_users_note_' . $key, wp_strip_all_tags( $error->get_error_message() ), 10 * MINUTE_IN_SECONDS );
+
+	return $key;
+}
+
+/**
+ * The message a refusal kept for this page, once; '' when there is none (the
+ * key expired, was read already or was never one).
+ */
+function diluxone_users_new_account_note_take(): string {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a key to a message, read once; it changes nothing.
+	$key = isset( $_GET['diluxone_users_note'] ) && is_string( $_GET['diluxone_users_note'] ) ? sanitize_key( wp_unslash( $_GET['diluxone_users_note'] ) ) : '';
+
+	if ( '' === $key ) {
+		return '';
+	}
+
+	$note = get_site_transient( 'diluxone_users_note_' . $key );
+
+	if ( false === $note ) {
+		return '';
+	}
+
+	delete_site_transient( 'diluxone_users_note_' . $key );
+
+	return is_string( $note ) ? $note : '';
+}
+
+/**
+ * Asks add-ons about a new account and, when one refuses, keeps its message.
+ *
+ * @return string '' to go on; the note's key when refused. Every answer but
+ *                `null` refuses for now, a same-site URL included, with the
+ *                generic message when it is not a `WP_Error`.
+ */
+function diluxone_users_new_account_refused( string $door, string $email, string $provider = '' ): string {
+	$answer = diluxone_users_new_account_ask( $door, $email, $provider );
+
+	if ( null === $answer ) {
+		return '';
+	}
+
+	if ( ! $answer instanceof WP_Error ) {
+		$answer = new WP_Error( 'refused', __( 'Your account could not be created.', 'diluxone-users' ) );
+	}
+
+	return diluxone_users_new_account_note( $answer );
+}
+
+/**
+ * Where a refused new account is sent: this page, with the notice and the key
+ * of its message.
+ */
+function diluxone_users_new_account_refused_url( string $back, string $note ): string {
+	return add_query_arg(
+		array(
+			'diluxone-users'      => 'refused',
+			'diluxone_users_note' => $note,
+		),
+		$back
+	);
+}
+
+/**
  * Handles the registration form.
  *
  * Unlike the sign-in form, this one does NOT answer the same thing whatever
@@ -337,6 +465,19 @@ function diluxone_users_register_request(): void {
 
 	if ( ! diluxone_users_register_form_open() ) {
 		wp_safe_redirect( add_query_arg( 'diluxone-users', 'closed', $back ) );
+		exit;
+	}
+
+	// The hidden field (templates/register.php): only a script fills it in.
+	// It gets the answer of a registration that worked, so it learns nothing,
+	// and nothing behind it: no account, no mail, no count charged, one row
+	// in the log an hour. A theme's copy of the form without it has no trap.
+	$trap = isset( $_POST['diluxone_users_homepage'] ) && is_string( $_POST['diluxone_users_homepage'] ) ? sanitize_text_field( wp_unslash( $_POST['diluxone_users_homepage'] ) ) : '';
+
+	if ( '' !== $trap ) {
+		diluxone_users_register_capped_log( 'register_trapped', 'form' );
+
+		wp_safe_redirect( add_query_arg( 'diluxone-users', 'registered', $back ) );
 		exit;
 	}
 
@@ -385,6 +526,14 @@ function diluxone_users_register_request(): void {
 		// Not an error to hide: whoever is here wanted an account and already
 		// has one, so the useful thing is the way in, not a shrug.
 		wp_safe_redirect( add_query_arg( 'diluxone-users', 'taken', $back ) );
+		exit;
+	}
+
+	// The last word before the account exists is an add-on's.
+	$note = diluxone_users_new_account_refused( 'form', $email );
+
+	if ( '' !== $note ) {
+		wp_safe_redirect( diluxone_users_new_account_refused_url( $back, $note ) );
 		exit;
 	}
 

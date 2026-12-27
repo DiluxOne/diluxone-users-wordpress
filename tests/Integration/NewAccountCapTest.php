@@ -405,6 +405,37 @@ class NewAccountCapTest extends IntegrationTestCase {
 		$this->assertSame( 'the registration form · the limit an hour for the whole site', diluxone_users_log_says( $row ) );
 	}
 
+	/* ── C13: with no add-on, every door as it was ───────────────────── */
+
+	public function test_c13_with_no_add_on_a_new_account_through_each_door_ends_as_before(): void {
+		$this->open_the_form();
+		$this->assertFalse( has_filter( 'diluxone_users_new_account' ), 'no add-on is asked anything' );
+
+		// The form: registered, the account made and its link mailed.
+		$form       = $this->email( 'c13-form' );
+		self::$mail = array();
+		$this->assertSame( 'registered', $this->form( $form, '203.0.113.1' ) );
+		$this->assertNotFalse( get_user_by( 'email', $form ), 'the form makes the account' );
+		$this->assertNotSame( array(), self::$mail, 'and mails the way in' );
+
+		// The link: opened, the account is made and signed in.
+		$link    = $this->email( 'c13-link' );
+		$url     = $this->open_link( $this->link_mailed( $link, '203.0.113.2' ) );
+		$account = get_user_by( 'email', $link );
+		$this->assertNotFalse( $account, 'the link makes the account' );
+		$this->assertNotSame( 'refused', $this->redirectState( $url ) );
+		$this->assertStringNotContainsString( 'diluxone_users_note', $url );
+
+		// Google: the account is made and signed in.
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.3';
+		$google                 = $this->email( 'c13-google' );
+		$url                    = $this->google( $google );
+		$made                   = get_user_by( 'email', $google );
+		$this->assertNotFalse( $made, 'Google makes the account' );
+		$this->assertSame( $made->ID, $this->signed_in, 'and signs them in' );
+		$this->assertNotSame( 'refused', $this->redirectState( $url ) );
+	}
+
 	/** @param mixed $actual */
 	private function assertWPError( $actual, string $message = '' ): void {
 		$this->assertInstanceOf( \WP_Error::class, $actual, $message );

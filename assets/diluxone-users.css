@@ -311,6 +311,10 @@ details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users
    banner. It takes the room it says, and starts on the left. */
 .diluxone-users-form > .diluxone-users-button,
 .diluxone-users-form > button { align-self: flex-start; margin-top: 6px; }
+/* The registration form's trap for scripts: off-screen, out of the
+   accessibility tree (aria-hidden) and the tab order (tabindex -1). The
+   template sets the same on the element, for a theme without this file. */
+.diluxone-users-form > .diluxone-users-field--trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .diluxone-users-form input[type="text"],
 .diluxone-users-form input[type="email"],

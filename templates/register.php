@@ -94,6 +94,7 @@ defined( 'ABSPATH' ) || exit;
 			'missing' => 'register_missing',
 			'slow'    => 'register_slow',
 			'busy'    => 'register_busy',
+			'refused' => 'register_refused',
 			'closed'  => 'register_closed',
 			'error'   => 'register_error',
 			'phone'   => 'register_phone',
@@ -162,6 +163,18 @@ defined( 'ABSPATH' ) || exit;
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
+
+			<?php
+			// A trap for scripts, which fill every field they find: a person
+			// never sees it, never reaches it with the keyboard and a screen
+			// reader never reads it. Filled in, the form answers as if the
+			// account were made, and makes none. Hidden by the inline style as
+			// well as by the stylesheet, for a theme that drops the stylesheet.
+			?>
+			<div class="diluxone-users-field diluxone-users-field--trap" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+				<label for="diluxone-users-homepage"><?php esc_html_e( 'Leave this field empty', 'diluxone-users' ); ?></label>
+				<input type="text" id="diluxone-users-homepage" name="diluxone_users_homepage" value="" tabindex="-1" autocomplete="off">
+			</div>
 
 			<button type="submit" class="diluxone-users-button"><?php esc_html_e( 'Create my account', 'diluxone-users' ); ?></button>
 		</form>

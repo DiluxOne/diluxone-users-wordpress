@@ -413,6 +413,7 @@ function diluxone_users_log_sso_refused( string $provider, string $reason ): str
 		'register_role'    => __( 'the role new accounts get may not use social sign-in', 'diluxone-users' ),
 		'create_failed'    => __( 'the account could not be created', 'diluxone-users' ),
 		'busy'             => __( 'a limit on new accounts was reached', 'diluxone-users' ),
+		'refused'          => __( 'an add-on refused the new account', 'diluxone-users' ),
 		'account'          => __( 'no account found or created', 'diluxone-users' ),
 	);
 

@@ -960,6 +960,18 @@ function diluxone_users_signup_consume(): void {
 		exit;
 	}
 
+	// Then an add-on, before the link is spent too: asked here and not when
+	// the link was mailed, where the sign-in form answers the same thing
+	// whatever the address.
+	if ( '' !== $pending && diluxone_users_user_for( $pending ) <= 0 ) {
+		$note = diluxone_users_new_account_refused( 'link', $pending );
+
+		if ( '' !== $note ) {
+			wp_safe_redirect( diluxone_users_new_account_refused_url( diluxone_users_login_url(), $note ) );
+			exit;
+		}
+	}
+
 	$email = diluxone_users_signup_take( $id, $token );
 
 	if ( '' === $email ) {
