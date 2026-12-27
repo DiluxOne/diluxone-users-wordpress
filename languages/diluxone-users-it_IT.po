@@ -1432,6 +1432,9 @@ msgstr "Fatto: i tuoi dati sono stati cancellati e il tuo account chiuso."
 msgid "Done: your file is ready. We have e-mailed you the link, and you can also download it from your account."
 msgstr "Fatto: il tuo file è pronto. Ti abbiamo inviato il link via e-mail e puoi anche scaricarlo dal tuo account."
 
+msgid "Door"
+msgstr "Via"
+
 msgid "Download"
 msgstr "Scarica"
 
@@ -1961,8 +1964,23 @@ msgstr "Attenzione, questo lo vedono solo gli amministratori: il sito non ha la 
 msgid "Height"
 msgstr "Altezza"
 
+msgid "Held account refused"
+msgstr "Account in attesa rifiutato"
+
+msgid "Held account resumed"
+msgstr "Account in attesa ripreso"
+
+msgid "Held accounts"
+msgstr "Account in attesa"
+
+msgid "Held on"
+msgstr "In attesa dal"
+
 msgid "Held to a reading column"
 msgstr "Limitato a una colonna di lettura"
+
+msgid "Held until"
+msgstr "In attesa fino al"
 
 #. translators: %s: first name
 #, php-format
@@ -4593,6 +4611,9 @@ msgstr "L’area account è %s."
 msgid "The account area with a cover"
 msgstr "L’area account con copertina"
 
+msgid "The account could not be created."
+msgstr "Non è stato possibile creare l’account."
+
 msgid "The account is closed"
 msgstr "L’account viene chiuso"
 
@@ -5387,6 +5408,9 @@ msgstr "Non c’è una pagina di accesso e questo sito dice che wp-login.php non
 msgid "There is no social network turned on, so there is nothing to link."
 msgstr "Non c’è nessun social attivo, quindi non c’è niente da collegare."
 
+msgid "There is no such held account."
+msgstr "Questo account in attesa non esiste."
+
 msgid "There is nothing in it."
 msgstr "Non c’è niente."
 
@@ -5446,6 +5470,9 @@ msgstr "Questo account chiede un secondo passaggio all’accesso, e questo modo 
 msgid "This account was closed."
 msgstr "Questo account è stato chiuso."
 
+msgid "This address already has an account."
+msgstr "Questo indirizzo ha già un account."
+
 msgid "This cannot be undone."
 msgstr "Questo non si può annullare."
 
@@ -5473,6 +5500,15 @@ msgstr "Questo file non c’è più. Richiedi di nuovo i tuoi dati."
 
 msgid "This file is not yours to download."
 msgstr "Questo file non è tuo: non puoi scaricarlo."
+
+msgid "This held account has expired."
+msgstr "Questo account in attesa è scaduto."
+
+msgid "This held account was already resumed."
+msgstr "Questo account in attesa è già stato ripreso."
+
+msgid "This held account was refused."
+msgstr "Questo account in attesa è stato rifiutato."
 
 msgid "This is about the person the data belongs to. Whoever administers the site can always change it from that person’s profile: otherwise a field with one change in it turns into a typo nobody can fix."
 msgstr "Qui si parla della persona a cui appartengono i dati. Chi amministra il sito può sempre cambiarlo dal profilo di quella persona: altrimenti un campo con una sola modifica diventa un refuso che nessuno può correggere."

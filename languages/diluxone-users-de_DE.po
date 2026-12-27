@@ -1432,6 +1432,9 @@ msgstr "Erledigt: Deine Daten wurden gelöscht und dein Konto geschlossen."
 msgid "Done: your file is ready. We have e-mailed you the link, and you can also download it from your account."
 msgstr "Erledigt: Deine Datei ist fertig. Wir haben dir den Link per E-Mail geschickt, und du kannst sie auch in deinem Konto herunterladen."
 
+msgid "Door"
+msgstr "Weg"
+
 msgid "Download"
 msgstr "Herunterladen"
 
@@ -1961,8 +1964,23 @@ msgstr "Achtung, das sehen nur Administrationen: Die Website hat keine ausgehend
 msgid "Height"
 msgstr "Höhe"
 
+msgid "Held account refused"
+msgstr "Zurückgehaltenes Konto abgelehnt"
+
+msgid "Held account resumed"
+msgstr "Zurückgehaltenes Konto fortgesetzt"
+
+msgid "Held accounts"
+msgstr "Zurückgehaltene Konten"
+
+msgid "Held on"
+msgstr "Zurückgehalten am"
+
 msgid "Held to a reading column"
 msgstr "Auf eine Lesespalte begrenzt"
+
+msgid "Held until"
+msgstr "Zurückgehalten bis"
 
 #. translators: %s: first name
 #, php-format
@@ -4593,6 +4611,9 @@ msgstr "Der Kontobereich ist %s."
 msgid "The account area with a cover"
 msgstr "Der Kontobereich mit Titelbild"
 
+msgid "The account could not be created."
+msgstr "Das Konto konnte nicht erstellt werden."
+
 msgid "The account is closed"
 msgstr "Das Konto wird geschlossen"
 
@@ -5387,6 +5408,9 @@ msgstr "Es gibt keine Anmeldeseite, und diese Website sagt, dass wp-login.php de
 msgid "There is no social network turned on, so there is nothing to link."
 msgstr "Es ist kein soziales Netzwerk aktiviert, also gibt es nichts zu verknüpfen."
 
+msgid "There is no such held account."
+msgstr "Es gibt kein solches zurückgehaltenes Konto."
+
 msgid "There is nothing in it."
 msgstr "Es ist leer."
 
@@ -5446,6 +5470,9 @@ msgstr "Dieses Konto verlangt beim Anmelden einen zweiten Schritt, und dieser We
 msgid "This account was closed."
 msgstr "Dieses Konto wurde geschlossen."
 
+msgid "This address already has an account."
+msgstr "Diese Adresse hat bereits ein Konto."
+
 msgid "This cannot be undone."
 msgstr "Das lässt sich nicht rückgängig machen."
 
@@ -5473,6 +5500,15 @@ msgstr "Diese Datei gibt es nicht mehr. Fordere deine Daten erneut an."
 
 msgid "This file is not yours to download."
 msgstr "Diese Datei gehört nicht dir: Du kannst sie nicht herunterladen."
+
+msgid "This held account has expired."
+msgstr "Dieses zurückgehaltene Konto ist abgelaufen."
+
+msgid "This held account was already resumed."
+msgstr "Dieses zurückgehaltene Konto wurde bereits fortgesetzt."
+
+msgid "This held account was refused."
+msgstr "Dieses zurückgehaltene Konto wurde abgelehnt."
 
 msgid "This is about the person the data belongs to. Whoever administers the site can always change it from that person’s profile: otherwise a field with one change in it turns into a typo nobody can fix."
 msgstr "Hier geht es um die Person, der die Daten gehören. Wer die Website verwaltet, kann es immer im Profil dieser Person ändern: Sonst wird aus einem Feld mit einer einzigen Änderung ein Tippfehler, den niemand mehr beheben kann."
