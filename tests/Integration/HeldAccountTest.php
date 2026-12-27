@@ -335,4 +335,35 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( $user_id, get_user_by( 'email', $this->email( 'hourly' ) )->ID, 'created' );
 		$this->assertSame( 1, diluxone_users_new_accounts_count()['n'], 'counted against the hour once it exists' );
 	}
+
+	/* ── C15: the count per machine, skipped for settings managers ───── */
+
+	public function test_c15_an_administrator_resumes_seven_from_one_address_and_anybody_else_is_stopped_at_the_seventh(): void {
+		$_COOKIE = array();
+		$this->assertSame( 6, diluxone_users_register_burst() );
+
+		wp_set_current_user( 1 );
+		$this->assertTrue( current_user_can( 'manage_options' ) );
+
+		for ( $i = 1; $i <= 7; $i++ ) {
+			$this->assertIsInt( diluxone_users_held_resume( $this->held( 'admin' . $i ) ), 'the administrator resumes #' . $i );
+			$this->assertNotFalse( get_user_by( 'email', $this->email( 'admin' . $i ) ) );
+		}
+
+		// Somebody who cannot manage the plugin's settings, from the same address.
+		$member = $this->make_user( 'subscriber' );
+		wp_set_current_user( $member );
+		$this->assertFalse( current_user_can( 'manage_options' ) );
+
+		for ( $i = 1; $i <= 6; $i++ ) {
+			$this->assertIsInt( diluxone_users_held_resume( $this->held( 'member' . $i ) ), 'the member resumes #' . $i );
+		}
+
+		$seventh = $this->held( 'member7' );
+		$result  = diluxone_users_held_resume( $seventh );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'capped_address', $result->get_error_code(), 'stopped by the count per machine' );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'member7' ) ) );
+		$this->assertSame( 'held', diluxone_users_held_get( $seventh )['status'], 'still held' );
+	}
 }
