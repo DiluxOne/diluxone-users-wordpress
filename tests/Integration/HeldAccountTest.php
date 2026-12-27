@@ -312,4 +312,27 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( 'held_taken', $result->get_error_code() );
 		$this->assertSame( $known, get_user_by( 'email', $this->email( 'meanwhile' ) )->ID );
 	}
+
+	/* ── C14: the hourly limit, asked again on resume ────────────────── */
+
+	public function test_c14_the_hourly_limit_stops_a_resume_and_the_same_handle_works_once_it_allows(): void {
+		$_COOKIE = array();
+		$handle  = $this->held( 'hourly' );
+
+		diluxone_users_update_option( 'diluxone_users_register_hourly_cap', 1 );
+		diluxone_users_new_accounts_charge();
+
+		$result = diluxone_users_held_resume( $handle );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'capped_hourly', $result->get_error_code(), 'the error names the hourly limit' );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'hourly' ) ), 'no account' );
+
+		// The hour is over: the same handle, before it expires.
+		delete_site_transient( DILUXONE_USERS_NEW_ACCOUNTS_KEY );
+
+		$user_id = diluxone_users_held_resume( $handle );
+		$this->assertIsInt( $user_id );
+		$this->assertSame( $user_id, get_user_by( 'email', $this->email( 'hourly' ) )->ID, 'created' );
+		$this->assertSame( 1, diluxone_users_new_accounts_count()['n'], 'counted against the hour once it exists' );
+	}
 }
