@@ -1656,6 +1656,42 @@ function diluxone_e2e_signin_switches(): void {
 }
 add_action( 'plugins_loaded', 'diluxone_e2e_signin_switches' );
 
+/* ── doors: an add-on that holds new accounts, and resumes them ──────── */
+
+/**
+ * `diluxone_e2e_hold` makes this site an add-on that holds every new account
+ * on its front page (`?diluxone_e2e_held=1`), the same-site URL answer of
+ * `diluxone_users_new_account`. The person lands there with the hold's handle
+ * in `diluxone_users_signup`.
+ */
+function diluxone_e2e_hold_switch(): void {
+	if ( get_option( 'diluxone_e2e_hold' ) ) {
+		add_filter( 'diluxone_users_new_account', static fn( $answer ) => null === $answer ? add_query_arg( 'diluxone_e2e_held', '1', home_url( '/' ) ) : $answer );
+	}
+}
+add_action( 'plugins_loaded', 'diluxone_e2e_hold_switch' );
+
+/**
+ * The add-on's page that resumes a hold: `?diluxone_e2e_resume=<handle>`.
+ *
+ * In the browser it was held in, diluxone_users_held_resume() opens the
+ * session and redirects; anywhere else it answers JSON with what it returned:
+ * the account's id, or the error's code.
+ */
+function diluxone_e2e_resume_page(): void {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a test fixture: the handle is the credential.
+	$handle = isset( $_GET['diluxone_e2e_resume'] ) && is_string( $_GET['diluxone_e2e_resume'] ) ? sanitize_text_field( wp_unslash( $_GET['diluxone_e2e_resume'] ) ) : '';
+
+	if ( '' === $handle || ! function_exists( 'diluxone_users_held_resume' ) ) {
+		return;
+	}
+
+	$result = diluxone_users_held_resume( $handle );
+
+	wp_send_json( is_wp_error( $result ) ? array( 'error' => $result->get_error_code() ) : array( 'user' => (int) $result ) );
+}
+add_action( 'init', 'diluxone_e2e_resume_page', 20 );
+
 /**
  * Reads or writes a person's meta as it is stored, without touching anything
  * else of the account (the `/user` write sets the password again).
