@@ -366,4 +366,94 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertFalse( get_user_by( 'email', $this->email( 'member7' ) ) );
 		$this->assertSame( 'held', diluxone_users_held_get( $seventh )['status'], 'still held' );
 	}
+
+	/* ── C16: how long it is held, by the add-on ─────────────────────── */
+
+	/** Sends the registration form; returns where it went. */
+	private function form( string $email ): string {
+		self::$mail = array();
+
+		$this->postAs(
+			0,
+			array(
+				'diluxone_users_register_nonce' => wp_create_nonce( 'diluxone_users_register' ),
+				'diluxone_users_email'          => $email,
+			)
+		);
+
+		return $this->expectRedirect( 'diluxone_users_register_request' );
+	}
+
+	public function test_c16_an_add_on_holds_the_form_for_thirty_days_and_google_for_the_default_thirty_minutes(): void {
+		$asked = array();
+
+		$this->hook(
+			'diluxone_users_new_account_hold_for',
+			static function ( $seconds, array $context ) use ( &$asked ) {
+				$asked[] = array( $seconds, $context );
+
+				return 'form' === $context['door'] ? 30 * DAY_IN_SECONDS : $seconds;
+			},
+			10,
+			2
+		);
+
+		$wait = $this->hold_there();
+		$sent = $this->form( $this->email( 'form' ) );
+		$this->assertStringStartsWith( $wait, $sent, 'the form sends the person to the add-on\'s page' );
+
+		$form = $this->handle( $sent );
+		$this->assertSame( array(), self::$mail, 'no mail while it is held' );
+		$social = $this->handle( $this->google( $this->email( 'social' ) ) );
+
+		$this->assertSame(
+			array(
+				array( 30 * MINUTE_IN_SECONDS, array( 'door' => 'form', 'email' => $this->email( 'form' ), 'provider' => '' ) ),
+				array( 30 * MINUTE_IN_SECONDS, array( 'door' => 'social', 'email' => $this->email( 'social' ), 'provider' => MockProvider::ID ) ),
+			),
+			$asked,
+			'the filter received each one\'s door, address and provider'
+		);
+
+		$this->assertSame( 30 * DAY_IN_SECONDS, (int) diluxone_users_held_get( $form )['expires'] - (int) diluxone_users_held_get( $form )['created'] );
+		$this->assertSame( 30 * MINUTE_IN_SECONDS, (int) diluxone_users_held_get( $social )['expires'] - (int) diluxone_users_held_get( $social )['created'] );
+
+		// Thirty minutes go by: Google's has expired, the form's has not.
+		$this->age( $form, 30 * MINUTE_IN_SECONDS );
+		$this->age( $social, 30 * MINUTE_IN_SECONDS );
+		$this->assertSame( 'held_expired', diluxone_users_held_resume( $social )->get_error_code(), 'the second expired at 30 minutes' );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'social' ) ) );
+
+		// A day later the form's is still there, and resumes.
+		$this->age( $form, DAY_IN_SECONDS );
+		$this->answer = null;
+		$_COOKIE      = array();
+		$user_id      = diluxone_users_held_resume( $form );
+		$this->assertIsInt( $user_id, 'the first is still there after a day' );
+		$this->assertSame( $user_id, get_user_by( 'email', $this->email( 'form' ) )->ID );
+	}
+
+	public function test_c16_what_the_filter_answers_is_kept_between_a_second_and_thirty_days(): void {
+		$answer = null;
+
+		$this->hook(
+			'diluxone_users_new_account_hold_for',
+			static function () use ( &$answer ) {
+				return $answer;
+			}
+		);
+
+		foreach ( array(
+			array( 0, 1 ),
+			array( -50, 1 ),
+			array( 90 * DAY_IN_SECONDS, 30 * DAY_IN_SECONDS ),
+			array( '3600', 30 * MINUTE_IN_SECONDS ),
+			array( 2.5, 30 * MINUTE_IN_SECONDS ),
+			array( null, 30 * MINUTE_IN_SECONDS ),
+			array( 120, 120 ),
+		) as $case ) {
+			$answer = $case[0];
+			$this->assertSame( $case[1], diluxone_users_held_for( 'form', 'a@example.test' ), wp_json_encode( $case[0] ) );
+		}
+	}
 }
