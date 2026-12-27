@@ -79,10 +79,33 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 		return $site;
 	}
 
+	/**
+	 * Whether the test runs on a network, where its case is.
+	 *
+	 * On a single site the case is the file's first line: there is no
+	 * network, so no network menu. That is asserted, and the test ends there
+	 * instead of being skipped; its single-site half is the counterpart named.
+	 */
+	private function on_a_network( string $counterpart ): bool {
+		if ( is_multisite() ) {
+			return true;
+		}
+
+		$this->the_admin();
+		$GLOBALS['submenu'] = array();
+		diluxone_users_network_menu();
+
+		$this->assertArrayNotHasKey( DILUXONE_USERS_MENU, $GLOBALS['submenu'], 'a single site has no network menu; its own case is ' . $counterpart );
+
+		return false;
+	}
+
 	/* ── The menu ──────────────────────────────────────────────────── */
 
 	public function test_the_network_menu_holds_the_networks_screens(): void {
-		$this->network_only( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' );
+		if ( ! $this->on_a_network( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' ) ) {
+			return;
+		}
 
 		$this->in_network_admin();
 		$this->the_admin();
@@ -120,7 +143,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	}
 
 	public function test_on_a_network_the_hubs_menu_leaves_the_networks_screens_out(): void {
-		$this->network_only( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' );
+		if ( ! $this->on_a_network( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' ) ) {
+			return;
+		}
 
 		$this->the_admin();
 		$GLOBALS['submenu'] = array();
@@ -134,7 +159,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	}
 
 	public function test_c6_on_the_hub_registration_is_right_above_access(): void {
-		$this->network_only( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' );
+		if ( ! $this->on_a_network( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' ) ) {
+			return;
+		}
 
 		$this->the_admin();
 		$GLOBALS['submenu'] = array();
@@ -151,7 +178,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	}
 
 	public function test_c6_network_admin_and_another_site_have_neither_and_send_to_the_hub(): void {
-		$this->network_only( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' );
+		if ( ! $this->on_a_network( 'test_a_single_site_has_no_network_menu_and_the_whole_menu_on_its_own' ) ) {
+			return;
+		}
 
 		$this->in_network_admin();
 		$this->the_admin();
@@ -174,7 +203,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	/* ── The network's front page ─────────────────────────────────── */
 
 	public function test_the_overview_names_the_sites_with_a_domain_of_their_own(): void {
-		$this->network_only( 'test_a_single_site_registers_none_of_the_networks_tabs' );
+		if ( ! $this->on_a_network( 'test_a_single_site_registers_none_of_the_networks_tabs' ) ) {
+			return;
+		}
 
 		$this->mapped_site();
 
@@ -191,7 +222,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	/* ── Deleting the plugin ───────────────────────────────────────── */
 
 	public function test_the_network_saves_its_answer_about_deleting_the_plugin_behind_its_nonce(): void {
-		$this->network_only( 'test_a_single_site_registers_none_of_the_networks_tabs' );
+		if ( ! $this->on_a_network( 'test_a_single_site_registers_none_of_the_networks_tabs' ) ) {
+			return;
+		}
 
 		$this->in_network_admin();
 		$this->the_admin();
@@ -211,7 +244,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	}
 
 	public function test_a_site_administrator_in_network_admin_cannot_change_it(): void {
-		$this->network_only( 'test_a_single_site_registers_none_of_the_networks_tabs' );
+		if ( ! $this->on_a_network( 'test_a_single_site_registers_none_of_the_networks_tabs' ) ) {
+			return;
+		}
 
 		$this->in_network_admin();
 		$admin = $this->site_admin();
@@ -240,7 +275,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	/* ── Membership ────────────────────────────────────────────────── */
 
 	public function test_confirming_every_site_on_a_big_network_queues_the_work_and_says_so(): void {
-		$this->network_only( 'test_a_single_site_registers_none_of_the_networks_tabs' );
+		if ( ! $this->on_a_network( 'test_a_single_site_registers_none_of_the_networks_tabs' ) ) {
+			return;
+		}
 
 		add_filter( 'diluxone_users_membership_inline', '__return_zero', 20 );
 
@@ -257,7 +294,9 @@ class CoverAdminNetworkTest extends IntegrationTestCase {
 	}
 
 	public function test_the_policy_tab_shows_the_queue_and_the_sync_button_once_confirmed(): void {
-		$this->network_only( 'test_a_single_site_registers_none_of_the_networks_tabs' );
+		if ( ! $this->on_a_network( 'test_a_single_site_registers_none_of_the_networks_tabs' ) ) {
+			return;
+		}
 
 		$this->in_network_admin();
 		$this->the_admin();
