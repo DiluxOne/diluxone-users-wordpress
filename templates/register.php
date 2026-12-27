@@ -94,6 +94,7 @@ defined( 'ABSPATH' ) || exit;
 			'missing' => 'register_missing',
 			'slow'    => 'register_slow',
 			'busy'    => 'register_busy',
+			'refused' => 'register_refused',
 			'closed'  => 'register_closed',
 			'error'   => 'register_error',
 			'phone'   => 'register_phone',

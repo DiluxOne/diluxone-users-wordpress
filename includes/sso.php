@@ -728,9 +728,11 @@ function diluxone_users_sso_pending_wanted( string $id, array $identity ): bool 
  *
  * @param array<string, mixed> $identity
  * @param string|null          $why      Set to why, when it returns 0: role, no_email, link_off,
- *                                       email_unverified, register_off, register_role, busy or create_failed.
+ *                                       email_unverified, register_off, register_role, busy, refused or create_failed.
+ * @param string|null          $note     Set, when an add-on refused the new account (`refused`), to the key
+ *                                       of its message (diluxone_users_new_account_note()).
  */
-function diluxone_users_sso_user( string $id, array $identity, ?string &$why = null ): int {
+function diluxone_users_sso_user( string $id, array $identity, ?string &$why = null, ?string &$note = null ): int {
 	$meta     = 'diluxone_users_sso_' . $id;
 	$existing = diluxone_users_sso_owner( $id, (string) ( $identity['id'] ?? '' ) );
 
@@ -759,6 +761,16 @@ function diluxone_users_sso_user( string $id, array $identity, ?string &$why = n
 		// so only the hourly limit is asked there.
 		if ( true !== diluxone_users_new_accounts_allowed( 'social', true !== ( $identity['proved'] ?? null ) ) ) {
 			$why = 'busy';
+
+			return 0;
+		}
+
+		// Then an add-on: a refusal's message is kept for the sign-in page.
+		$refused = diluxone_users_new_account_refused( 'social', (string) $identity['email'], $id );
+
+		if ( '' !== $refused ) {
+			$why  = 'refused';
+			$note = $refused;
 
 			return 0;
 		}
@@ -1142,11 +1154,12 @@ function diluxone_users_sso_handle( $wp = null ): void {
 	}
 
 	$why     = null;
-	$user_id = diluxone_users_sso_user( $id, $identity, $why );
+	$note    = null;
+	$user_id = diluxone_users_sso_user( $id, $identity, $why, $note );
 
 	if ( $user_id <= 0 ) {
 		diluxone_users_sso_log_refused( $id, $why ?? 'account' );
-		diluxone_users_sso_fail( 'busy' === $why ? 'busy' : 'social' );
+		diluxone_users_sso_fail( (string) $why, (string) $note );
 	}
 
 		/** See the filter of the same name in includes/login.php. */
@@ -1205,10 +1218,17 @@ function diluxone_users_sso_log_refused( string $id, string $reason ): void {
  * In a popup trip the redirect is caught on its way out, and the page that
  * opened the popup is the one sent there (diluxone_users_sso_popup_finish()).
  *
- * @param string $code The notice: `social`, or `busy` when a limit on new
- *                     accounts refused the account.
+ * @param string $code The notice: `social`, `busy` when a limit on new
+ *                     accounts refused the account, or `refused` when an
+ *                     add-on did; anything else is `social`.
+ * @param string $note With `refused`, the key of the add-on's message.
  */
-function diluxone_users_sso_fail( string $code = 'social' ): void {
+function diluxone_users_sso_fail( string $code = 'social', string $note = '' ): void {
+	if ( 'refused' === $code && '' !== $note ) {
+		wp_safe_redirect( diluxone_users_new_account_refused_url( diluxone_users_login_url(), $note ) );
+		exit;
+	}
+
 	wp_safe_redirect( add_query_arg( 'diluxone-users', 'busy' === $code ? 'busy' : 'social', diluxone_users_login_url() ) );
 	exit;
 }
