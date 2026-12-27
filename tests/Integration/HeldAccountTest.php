@@ -181,4 +181,49 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertNotSame( '', $out );
 		$this->assertSame( '', self::$cookies['diluxone_users_held']['value'], 'the browser\'s secret is cleared' );
 	}
+
+	/* ── C11: resumed from another browser ───────────────────────────── */
+
+	public function test_c11_a_held_account_resumed_from_another_browser_gets_its_way_in_by_mail(): void {
+		$this->hold_there();
+		$email  = $this->email( 'elsewhere' );
+		$handle = $this->handle( $this->google( $email ) );
+
+		// Another browser: a secret of its own, or none.
+		$this->answer = null;
+		self::$mail   = array();
+		$_COOKIE      = array( 'diluxone_users_held' => wp_generate_password( 32, false ) );
+
+		$user_id = diluxone_users_held_resume( $handle );
+
+		$this->assertIsInt( $user_id, 'no redirect: the id comes back' );
+		$user = get_user_by( 'email', $email );
+		$this->assertInstanceOf( \WP_User::class, $user, 'the account is created' );
+		$this->assertSame( $user->ID, $user_id );
+		$this->assertSame( 'sub-' . $this->run . '-' . $this->people, (string) get_user_meta( $user_id, 'diluxone_users_sso_' . MockProvider::ID, true ), 'linked to Google' );
+		$this->assertSame( 0, get_current_user_id(), 'no session opened there' );
+
+		$this->assertCount( 1, self::$mail, 'one mail' );
+		$this->assertSame( $email, $this->lastMail()['to'], 'to the address' );
+		$this->assertStringContainsString( 'diluxone_users_login=' . $user_id, (string) $this->lastMail()['message'], 'with the way in' );
+	}
+
+	public function test_c11_a_held_account_resumed_with_no_browser_on_a_password_only_site_gets_the_password_mail(): void {
+		$this->hold_there();
+		$email  = $this->email( 'server' );
+		$handle = $this->handle( $this->google( $email ) );
+
+		diluxone_users_update_option( 'diluxone_users_login_method', 'password' );
+		$this->assertFalse( diluxone_users_login_has_link() );
+
+		self::$mail = array();
+		$_COOKIE    = array();
+
+		$user_id = diluxone_users_held_resume( $handle );
+
+		$this->assertIsInt( $user_id );
+		$this->assertSame( 0, get_current_user_id() );
+		$this->assertCount( 1, self::$mail, 'WordPress\'s own mail to choose a password' );
+		$this->assertSame( $email, $this->lastMail()['to'] );
+	}
 }

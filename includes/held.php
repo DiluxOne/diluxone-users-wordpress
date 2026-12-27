@@ -498,6 +498,14 @@ function diluxone_users_held_resume( string $handle ) {
 		diluxone_users_complete_login( $user_id, 'social' === $door ? 'sso' : 'link', true, $redirect );
 	}
 
+	// Anywhere else no session opens: the way in goes to the address the door
+	// had, the one the site accepts, as the form chooses it.
+	if ( diluxone_users_login_has_link() ) {
+		diluxone_users_login_send( $user_id, $email, diluxone_users_token_create( $user_id ) );
+	} else {
+		wp_new_user_notification( $user_id, null, 'user' );
+	}
+
 	return $user_id;
 }
 
