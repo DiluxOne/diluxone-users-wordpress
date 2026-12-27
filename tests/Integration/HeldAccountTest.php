@@ -457,6 +457,120 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'diluxone_users_login=' . $user_id, (string) $this->lastMail()['message'], 'with the way in' );
 	}
 
+	/* ── The link door: the mailed link, opened, held ────────────────── */
+
+	/**
+	 * Asks for a sign-in link as an address nobody has; returns the link mailed.
+	 *
+	 * @return array{diluxone_users_signup: string, diluxone_users_token: string}
+	 */
+	private function link_mailed( string $email ): array {
+		self::$mail = array();
+
+		$this->postAs(
+			0,
+			array(
+				'diluxone_users_nonce' => wp_create_nonce( 'diluxone_users_login' ),
+				'diluxone_users_email' => $email,
+			)
+		);
+		$this->expectRedirect( 'diluxone_users_login_request' );
+
+		$this->assertSame( 1, preg_match( '/diluxone_users_signup=([a-z0-9]+)(?:&amp;|&#038;|&)diluxone_users_token=([A-Za-z0-9]+)/', (string) ( $this->lastMail()['message'] ?? '' ), $link ), 'the mail carries the sign-up link' );
+
+		return array(
+			'diluxone_users_signup' => $link[1],
+			'diluxone_users_token'  => $link[2],
+		);
+	}
+
+	/**
+	 * Opens a pending sign-up's link, as nobody; returns where it went.
+	 *
+	 * @param array{diluxone_users_signup: string, diluxone_users_token: string} $link
+	 */
+	private function open_link( array $link ): string {
+		wp_set_current_user( 0 );
+
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_POST                     = array();
+		$_COOKIE                   = array();
+		$_GET                      = $link;
+
+		$url = $this->expectRedirect( 'diluxone_users_signup_consume' );
+
+		$this->assertSame( 0, get_current_user_id(), 'nobody is signed in by the link while it is held' );
+
+		return $url;
+	}
+
+	public function test_an_opened_link_is_spent_held_and_resumed_in_the_same_browser_with_the_link_s_session(): void {
+		$email = $this->email( 'link' );
+		$link  = $this->link_mailed( $email );
+		$wait  = $this->hold_there();
+
+		$url = $this->open_link( $link );
+
+		$this->assertStringStartsWith( $wait, $url, 'sent to the add-on\'s page' );
+		$this->assertFalse( get_user_by( 'email', $email ), 'no account while it is held' );
+		$handle  = $this->handle( $url );
+		$browser = $this->browser();
+
+		// The link was spent before the hold: opened again, it is expired and
+		// makes no second hold.
+		$again = $this->open_link( $link );
+		$this->assertSame( 'expired', $this->redirectState( $again ), 'one mail makes one hold at most' );
+		$this->assertSame( '', $this->queryArg( $again, 'diluxone_users_signup' ) );
+
+		// The add-on resumes it in the browser that opened the link.
+		$via = '';
+		$this->hook(
+			'diluxone_users_logged_in',
+			static function ( $user_id, $door ) use ( &$via ): void {
+				$via = (string) $door;
+			},
+			10,
+			2
+		);
+
+		$this->answer = null;
+		$_GET         = array( 'diluxone_users_signup' => $handle );
+		$_COOKIE      = $browser;
+
+		$this->expectRedirect( static fn() => diluxone_users_held_resume( $handle ) );
+
+		$user = get_user_by( 'email', $email );
+		$this->assertInstanceOf( \WP_User::class, $user, 'the account exists once resumed' );
+		$this->assertSame( $user->ID, get_current_user_id(), 'the session is open' );
+		$this->assertSame( 'link', $via, 'opened as the link door' );
+		$this->assertSame( '', self::$cookies['diluxone_users_held']['value'], 'the browser\'s secret is cleared' );
+	}
+
+	public function test_an_opened_link_whose_hold_cannot_be_kept_is_refused_with_a_note_and_creates_nothing(): void {
+		global $wpdb;
+
+		$email = $this->email( 'nohold' );
+		$link  = $this->link_mailed( $email );
+		$this->hold_there();
+
+		// The database refuses the hold's row.
+		$table = diluxone_users_held_table();
+		$this->hook(
+			'query',
+			static fn( $query ) => is_string( $query ) && str_starts_with( ltrim( $query ), 'INSERT INTO `' . $table . '`' ) ? 'SELECT * FROM `' . $table . '_refused_here`' : $query
+		);
+		$errors = $wpdb->suppress_errors( true );
+
+		$url = $this->open_link( $link );
+
+		$wpdb->suppress_errors( $errors );
+
+		$this->assertSame( 'refused', $this->redirectState( $url ), 'refused, not held' );
+		$this->assertSame( '', $this->queryArg( $url, 'diluxone_users_signup' ), 'no handle' );
+		$this->assertMatchesRegularExpression( '/^[a-z0-9]{20}$/', $this->queryArg( $url, 'diluxone_users_note' ), 'a note\'s key' );
+		$this->assertFalse( get_user_by( 'email', $email ), 'no account' );
+	}
+
 	public function test_c16_what_the_filter_answers_is_kept_between_a_second_and_thirty_days(): void {
 		$answer = null;
 
