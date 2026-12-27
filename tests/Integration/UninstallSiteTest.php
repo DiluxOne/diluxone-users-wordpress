@@ -28,7 +28,6 @@ class UninstallSiteTest extends IntegrationTestCase {
 		$this->user = $this->make_user();
 
 		diluxone_users_log_install();
-		diluxone_users_held_install();
 		diluxone_users_update_option( 'diluxone_users_2fa_mode', 'required' );
 		diluxone_users_update_option(
 			'diluxone_users_fields',
@@ -64,10 +63,10 @@ class UninstallSiteTest extends IntegrationTestCase {
 		wp_cache_flush();
 	}
 
-	private function log_table_exists( string $name = 'diluxone_users_log' ): bool {
+	private function log_table_exists(): bool {
 		global $wpdb;
 
-		$table = $wpdb->prefix . $name;
+		$table = $wpdb->prefix . 'diluxone_users_log';
 
 		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
@@ -94,7 +93,6 @@ class UninstallSiteTest extends IntegrationTestCase {
 		set_transient( 'diluxone_users_flash_x_' . $this->user, 'm', HOUR_IN_SECONDS );
 		set_site_transient( 'diluxone_users_burst_register_x', array( 'n' => 1 ), HOUR_IN_SECONDS );
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'diluxone_users_log_purge' );
-		wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'diluxone_users_held_sweep' );
 		foreach ( array( 'diluxone_users_totp' => 'S', 'diluxone_users_passkeys' => array( array( 'id' => 'x' ) ), 'diluxone_users_handle' => 'ana', '_diluxone_users_link_hash' => 'h', 'diluxone_users_removed_from' => array( 2 ), 'diluxone_users_sso_legacy_microsoft' => 'graph-id' ) as $key => $value ) {
 			update_user_meta( $this->user, $key, $value );
 		}
@@ -113,7 +111,6 @@ class UninstallSiteTest extends IntegrationTestCase {
 		global $wpdb;
 		$this->assertSame( '0', (string) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%transient%diluxone\\_users\\_%'" ), 'the transients' );
 		$this->assertFalse( wp_next_scheduled( 'diluxone_users_log_purge' ), 'the cron events' );
-		$this->assertFalse( wp_next_scheduled( 'diluxone_users_held_sweep' ), 'the sweep of the held accounts' );
 		foreach ( array( 'diluxone_users_totp', 'diluxone_users_passkeys', 'diluxone_users_handle', '_diluxone_users_link_hash', 'diluxone_users_removed_from', 'diluxone_users_avatar', 'diluxone_users_sso_legacy_microsoft' ) as $key ) {
 			$this->assertSame( '', get_user_meta( $this->user, $key, true ), $key );
 		}
@@ -132,8 +129,6 @@ class UninstallSiteTest extends IntegrationTestCase {
 		$this->assertFalse( get_option( 'diluxone_users_fields' ) );
 		$this->assertFalse( get_option( 'diluxone_users_uninstall_wipe' ) );
 		$this->assertFalse( $this->log_table_exists() );
-		$this->assertFalse( $this->log_table_exists( 'diluxone_users_held' ), 'the held accounts' );
-		$this->assertFalse( get_option( 'diluxone_users_held_schema' ) );
 		$this->assertSame( '', get_user_meta( $this->user, 'diluxone_users_2fa_on', true ) );
 		$this->assertSame( '', get_user_meta( $this->user, 'diluxone_users_phone', true ) );
 	}
