@@ -76,7 +76,7 @@ function diluxone_users_panel_scopes(): array {
 		// The network's own page: how it is set up, whether its sites send
 		// people to the hub, and what happens to everybody's data when the
 		// plugin is deleted.
-		DILUXONE_USERS_MENU      => array(
+		DILUXONE_USERS_MENU       => array(
 			'network'   => 'network',
 			'hub'       => 'network',
 			'previews'  => 'network',
@@ -85,14 +85,14 @@ function diluxone_users_panel_scopes(): array {
 		// Each site has its own theme and its own dashboard: where the
 		// account link goes in its menus, and what its admin bar and its
 		// dashboard profile show, are that site's.
-		'diluxone-users-account' => array(
+		'diluxone-users-account'  => array(
 			'menu'      => 'site',
 			'dashboard' => 'site',
 		),
 		// What the log records and for how long is the network's, and so is
 		// the report of every site's rows; each site's own rows are still on
 		// its own Activity tab.
-		'diluxone-users-reports' => array(
+		'diluxone-users-reports'  => array(
 			'network-activity' => 'network',
 			'logging'          => 'network',
 		),
