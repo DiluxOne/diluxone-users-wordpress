@@ -226,4 +226,90 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertCount( 1, self::$mail, 'WordPress\'s own mail to choose a password' );
 		$this->assertSame( $email, $this->lastMail()['to'] );
 	}
+
+	/* ── C12: a handle that cannot be resumed ────────────────────────── */
+
+	/** Holds an account through the e-mail link's door directly; returns its handle. */
+	private function held( string $name, string $door = 'link' ): string {
+		$handle = diluxone_users_held_create( $door, $this->email( $name ), 'social' === $door ? MockProvider::ID : '' );
+		$this->assertMatchesRegularExpression( '/^[A-Za-z0-9]{32}$/', $handle );
+
+		return $handle;
+	}
+
+	/** Moves a hold's times back, as if this many seconds had gone by. */
+	private function age( string $handle, int $seconds ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = created - %d, expires = expires - %d WHERE handle = %s', diluxone_users_held_table(), $seconds, $seconds, hash( 'sha256', $handle ) ) );
+	}
+
+	private function users(): int {
+		return (int) count_users()['total_users'];
+	}
+
+	private function assert_nothing_created_and( string $code, $result, string $email ): void {
+		$this->assertInstanceOf( \WP_Error::class, $result, $code );
+		$this->assertSame( $code, $result->get_error_code() );
+		$this->assertFalse( get_user_by( 'email', $email ), 'nothing created: ' . $code );
+	}
+
+	public function test_c12_a_handle_used_expired_refused_or_made_up_creates_nothing_and_says_which(): void {
+		$_COOKIE = array();
+
+		// Used: the second resume of the same handle.
+		$used = $this->held( 'used' );
+		$this->assertIsInt( diluxone_users_held_resume( $used ) );
+		$before = $this->users();
+		$again  = diluxone_users_held_resume( $used );
+		$this->assertInstanceOf( \WP_Error::class, $again );
+		$this->assertSame( 'held_used', $again->get_error_code() );
+		$this->assertSame( $before, $this->users(), 'no second account' );
+
+		// Expired: its time is over.
+		$expired = $this->held( 'expired' );
+		$this->age( $expired, 31 * MINUTE_IN_SECONDS );
+		$this->assert_nothing_created_and( 'held_expired', diluxone_users_held_resume( $expired ), $this->email( 'expired' ) );
+		$this->assertInstanceOf( \WP_Error::class, diluxone_users_held_refuse( $expired ) );
+
+		// Refused: the add-on said no.
+		$refused = $this->held( 'refused' );
+		$this->assertTrue( diluxone_users_held_refuse( $refused ) );
+		$this->assert_nothing_created_and( 'held_refused', diluxone_users_held_resume( $refused ), $this->email( 'refused' ) );
+		$this->assertSame( 'held_refused', diluxone_users_held_refuse( $refused )->get_error_code(), 'refused once' );
+
+		// Made up: no such handle, or not even the shape of one.
+		$before = $this->users();
+		foreach ( array( wp_generate_password( 32, false ), 'short', '', str_repeat( '-', 32 ) ) as $made_up ) {
+			$result = diluxone_users_held_resume( $made_up );
+			$this->assertInstanceOf( \WP_Error::class, $result );
+			$this->assertSame( 'held_unknown', $result->get_error_code() );
+			$this->assertSame( 'held_unknown', diluxone_users_held_refuse( $made_up )->get_error_code() );
+		}
+		$this->assertSame( $before, $this->users() );
+
+		// The used one's resume and the refusal are in the log, without the handle.
+		$rows = (array) diluxone_users_log_search( array( 'event' => 'account_held_refused' ), 1, 1 )['rows'];
+		$this->assertCount( 1, $rows );
+		$this->assertStringNotContainsString( $refused, (string) wp_json_encode( $rows ) );
+	}
+
+	public function test_c12_an_address_that_got_an_account_meanwhile_is_not_created_twice(): void {
+		$_COOKIE = array();
+		$handle  = $this->held( 'meanwhile' );
+
+		$known = (int) wp_insert_user(
+			array(
+				'user_login' => $this->email( 'meanwhile' ),
+				'user_email' => $this->email( 'meanwhile' ),
+				'user_pass'  => wp_generate_password( 24 ),
+			)
+		);
+
+		$result = diluxone_users_held_resume( $handle );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'held_taken', $result->get_error_code() );
+		$this->assertSame( $known, get_user_by( 'email', $this->email( 'meanwhile' ) )->ID );
+	}
 }
