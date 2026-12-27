@@ -38,7 +38,10 @@ Only the plugin's own screens appear, in the dashboard.
 * **How people get in**: a sign-in link sent to the e-mail address they type
   (the box takes an address only), WordPress's own password form, or both;
   a registration form of the plugin's own; and control over WordPress's own
-  registration and profile screens.
+  registration and profile screens. New accounts are limited per address and
+  per hour through every way of creating one, the form carries a hidden field
+  that stops scripts without a captcha, and an add-on can refuse a new account
+  with its own message.
 * **Social login** with Google and Microsoft, a step-by-step guide for each
   console and a live test before one is turned on. DiluxOne Users+ Pro, a
   separate add-on, adds ten more providers.
