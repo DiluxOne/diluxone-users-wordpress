@@ -728,12 +728,12 @@ function diluxone_users_sso_pending_wanted( string $id, array $identity ): bool 
  *
  * @param array<string, mixed> $identity
  * @param string|null          $why      Set to why, when it returns 0: role, no_email, link_off,
- *                                       email_unverified, register_off, register_role, busy, refused or create_failed.
+ *                                       email_unverified, register_off, register_role, busy, refused, held or create_failed.
  * @param string|null          $note     Set, when an add-on refused the new account (`refused`), to the key
- *                                       of its message (diluxone_users_new_account_note()).
+ *                                       of its message (diluxone_users_new_account_note()); when it held
+ *                                       it (`held`), to the hold URL.
  */
 function diluxone_users_sso_user( string $id, array $identity, ?string &$why = null, ?string &$note = null ): int {
-	$meta     = 'diluxone_users_sso_' . $id;
 	$existing = diluxone_users_sso_owner( $id, (string) ( $identity['id'] ?? '' ) );
 
 	if ( $existing > 0 ) {
@@ -765,12 +765,23 @@ function diluxone_users_sso_user( string $id, array $identity, ?string &$why = n
 			return 0;
 		}
 
-		// Then an add-on: a refusal's message is kept for the sign-in page.
-		$refused = diluxone_users_new_account_refused( 'social', (string) $identity['email'], $id );
+		// Then an add-on: a refusal's message is kept for the sign-in page,
+		// and a hold keeps what linking needs (held.php).
+		$answer = diluxone_users_new_account_answer(
+			'social',
+			(string) $identity['email'],
+			$id,
+			array(
+				'id'        => (string) ( $identity['id'] ?? '' ),
+				'name'      => (string) ( $identity['name'] ?? '' ),
+				'last_name' => (string) ( $identity['last_name'] ?? '' ),
+				'proved'    => true === ( $identity['proved'] ?? null ),
+			)
+		);
 
-		if ( '' !== $refused ) {
-			$why  = 'refused';
-			$note = $refused;
+		if ( '' !== $answer ) {
+			$why  = diluxone_users_new_account_held( $answer ) ? 'held' : 'refused';
+			$note = $answer;
 
 			return 0;
 		}
@@ -790,7 +801,21 @@ function diluxone_users_sso_user( string $id, array $identity, ?string &$why = n
 		return 0;
 	}
 
-	update_user_meta( $user_id, $meta, $identity['id'] );
+	diluxone_users_sso_link_new( $user_id, $id, $identity );
+
+	return $user_id;
+}
+
+/**
+ * Links a social identity to an account and fills in the names it is missing.
+ *
+ * The end of diluxone_users_sso_user(), and of a held account from social
+ * sign-in once it is resumed (diluxone_users_held_resume()): one copy.
+ *
+ * @param array<string, mixed> $identity `id`, `name` and `last_name`.
+ */
+function diluxone_users_sso_link_new( int $user_id, string $id, array $identity ): void {
+	update_user_meta( $user_id, 'diluxone_users_sso_' . $id, (string) ( $identity['id'] ?? '' ) );
 
 	// The name is only filled in when it was empty: what the person typed on
 	// the site wins over whatever the social network says.
@@ -798,12 +823,12 @@ function diluxone_users_sso_user( string $id, array $identity, ?string &$why = n
 		'first_name' => 'name',
 		'last_name'  => 'last_name',
 	) as $field => $from ) {
-		if ( '' !== $identity[ $from ] && '' === (string) get_user_meta( $user_id, $field, true ) ) {
-			update_user_meta( $user_id, $field, $identity[ $from ] );
+		$value = (string) ( $identity[ $from ] ?? '' );
+
+		if ( '' !== $value && '' === (string) get_user_meta( $user_id, $field, true ) ) {
+			update_user_meta( $user_id, $field, $value );
 		}
 	}
-
-	return $user_id;
 }
 
 /**
@@ -1202,6 +1227,12 @@ function diluxone_users_sso_same_browser( array $stored ): bool {
  *                       diluxone_users_sso_user()'s, account or the provider's error.
  */
 function diluxone_users_sso_log_refused( string $id, string $reason ): void {
+	// A held account is not a refusal: the add-on finishes it, and writes
+	// `account_held_resumed` or `account_held_refused` then.
+	if ( 'held' === $reason ) {
+		return;
+	}
+
 	diluxone_users_log_record(
 		'sso_failed',
 		0,
@@ -1220,10 +1251,18 @@ function diluxone_users_sso_log_refused( string $id, string $reason ): void {
  *
  * @param string $code The notice: `social`, `busy` when a limit on new
  *                     accounts refused the account, or `refused` when an
- *                     add-on did; anything else is `social`.
- * @param string $note With `refused`, the key of the add-on's message.
+ *                     add-on did; `held` when an add-on held it, which is
+ *                     no notice; anything else is `social`.
+ * @param string $note With `refused`, the key of the add-on's message; with
+ *                     `held`, the hold URL the add-on gave, where the person
+ *                     is sent.
  */
 function diluxone_users_sso_fail( string $code = 'social', string $note = '' ): void {
+	if ( 'held' === $code && '' !== $note ) {
+		wp_safe_redirect( $note );
+		exit;
+	}
+
 	if ( 'refused' === $code && '' !== $note ) {
 		wp_safe_redirect( diluxone_users_new_account_refused_url( diluxone_users_login_url(), $note ) );
 		exit;

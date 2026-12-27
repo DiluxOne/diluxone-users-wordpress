@@ -325,12 +325,15 @@ class NewAccountFilterTest extends IntegrationTestCase {
 		$this->assertSame( 'refused', $this->redirectState( $url ) );
 		$this->assertStringContainsString( 'Your account could not be created.', $this->land( $url, 'register' ) );
 
-		// A same-site URL holds only once holding exists: for now, refused too.
+		// A same-site URL holds: sent there with a handle, and no account yet.
 		$this->answer = home_url( '/wait-here/' );
 		$held         = $this->email( 'held' );
+		$url          = $this->form( $held );
 
-		$this->assertSame( 'refused', $this->redirectState( $this->form( $held ) ) );
+		$this->assertStringStartsWith( home_url( '/wait-here/' ), $url );
+		$this->assertMatchesRegularExpression( '/^[A-Za-z0-9]{32}$/', $this->queryArg( $url, 'diluxone_users_signup' ) );
 		$this->assertFalse( get_user_by( 'email', $held ) );
+		$this->assertSame( array(), self::$mail, 'no mail while it is held' );
 	}
 
 	public function test_c9_a_forged_note_shows_only_the_generic_words(): void {

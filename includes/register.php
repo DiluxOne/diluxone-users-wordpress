@@ -329,7 +329,7 @@ function diluxone_users_register_capped_log( string $event, string $door, string
  * @param string $provider The network's slug, for 'social'; '' otherwise.
  * @return null|WP_Error|string `null` to go on; a `WP_Error` to refuse, its
  *                              message shown to the person; a same-site URL
- *                              to hold the account there (refused for now).
+ *                              to hold the account there (held.php).
  */
 function diluxone_users_new_account_ask( string $door, string $email, string $provider = '' ) {
 	/**
@@ -337,8 +337,10 @@ function diluxone_users_new_account_ask( string $door, string $email, string $pr
 	 *
 	 * Return `null` to let it be created, or a `WP_Error` to refuse it: its
 	 * message is shown on the registration form or the sign-in page, as
-	 * plain text. A same-site URL is the place to hold it at; until holding
-	 * exists it refuses with the generic message, as any other answer does.
+	 * plain text. A same-site URL holds it: the person is sent there with a
+	 * handle (`diluxone_users_signup`), and the add-on finishes it with
+	 * diluxone_users_held_resume() or diluxone_users_held_refuse(). Any
+	 * other answer refuses with the generic message.
 	 *
 	 * @since 1.2.0
 	 *
@@ -412,22 +414,78 @@ function diluxone_users_new_account_note_take(): string {
 /**
  * Asks add-ons about a new account and, when one refuses, keeps its message.
  *
- * @return string '' to go on; the note's key when refused. Every answer but
- *                `null` refuses for now, a same-site URL included, with the
- *                generic message when it is not a `WP_Error`.
+ * @return string '' to go on, a same-site URL included (the door holds it
+ *                there, diluxone_users_new_account_answer()); the note's key
+ *                when refused, with the generic message when the answer is
+ *                not a `WP_Error`.
  */
 function diluxone_users_new_account_refused( string $door, string $email, string $provider = '' ): string {
+	$answer = diluxone_users_new_account_ask( $door, $email, $provider );
+
+	if ( null === $answer || is_string( $answer ) ) {
+		return '';
+	}
+
+	return diluxone_users_new_account_note( $answer );
+}
+
+/**
+ * Asks add-ons about a new account: go on, refuse, or hold it.
+ *
+ * What the three doors ask, right before the account would be created. A
+ * same-site URL holds it (held.php): one row keeps what the door needs to
+ * finish it, and the answer is that URL with the handle the add-on resumes or
+ * refuses it with (`diluxone_users_signup`). A hold that cannot be kept is
+ * refused with the generic message, never created.
+ *
+ * @param string               $door     'form', 'link' or 'social'.
+ * @param string               $email    The address the account would have.
+ * @param string               $provider The network's slug, for 'social'; '' otherwise.
+ * @param array<string, mixed> $data     What the door needs to finish a held account.
+ * @return string '' to go on; a note's key when refused; the hold URL when
+ *                held (diluxone_users_new_account_held() tells them apart).
+ */
+function diluxone_users_new_account_answer( string $door, string $email, string $provider = '', array $data = array() ): string {
 	$answer = diluxone_users_new_account_ask( $door, $email, $provider );
 
 	if ( null === $answer ) {
 		return '';
 	}
 
-	if ( ! $answer instanceof WP_Error ) {
-		$answer = new WP_Error( 'refused', __( 'Your account could not be created.', 'diluxone-users' ) );
+	if ( is_string( $answer ) ) {
+		return diluxone_users_new_account_hold( $answer, $door, $email, $provider, $data );
 	}
 
 	return diluxone_users_new_account_note( $answer );
+}
+
+/**
+ * Holds a new account at the URL an add-on answered.
+ *
+ * @param string               $url      The same-site URL diluxone_users_new_account_ask() returned.
+ * @param string               $door     'form', 'link' or 'social'.
+ * @param string               $email    The address the account would have.
+ * @param string               $provider The network's slug, for 'social'; '' otherwise.
+ * @param array<string, mixed> $data     What the door needs to finish it.
+ * @return string The hold URL, with its handle; a note's key, with the
+ *                generic message, when the hold could not be kept.
+ */
+function diluxone_users_new_account_hold( string $url, string $door, string $email, string $provider = '', array $data = array() ): string {
+	$handle = diluxone_users_held_create( $door, $email, $provider, $data, diluxone_users_hub_on() ? diluxone_users_return_held() : '' );
+
+	if ( '' !== $handle ) {
+		return add_query_arg( 'diluxone_users_signup', $handle, $url );
+	}
+
+	return diluxone_users_new_account_note( new WP_Error( 'refused', __( 'Your account could not be created.', 'diluxone-users' ) ) );
+}
+
+/**
+ * Is this answer of diluxone_users_new_account_answer() a hold URL, rather
+ * than a note's key or ''?
+ */
+function diluxone_users_new_account_held( string $answer ): bool {
+	return '' !== $answer && 1 !== preg_match( '/^[a-z0-9]{20}$/', $answer );
 }
 
 /**
@@ -529,11 +587,12 @@ function diluxone_users_register_request(): void {
 		exit;
 	}
 
-	// The last word before the account exists is an add-on's.
-	$note = diluxone_users_new_account_refused( 'form', $email );
+	// The last word before the account exists is an add-on's: go on, refuse,
+	// or hold it with the answers, saved once it is resumed (held.php).
+	$answer = diluxone_users_new_account_answer( 'form', $email, '', diluxone_users_register_answers( diluxone_users_posted_fields( 'diluxone_users_register', 'diluxone_users_register_nonce' ) ) );
 
-	if ( '' !== $note ) {
-		wp_safe_redirect( diluxone_users_new_account_refused_url( $back, $note ) );
+	if ( '' !== $answer ) {
+		wp_safe_redirect( diluxone_users_new_account_held( $answer ) ? $answer : diluxone_users_new_account_refused_url( $back, $answer ) );
 		exit;
 	}
 

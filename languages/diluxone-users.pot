@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: 1970-01-01 00:00+0000\n"
 "POT-Creation-Date: 1970-01-01 00:00+0000\n"
-"Project-Id-Version: DiluxOne Users+ 1.0.1\n"
+"Project-Id-Version: DiluxOne Users+ 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/diluxone-users\n"
 "X-Domain: diluxone-users\n"
 
@@ -1425,6 +1425,9 @@ msgstr ""
 msgid "Done: your file is ready. We have e-mailed you the link, and you can also download it from your account."
 msgstr ""
 
+msgid "Door"
+msgstr ""
+
 msgid "Download"
 msgstr ""
 
@@ -1954,7 +1957,22 @@ msgstr ""
 msgid "Height"
 msgstr ""
 
+msgid "Held account refused"
+msgstr ""
+
+msgid "Held account resumed"
+msgstr ""
+
+msgid "Held accounts"
+msgstr ""
+
+msgid "Held on"
+msgstr ""
+
 msgid "Held to a reading column"
+msgstr ""
+
+msgid "Held until"
 msgstr ""
 
 #. translators: %s: first name
@@ -4578,6 +4596,9 @@ msgstr ""
 msgid "The account area with a cover"
 msgstr ""
 
+msgid "The account could not be created."
+msgstr ""
+
 msgid "The account is closed"
 msgstr ""
 
@@ -5367,6 +5388,9 @@ msgstr ""
 msgid "There is no social network turned on, so there is nothing to link."
 msgstr ""
 
+msgid "There is no such held account."
+msgstr ""
+
 msgid "There is nothing in it."
 msgstr ""
 
@@ -5426,6 +5450,9 @@ msgstr ""
 msgid "This account was closed."
 msgstr ""
 
+msgid "This address already has an account."
+msgstr ""
+
 msgid "This cannot be undone."
 msgstr ""
 
@@ -5445,6 +5472,15 @@ msgid "This file is no longer there. Ask for your data again."
 msgstr ""
 
 msgid "This file is not yours to download."
+msgstr ""
+
+msgid "This held account has expired."
+msgstr ""
+
+msgid "This held account was already resumed."
+msgstr ""
+
+msgid "This held account was refused."
 msgstr ""
 
 msgid "This is about the person the data belongs to. Whoever administers the site can always change it from that person’s profile: otherwise a field with one change in it turns into a typo nobody can fix."

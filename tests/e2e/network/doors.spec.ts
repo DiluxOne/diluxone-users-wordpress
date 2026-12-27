@@ -229,6 +229,88 @@ test.describe('A site of the network has no sign-in of its own: its doors are th
 	});
 });
 
+test.describe('An add-on holds a new account, and resumes it (#341)', () => {
+	test.beforeEach(async ({ hub }) => {
+		await hub.set({
+			diluxone_e2e_sso: 1,
+			diluxone_e2e_hold: 1,
+			diluxone_users_sso: MOCK,
+			diluxone_users_sso_login: 1,
+			diluxone_users_sso_register: 1,
+			diluxone_users_login_method: 'both',
+			diluxone_users_2fa_mode: 'off',
+		});
+	});
+
+	/** From /beta/ to Google and back, held: the handle the add-on's page got. */
+	async function heldFromGoogle(page: Page, hub: SiteHandle, beta: SiteHandle, email: string): Promise<string> {
+		await hub.site.setIdentity({ sub: `mock|${email}`, email, email_verified: true });
+		await toTheHub(page, beta, hub);
+
+		await Promise.all([
+			page.waitForURL((url) => url.searchParams.get('diluxone_e2e_held') === '1', { waitUntil: 'domcontentloaded' }),
+			ssoButton(page, 'mock').click(),
+		]);
+
+		expect(page.url().startsWith(hub.url), 'held on the add-on’s page, on the hub').toBe(true);
+
+		const handle = new URL(page.url()).searchParams.get('diluxone_users_signup') ?? '';
+
+		expect(handle, 'with the handle').toMatch(/^[A-Za-z0-9]{32}$/);
+		expect((await hub.site.user(email)).exists, 'no account while it is held').toBe(false);
+		expect(await whoOn(page, hub.url), 'nobody signed in').toBeNull();
+
+		return handle;
+	}
+
+	test('C10: held from Google, resumed in the same browser: signed in, back on /beta/, a member', async ({ page, hub, beta }) => {
+		const email = freshEmail('held-same');
+		const handle = await heldFromGoogle(page, hub, beta, email);
+
+		await page.goto(`${hub.url}?diluxone_e2e_resume=${handle}`);
+		await backOn(page, beta, 'resumed, back on /beta/');
+
+		expect(await whoOn(page, beta.url)).toBe(email);
+		expect((await hub.site.user(email)).exists, 'the account exists once resumed').toBe(true);
+		expect((await beta.site.user(email)).member).toBe(true);
+
+		// The handle is spent.
+		const again = await page.request.get(`${hub.url}?diluxone_e2e_resume=${handle}`);
+
+		expect(await again.json()).toEqual({ error: 'held_used' });
+	});
+
+	test('C11: held from Google, resumed from another browser: no session there, the way in by mail', async ({
+		page,
+		browser,
+		hub,
+		beta,
+	}) => {
+		const email = freshEmail('held-elsewhere');
+		const handle = await heldFromGoogle(page, hub, beta, email);
+
+		const context = await browser.newContext();
+		const elsewhere = await context.newPage();
+
+		try {
+			const answer = await elsewhere.request.get(`${hub.url}?diluxone_e2e_resume=${handle}`);
+			const body = (await answer.json()) as { user?: number };
+
+			expect(body.user, 'the account’s id comes back').toBeGreaterThan(0);
+			expect((await hub.site.user(email)).exists, 'created').toBe(true);
+			expect(await whoOn(elsewhere, hub.url), 'no session in that browser').toBeNull();
+			expect(await whoOn(page, hub.url), 'nor in the one it was held in').toBeNull();
+
+			const link = linkIn(await waitForMail(hub.site, email));
+
+			await elsewhere.goto(link);
+			expect(await whoOn(elsewhere, hub.url), 'the mailed link is the way in').toBe(email);
+		} finally {
+			await context.close();
+		}
+	});
+});
+
 test.describe('WordPress’s own doors on /beta/ are the hub’s', () => {
 	test('/beta/wp-login.php opens the hub’s, and signing in there comes back to /beta/', async ({ page, hub, alpha, beta }) => {
 		const email = freshEmail('hub-wplogin');

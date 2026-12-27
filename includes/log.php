@@ -374,6 +374,7 @@ function diluxone_users_log_unschedule( $network_wide = false ): void {
  */
 function diluxone_users_switched_off_here(): void {
 	wp_clear_scheduled_hook( DILUXONE_USERS_LOG_PURGE );
+	wp_clear_scheduled_hook( DILUXONE_USERS_HELD_SWEEP );
 	delete_option( 'rewrite_rules' );
 	diluxone_users_delete_option( 'diluxone_users_rewrite_version' );
 }
@@ -496,21 +497,23 @@ function diluxone_users_log_groups(): array {
  */
 function diluxone_users_log_events(): array {
 	$events = array(
-		'signed_in'        => 'access',
-		'signed_out'       => 'access',
-		'sign_in_failed'   => 'access',
-		'2fa_failed'       => 'access',
-		'register_capped'  => 'access',
-		'register_trapped' => 'access',
-		'sso_failed'       => 'social',
-		'nextend_moved'    => 'social',
-		'email_changed'    => 'account',
-		'password_changed' => 'account',
-		'name_changed'     => 'account',
-		'profile_saved'    => 'account',
-		'2fa_on'           => 'security',
-		'2fa_off'          => 'security',
-		'sessions_closed'  => 'security',
+		'signed_in'            => 'access',
+		'signed_out'           => 'access',
+		'sign_in_failed'       => 'access',
+		'2fa_failed'           => 'access',
+		'register_capped'      => 'access',
+		'register_trapped'     => 'access',
+		'account_held_resumed' => 'access',
+		'account_held_refused' => 'access',
+		'sso_failed'           => 'social',
+		'nextend_moved'        => 'social',
+		'email_changed'        => 'account',
+		'password_changed'     => 'account',
+		'name_changed'         => 'account',
+		'profile_saved'        => 'account',
+		'2fa_on'               => 'security',
+		'2fa_off'              => 'security',
+		'sessions_closed'      => 'security',
 	);
 
 	/**
@@ -549,21 +552,23 @@ function diluxone_users_log_events(): array {
  */
 function diluxone_users_log_labels(): array {
 	$labels = array(
-		'signed_in'        => __( 'Signed in', 'diluxone-users' ),
-		'signed_out'       => __( 'Signed out', 'diluxone-users' ),
-		'sign_in_failed'   => __( 'Sign-in refused', 'diluxone-users' ),
-		'2fa_failed'       => __( 'Second step refused', 'diluxone-users' ),
-		'register_capped'  => __( 'New account stopped by a limit', 'diluxone-users' ),
-		'register_trapped' => __( 'New account stopped as a script', 'diluxone-users' ),
-		'sso_failed'       => __( 'Social sign-in refused', 'diluxone-users' ),
-		'nextend_moved'    => __( 'Moved from Nextend Social Login', 'diluxone-users' ),
-		'email_changed'    => __( 'E-mail address changed', 'diluxone-users' ),
-		'password_changed' => __( 'Password changed', 'diluxone-users' ),
-		'name_changed'     => __( 'Public name changed', 'diluxone-users' ),
-		'profile_saved'    => __( 'Details saved', 'diluxone-users' ),
-		'2fa_on'           => __( 'Two-step verification turned on', 'diluxone-users' ),
-		'2fa_off'          => __( 'Two-step verification turned off', 'diluxone-users' ),
-		'sessions_closed'  => __( 'Sessions closed', 'diluxone-users' ),
+		'signed_in'            => __( 'Signed in', 'diluxone-users' ),
+		'signed_out'           => __( 'Signed out', 'diluxone-users' ),
+		'sign_in_failed'       => __( 'Sign-in refused', 'diluxone-users' ),
+		'2fa_failed'           => __( 'Second step refused', 'diluxone-users' ),
+		'register_capped'      => __( 'New account stopped by a limit', 'diluxone-users' ),
+		'register_trapped'     => __( 'New account stopped as a script', 'diluxone-users' ),
+		'account_held_resumed' => __( 'Held account resumed', 'diluxone-users' ),
+		'account_held_refused' => __( 'Held account refused', 'diluxone-users' ),
+		'sso_failed'           => __( 'Social sign-in refused', 'diluxone-users' ),
+		'nextend_moved'        => __( 'Moved from Nextend Social Login', 'diluxone-users' ),
+		'email_changed'        => __( 'E-mail address changed', 'diluxone-users' ),
+		'password_changed'     => __( 'Password changed', 'diluxone-users' ),
+		'name_changed'         => __( 'Public name changed', 'diluxone-users' ),
+		'profile_saved'        => __( 'Details saved', 'diluxone-users' ),
+		'2fa_on'               => __( 'Two-step verification turned on', 'diluxone-users' ),
+		'2fa_off'              => __( 'Two-step verification turned off', 'diluxone-users' ),
+		'sessions_closed'      => __( 'Sessions closed', 'diluxone-users' ),
 	);
 
 	/**

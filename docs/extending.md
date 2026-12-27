@@ -332,8 +332,8 @@ add_filter( 'diluxone_users_new_account', function ( $answer, array $context ) {
 created, and its message is shown as plain text (tags stripped, escaped) on the
 registration form, for the form, or on the sign-in page, for the link and
 social sign-in. Any other answer refuses with the generic sentence, "Your
-account could not be created."; a same-site URL is reserved for holding the
-account at that page, and until holding exists it refuses too. Only a new
+account could not be created."; a same-site URL holds the account (below).
+Only a new
 account is asked about: somebody who already has an account signs in through
 every door without the filter being asked. The link is asked when it is opened,
 not when it is mailed, so the sign-in form keeps answering the same thing
@@ -350,6 +350,69 @@ deleted when it is read, so the address never carries the text. Without a note
 (expired, read already, never one) the notice shows its own words. The two
 notices are `register_refused` and `login_refused` in
 `diluxone_users_login_messages()`, editable on the Messages tabs like the others.
+
+### Holding a new account
+
+A same-site URL answered by `diluxone_users_new_account` holds the account
+there (`includes/held.php`): nothing is created yet, nothing is mailed, and the
+person is sent to that URL with the hold's handle added as
+`diluxone_users_signup` (32 letters and digits). The add-on finishes it later,
+on that page or from its own server code:
+
+```php
+add_filter( 'diluxone_users_new_account', function ( $answer, array $context ) {
+	return 'social' === $context['door'] ? home_url( '/one-more-step/' ) : $answer;
+}, 10, 2 );
+
+// On /one-more-step/, once the person did what the add-on asks:
+$handle = sanitize_text_field( wp_unslash( $_GET['diluxone_users_signup'] ?? '' ) );
+$result = diluxone_users_held_resume( $handle ); // or diluxone_users_held_refuse( $handle )
+```
+
+`diluxone_users_held_resume( string $handle ): int|WP_Error` creates the
+account through `diluxone_users_create_account()` and ends it the way its door
+would: the form's answers are saved and `diluxone_users_registered` fires, a
+social identity is linked (`diluxone_users_sso_link_new()`). For the e-mail
+link and social sign-in, in the browser the account was held in, the one
+holding the `diluxone_users_held` cookie (an HttpOnly random secret, kept as
+long as the hold), the session opens through
+`diluxone_users_complete_login()`, so the second step and the missing fields
+still apply, and the request ends with its redirect. Anywhere else, from code
+with no browser, or for the registration form in any browser (its address was
+typed, never proved, and the ordinary form never opens a session either), no
+session opens: the way in is mailed to the address
+(the sign-in link, or WordPress's mail to choose a password on a password-only
+site) and the account's id is returned. Before it creates anything it asks the
+limits again: the hourly limit always (`capped_hourly`), the count per machine
+unless the current user has `manage_options` (`capped_address`); refused, the
+hold stays and the same handle works once the limit allows it, before it
+expires. A held account is counted against the hour when it is created, not
+when it is held.
+
+`diluxone_users_held_refuse( string $handle ): true|WP_Error` refuses it: it is
+never created. Both return a `WP_Error` whose code says why a handle cannot be
+used: `held_unknown` (no such handle), `held_used` (resumed already),
+`held_refused`, `held_expired`; resume also `held_taken` (the address got an
+account meanwhile; no second one is made) and `held_failed` (WordPress refused
+the account; the hold stays). The claim is one conditional `UPDATE`, so of two
+resumes at once one creates the account and the other gets `held_used`. Each
+resume and refusal writes `account_held_resumed` or `account_held_refused` to
+the activity log (group `access`), with the door and the provider, never the
+handle.
+
+How long a hold lasts is the filter
+`diluxone_users_new_account_hold_for( int $seconds, array $context )` (since
+1.2.0): 30 minutes, with the same `door`, `email` and `provider` as the
+question; the answer is kept between 1 second and 30 days, and anything but an
+int is 30 minutes. A hold a day past its time is deleted by the hourly event
+`diluxone_users_held_sweep`; until then its handle answers with its own code.
+
+The doors use `diluxone_users_new_account_answer( $door, $email, $provider, $data )`,
+which returns `''` (go on), a note's key (refused) or the hold URL
+(`diluxone_users_new_account_held()` tells them apart). The e-mail link spends
+its link before it holds, so one mail makes one hold at most; social sign-in
+redirects to the hold URL through `diluxone_users_sso_fail( 'held', $url )`,
+and writes no `sso_failed` row for it.
 
 ### Ways in
 
