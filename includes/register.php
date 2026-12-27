@@ -340,7 +340,20 @@ function diluxone_users_register_request(): void {
 		exit;
 	}
 
-	$email = isset( $_POST['diluxone_users_email'] ) && is_string( $_POST['diluxone_users_email'] ) ? sanitize_email( wp_unslash( $_POST['diluxone_users_email'] ) ) : '';
+	// The hidden field (templates/register.php): only a script fills it in.
+	// It gets the answer of a registration that worked, so it learns nothing,
+	// and nothing behind it: no account, no mail, no count charged, one row
+	// in the log an hour. A theme's copy of the form without it has no trap.
+	$trap = isset( $_POST['diluxone_users_homepage'] ) && is_string( $_POST['diluxone_users_homepage'] ) ? sanitize_text_field( wp_unslash( $_POST['diluxone_users_homepage'] ) ) : '';
+
+	if ( '' !== $trap ) {
+		diluxone_users_register_capped_log( 'register_trapped', 'form' );
+
+		wp_safe_redirect( add_query_arg( 'diluxone-users', 'registered', $back ) );
+		exit;
+	}
+
+	$email =isset( $_POST['diluxone_users_email'] ) && is_string( $_POST['diluxone_users_email'] ) ? sanitize_email( wp_unslash( $_POST['diluxone_users_email'] ) ) : '';
 
 	if ( '' === $email || ! is_email( $email ) ) {
 		wp_safe_redirect( add_query_arg( 'diluxone-users', 'email', $back ) );
