@@ -4,7 +4,7 @@ Tags: users, login, passwordless, two-factor, account
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,6 +253,11 @@ plugin also asks Microsoft for `User.Read` and reads `graph.microsoft.com/v1.0/m
 
 == Changelog ==
 
+
+= 1.2.0 =
+* New accounts are limited through every way of creating one: social sign-in now counts new accounts per address like the registration form and the e-mail link do (six an hour), and a new Registration › Limits tab caps how many new accounts the whole site, or network, takes in an hour (200 by default, 0 for no limit). Past a limit the person is told there are too many new accounts right now, people who already have an account are never stopped, and the activity log says once an hour which limit stopped them and where.
+* The registration form now carries a hidden field that only scripts fill in: they get the answer of a registration that worked while no account is created and nothing is mailed, and the activity log says so once an hour. Add-ons can now refuse a new account through the form, the e-mail link or social sign-in, with their own message shown on the form or the sign-in page; people who already have an account are never asked about.
+* Add-ons can now hold a new account before it is created, through the registration form, the e-mail link or social sign-in, and send the person to a page of their own for one more step; the add-on then creates it or turns it down. Resumed in the same browser, a person who came through the e-mail link or social sign-in ends signed in as with any other way in, while one who came through the registration form gets the way in by e-mail, as the form always does; resumed anywhere else, the account is created and the way in goes by e-mail. The site's limits on new accounts are asked again when it is created.
 
 = 1.1.0 =
 * User fields, Social login and Design open on a Summary of what each has set up, like Access, Security and the account area, and every Summary (and the network's Membership screen) lists, one row each, what DiluxOne Users+ Pro would add to it. Every "Learn about Users+ Pro" link goes to the same page in every language.
