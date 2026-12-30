@@ -200,4 +200,31 @@ class HeldDetailsTest extends TestCase {
 		$this->database( $this->row( array( 'expires' => (string) ( time() + 60 ) ) ) );
 		$this->assertSame( 'held', $this->read()['status'] ?? null, 'a minute before, it is held' );
 	}
+
+	/* ── C5: no hold, no details ─────────────────────────────────────── */
+
+	public function test_c5_a_handle_that_is_not_one_is_null_and_asks_the_database_nothing(): void {
+		$database = $this->database( $this->row() );
+
+		foreach ( array( '', 'short', str_repeat( '-', 32 ), self::HANDLE . '6', ' ' . substr( self::HANDLE, 1 ) ) as $malformed ) {
+			$this->assertNull( $this->read( $malformed ), '"' . $malformed . '"' );
+		}
+
+		$this->assertSame( 0, $database->asked, 'no query' );
+	}
+
+	public function test_c5_a_handle_with_no_row_is_null(): void {
+		// Another hold's row is there; this handle never existed, or was swept.
+		$this->database( $this->row() );
+		$this->assertNull( $this->read( strrev( self::HANDLE ) ) );
+
+		$this->database( null );
+		$this->assertNull( $this->read() );
+	}
+
+	public function test_c5_a_site_that_never_held_an_account_has_no_table_and_answers_null(): void {
+		$this->database( $this->row(), false );
+
+		$this->assertNull( $this->read() );
+	}
 }

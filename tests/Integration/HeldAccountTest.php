@@ -676,6 +676,45 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( 'held', diluxone_users_held_get( $handle )['status'], 'the row says held: the time is what expired it' );
 	}
 
+	public function test_details_c5_a_handle_with_no_hold_behind_it_reads_null(): void {
+		foreach ( array( '', 'short', str_repeat( '-', 32 ), wp_generate_password( 33, false ), wp_generate_password( 32, false ) ) as $made_up ) {
+			$this->assertNull( $this->details( $made_up ), '"' . $made_up . '"' );
+		}
+
+		$swept = $this->held( 'reads-swept' );
+		$this->age( $swept, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+		$this->assertSame( 'expired', $this->details( $swept )['status'], 'there until the sweep' );
+
+		diluxone_users_held_sweep();
+
+		$this->assertNull( $this->details( $swept ), 'swept' );
+	}
+
+	public function test_details_only_read_the_row_is_as_it_was_and_the_log_says_nothing(): void {
+		global $wpdb;
+
+		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'access', 'account', 'security' ) );
+		$this->assertTrue( diluxone_users_log_table_exists() );
+
+		$logged = static function () use ( $wpdb ): int {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', diluxone_users_log_table() ) );
+		};
+
+		$handle  = $this->held( 'reads-only' );
+		$expired = $this->held( 'reads-only-expired' );
+		$this->age( $expired, HOUR_IN_SECONDS );
+		$rows = array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) );
+		$log  = $logged();
+
+		$this->assertNotNull( $this->details( $handle ) );
+		$this->assertNotNull( $this->details( $expired ) );
+		$this->assertNull( $this->details( wp_generate_password( 32, false ) ) );
+
+		$this->assertSame( $rows, array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) ), 'the rows are as they were' );
+		$this->assertSame( $log, $logged(), 'no log entry' );
+	}
+
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
 
 	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {
