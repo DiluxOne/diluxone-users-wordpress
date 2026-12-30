@@ -338,6 +338,40 @@ function diluxone_users_held_state_error( ?array $row ): ?WP_Error {
 }
 
 /**
+ * What an add-on may read of a held account; null when there is none.
+ *
+ * It only reads. The five keys are named one by one, so nothing else of the
+ * row (the browser's hash, the door's data, a column added later) leaves with
+ * them. The status follows the rule resume() and refuse() go by, so an
+ * `expired` hold is one that neither would take. The values are raw: whoever
+ * prints them escapes them.
+ *
+ * @param string $handle The handle the person was sent away with.
+ * @return array{door: string, email: string, provider: string, status: string, expires: int}|null
+ *         `door` is 'form', 'link' or 'social'; `provider` the network's slug
+ *         for 'social', '' otherwise; `status` 'held', 'used', 'refused' or
+ *         'expired'; `expires` a unix time.
+ */
+function diluxone_users_held_details( string $handle ): ?array {
+	$row = diluxone_users_held_get( $handle );
+
+	if ( null === $row ) {
+		return null;
+	}
+
+	$error = diluxone_users_held_state_error( $row );
+	$door  = (string) $row['door'];
+
+	return array(
+		'door'     => $door,
+		'email'    => (string) $row['email'],
+		'provider' => 'social' === $door ? (string) $row['provider'] : '',
+		'status'   => null === $error ? 'held' : substr( (string) $error->get_error_code(), strlen( 'held_' ) ),
+		'expires'  => (int) $row['expires'],
+	);
+}
+
+/**
  * Moves a held row to another state, if it is still held and on time.
  *
  * @return bool Whether this call moved it.
