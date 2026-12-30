@@ -663,6 +663,19 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( 'refused', $this->details( $refused )['status'] );
 	}
 
+	public function test_details_c4_a_hold_past_its_time_and_not_swept_yet_reads_expired(): void {
+		$handle = $this->held( 'reads-expired' );
+		$this->assertSame( 'held', $this->details( $handle )['status'] );
+
+		$this->age( $handle, 31 * MINUTE_IN_SECONDS );
+
+		$details = $this->details( $handle );
+		$this->assertSame( 'expired', $details['status'] );
+		$this->assertLessThan( time(), $details['expires'] );
+		$this->assertSame( $this->email( 'reads-expired' ), $details['email'], 'the rest is still there' );
+		$this->assertSame( 'held', diluxone_users_held_get( $handle )['status'], 'the row says held: the time is what expired it' );
+	}
+
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
 
 	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {

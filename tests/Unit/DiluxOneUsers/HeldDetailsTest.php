@@ -185,4 +185,19 @@ class HeldDetailsTest extends TestCase {
 			}
 		}
 	}
+
+	/* ── C4: past its time it is expired ─────────────────────────────── */
+
+	public function test_c4_a_hold_is_expired_from_the_second_it_ends(): void {
+		$ends = time();
+		$this->database( $this->row( array( 'expires' => (string) $ends ) ) );
+
+		$details = $this->read();
+		$this->assertIsArray( $details );
+		$this->assertSame( 'expired', $details['status'] );
+		$this->assertSame( $ends, $details['expires'], 'and still says when that was' );
+
+		$this->database( $this->row( array( 'expires' => (string) ( time() + 60 ) ) ) );
+		$this->assertSame( 'held', $this->read()['status'] ?? null, 'a minute before, it is held' );
+	}
 }
