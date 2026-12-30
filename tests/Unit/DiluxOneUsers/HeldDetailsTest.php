@@ -166,4 +166,23 @@ class HeldDetailsTest extends TestCase {
 			$this->assertSame( '', $details['provider'], $door );
 		}
 	}
+
+	/* ── C3: resumed is used, refused is refused ─────────────────────── */
+
+	public function test_c3_a_resumed_hold_is_used_and_a_refused_one_refused_even_past_its_time(): void {
+		foreach ( array( 'used', 'refused' ) as $status ) {
+			foreach ( array( 600, -600 ) as $left ) {
+				$this->database(
+					$this->row(
+						array(
+							'status'  => $status,
+							'expires' => (string) ( time() + $left ),
+						)
+					)
+				);
+
+				$this->assertSame( $status, $this->read()['status'] ?? null, $status . ', ' . $left . ' seconds left' );
+			}
+		}
+	}
 }

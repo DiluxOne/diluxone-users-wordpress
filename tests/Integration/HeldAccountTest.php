@@ -645,6 +645,24 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( array( 'social', $email, MockProvider::ID, 'held' ), array( $details['door'], $details['email'], $details['provider'], $details['status'] ) );
 	}
 
+	public function test_details_c3_a_resumed_hold_reads_used_and_a_refused_one_refused(): void {
+		$_COOKIE = array();
+
+		$used = $this->held( 'reads-used' );
+		$this->assertIsInt( diluxone_users_held_resume( $used ) );
+		$this->assertSame( 'used', $this->details( $used )['status'] );
+
+		$refused = $this->held( 'reads-refused' );
+		$this->assertTrue( diluxone_users_held_refuse( $refused ) );
+		$this->assertSame( 'refused', $this->details( $refused )['status'] );
+
+		// Past its time, what became of it is still what it says.
+		$this->age( $used, HOUR_IN_SECONDS );
+		$this->age( $refused, HOUR_IN_SECONDS );
+		$this->assertSame( 'used', $this->details( $used )['status'] );
+		$this->assertSame( 'refused', $this->details( $refused )['status'] );
+	}
+
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
 
 	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {
