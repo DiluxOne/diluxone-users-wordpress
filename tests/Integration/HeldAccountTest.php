@@ -595,6 +595,126 @@ class HeldAccountTest extends IntegrationTestCase {
 		}
 	}
 
+	/* ── What server code reads of a hold: diluxone_users_held_details() ─ */
+
+	/** @return array<string, mixed>|null */
+	private function details( string $handle ): ?array {
+		$this->assertTrue( function_exists( 'diluxone_users_held_details' ), 'the function an add-on reads a hold with' );
+
+		return diluxone_users_held_details( $handle );
+	}
+
+	public function test_details_c1_a_hold_from_google_reads_as_its_five_keys_and_no_other(): void {
+		$before = time();
+		$handle = diluxone_users_held_create(
+			'social',
+			'ana@example.com',
+			'google',
+			array(
+				'id'   => 'sub-' . $this->run,
+				'name' => 'Ana',
+			),
+			home_url( '/beta/' )
+		);
+		$after  = time();
+
+		$details = $this->details( $handle );
+
+		$this->assertSame(
+			array(
+				'door'     => 'social',
+				'email'    => 'ana@example.com',
+				'provider' => 'google',
+				'status'   => 'held',
+				'expires'  => (int) diluxone_users_held_get( $handle )['expires'],
+			),
+			$details
+		);
+		$this->assertGreaterThanOrEqual( $before + 30 * MINUTE_IN_SECONDS, $details['expires'], 'the hold\'s end' );
+		$this->assertLessThanOrEqual( $after + 30 * MINUTE_IN_SECONDS, $details['expires'], 'the hold\'s end' );
+	}
+
+	public function test_details_c1_the_handle_in_the_url_reads_the_person_who_came_through_the_provider(): void {
+		$this->hold_there();
+		$email  = $this->email( 'reads' );
+		$handle = $this->handle( $this->google( $email ) );
+
+		$details = $this->details( $handle );
+
+		$this->assertSame( array( 'door', 'email', 'provider', 'status', 'expires' ), array_keys( (array) $details ) );
+		$this->assertSame( array( 'social', $email, MockProvider::ID, 'held' ), array( $details['door'], $details['email'], $details['provider'], $details['status'] ) );
+	}
+
+	public function test_details_c3_a_resumed_hold_reads_used_and_a_refused_one_refused(): void {
+		$_COOKIE = array();
+
+		$used = $this->held( 'reads-used' );
+		$this->assertIsInt( diluxone_users_held_resume( $used ) );
+		$this->assertSame( 'used', $this->details( $used )['status'] );
+
+		$refused = $this->held( 'reads-refused' );
+		$this->assertTrue( diluxone_users_held_refuse( $refused ) );
+		$this->assertSame( 'refused', $this->details( $refused )['status'] );
+
+		// Past its time, what became of it is still what it says.
+		$this->age( $used, HOUR_IN_SECONDS );
+		$this->age( $refused, HOUR_IN_SECONDS );
+		$this->assertSame( 'used', $this->details( $used )['status'] );
+		$this->assertSame( 'refused', $this->details( $refused )['status'] );
+	}
+
+	public function test_details_c4_a_hold_past_its_time_and_not_swept_yet_reads_expired(): void {
+		$handle = $this->held( 'reads-expired' );
+		$this->assertSame( 'held', $this->details( $handle )['status'] );
+
+		$this->age( $handle, 31 * MINUTE_IN_SECONDS );
+
+		$details = $this->details( $handle );
+		$this->assertSame( 'expired', $details['status'] );
+		$this->assertLessThan( time(), $details['expires'] );
+		$this->assertSame( $this->email( 'reads-expired' ), $details['email'], 'the rest is still there' );
+		$this->assertSame( 'held', diluxone_users_held_get( $handle )['status'], 'the row says held: the time is what expired it' );
+	}
+
+	public function test_details_c5_a_handle_with_no_hold_behind_it_reads_null(): void {
+		foreach ( array( '', 'short', str_repeat( '-', 32 ), wp_generate_password( 33, false ), wp_generate_password( 32, false ) ) as $made_up ) {
+			$this->assertNull( $this->details( $made_up ), '"' . $made_up . '"' );
+		}
+
+		$swept = $this->held( 'reads-swept' );
+		$this->age( $swept, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+		$this->assertSame( 'expired', $this->details( $swept )['status'], 'there until the sweep' );
+
+		diluxone_users_held_sweep();
+
+		$this->assertNull( $this->details( $swept ), 'swept' );
+	}
+
+	public function test_details_only_read_the_row_is_as_it_was_and_the_log_says_nothing(): void {
+		global $wpdb;
+
+		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'access', 'account', 'security' ) );
+		$this->assertTrue( diluxone_users_log_table_exists() );
+
+		$logged = static function () use ( $wpdb ): int {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', diluxone_users_log_table() ) );
+		};
+
+		$handle  = $this->held( 'reads-only' );
+		$expired = $this->held( 'reads-only-expired' );
+		$this->age( $expired, HOUR_IN_SECONDS );
+		$rows = array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) );
+		$log  = $logged();
+
+		$this->assertNotNull( $this->details( $handle ) );
+		$this->assertNotNull( $this->details( $expired ) );
+		$this->assertNull( $this->details( wp_generate_password( 32, false ) ) );
+
+		$this->assertSame( $rows, array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) ), 'the rows are as they were' );
+		$this->assertSame( $log, $logged(), 'no log entry' );
+	}
+
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
 
 	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {
