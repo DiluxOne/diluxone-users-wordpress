@@ -4,7 +4,7 @@ Tags: users, login, passwordless, two-factor, account
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,6 +253,9 @@ plugin also asks Microsoft for `User.Read` and reads `graph.microsoft.com/v1.0/m
 
 == Changelog ==
 
+
+= 1.3.0 =
+* Add-ons can now read a new account they are holding before they create it or turn it down: the way the person came, the address, the social network, whether it is still waiting and until when. Reading changes nothing and is documented for developers, and what the person answered on the form or shared from the social network is not handed over.
 
 = 1.2.0 =
 * New accounts are limited through every way of creating one: social sign-in now counts new accounts per address like the registration form and the e-mail link do (six an hour), and a new Registration › Limits tab caps how many new accounts the whole site, or network, takes in an hour (200 by default, 0 for no limit). Past a limit the person is told there are too many new accounts right now, people who already have an account are never stopped, and the activity log says once an hour which limit stopped them and where.
