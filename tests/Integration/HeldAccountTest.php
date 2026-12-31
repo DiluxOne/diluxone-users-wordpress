@@ -369,8 +369,12 @@ class HeldAccountTest extends IntegrationTestCase {
 
 	/* ── C16: how long it is held, by the add-on ─────────────────────── */
 
-	/** Sends the registration form; returns where it went. */
-	private function form( string $email ): string {
+	/**
+	 * Sends the registration form; returns where it went.
+	 *
+	 * @param array<string, string> $answers What the person filled in beside the address.
+	 */
+	private function form( string $email, array $answers = array() ): string {
 		self::$mail = array();
 
 		$this->postAs(
@@ -378,7 +382,7 @@ class HeldAccountTest extends IntegrationTestCase {
 			array(
 				'diluxone_users_register_nonce' => wp_create_nonce( 'diluxone_users_register' ),
 				'diluxone_users_email'          => $email,
-			)
+			) + $answers
 		);
 
 		return $this->expectRedirect( 'diluxone_users_register_request' );
@@ -705,29 +709,138 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertNull( $this->details( $swept ), 'swept' );
 	}
 
-	public function test_details_only_read_the_row_is_as_it_was_and_the_log_says_nothing(): void {
+	/** How many rows the activity log has. */
+	private function logged(): int {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', diluxone_users_log_table() ) );
+	}
+
+	public function test_details_only_read_the_row_is_as_it_was_and_the_log_says_nothing(): void {
 		diluxone_users_update_option( 'diluxone_users_log_levels', array( 'access', 'account', 'security' ) );
 		$this->assertTrue( diluxone_users_log_table_exists() );
-
-		$logged = static function () use ( $wpdb ): int {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', diluxone_users_log_table() ) );
-		};
 
 		$handle  = $this->held( 'reads-only' );
 		$expired = $this->held( 'reads-only-expired' );
 		$this->age( $expired, HOUR_IN_SECONDS );
 		$rows = array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) );
-		$log  = $logged();
+		$log  = $this->logged();
 
 		$this->assertNotNull( $this->details( $handle ) );
 		$this->assertNotNull( $this->details( $expired ) );
 		$this->assertNull( $this->details( wp_generate_password( 32, false ) ) );
 
 		$this->assertSame( $rows, array( diluxone_users_held_get( $handle ), diluxone_users_held_get( $expired ) ), 'the rows are as they were' );
-		$this->assertSame( $log, $logged(), 'no log entry' );
+		$this->assertSame( $log, $this->logged(), 'no log entry' );
+	}
+
+	/**
+	 * A hold's status and end as the table has them, not as the read says.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function stored( string $handle ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT status, expires FROM %i WHERE handle = %s', diluxone_users_held_table(), hash( 'sha256', $handle ) ), ARRAY_A );
+	}
+
+	/**
+	 * Resumes a hold of the registration form, and says how it ended.
+	 *
+	 * @param array<int, string> $registered The addresses `diluxone_users_registered` fired for, filled by the test's hook.
+	 * @return array<string, mixed>
+	 */
+	private function resumed( string $handle, string $email, array &$registered ): array {
+		$registered = array();
+		self::$mail = array();
+		$_COOKIE    = array();
+		wp_set_current_user( 0 );
+
+		$user_id = diluxone_users_held_resume( $handle );
+
+		$this->assertIsInt( $user_id, 'the account\'s id comes back' );
+		$user = get_user_by( 'email', $email );
+		$this->assertInstanceOf( \WP_User::class, $user );
+		$this->assertSame( $user->ID, $user_id );
+
+		return array(
+			'roles'      => array_values( $user->roles ),
+			'city'       => (string) get_user_meta( $user_id, 'test_city', true ),
+			'registered' => array( $email ) === $registered,
+			'mailed'     => array( $email ) === wp_list_pluck( self::$mail, 'to' ),
+			'way in'     => str_contains( (string) ( $this->lastMail()['message'] ?? '' ), 'diluxone_users_login=' . $user_id ),
+			'session'    => get_current_user_id(),
+		);
+	}
+
+	public function test_details_c6_a_form_registration_read_and_then_resumed_ends_as_one_nobody_read(): void {
+		diluxone_users_update_option( 'diluxone_users_log_levels', array_keys( diluxone_users_log_groups() ) );
+		$this->assertTrue( diluxone_users_log_table_exists() );
+
+		diluxone_users_update_option(
+			'diluxone_users_fields',
+			array(
+				array(
+					'key'      => 'test_city',
+					'label'    => 'City',
+					'type'     => 'text',
+					'required' => 1,
+					'active'   => 1,
+					'group'    => 'main',
+					'edit'     => 'always',
+				),
+			)
+		);
+
+		$registered = array();
+		$this->hook(
+			'diluxone_users_registered',
+			static function ( $user_id, $email ) use ( &$registered ): void {
+				$registered[] = (string) $email;
+			},
+			10,
+			2
+		);
+
+		$this->hold_there();
+		$unread = $this->handle( $this->form( $this->email( 'unread' ), array( 'test_city' => 'Mendoza' ) ) );
+		$read   = $this->handle( $this->form( $this->email( 'read' ), array( 'test_city' => 'Mendoza' ) ) );
+
+		// One is resumed as it is.
+		$without = $this->resumed( $unread, $this->email( 'unread' ), $registered );
+
+		// The other is read first: nothing moves in the table or in the log.
+		$row = $this->stored( $read );
+		$log = $this->logged();
+
+		$details = $this->details( $read );
+		$this->assertIsArray( $details );
+		$this->assertSame( array( 'form', 'held' ), array( $details['door'], $details['status'] ) );
+
+		$this->assertIsArray( $row );
+		$this->assertSame( 'held', $row['status'] );
+		$this->assertSame( $row, $this->stored( $read ), 'the status and the end are as they were' );
+		$this->assertSame( $log, $this->logged(), 'the read is not in the log' );
+		$this->assertFalse( get_user_by( 'email', $this->email( 'read' ) ), 'reading creates nothing' );
+
+		$with = $this->resumed( $read, $this->email( 'read' ), $registered );
+
+		$this->assertGreaterThan( $log, $this->logged(), 'the resume is in the log: the count sees a row' );
+		$this->assertSame( $without, $with, 'the account ends the same, read or not' );
+		$this->assertSame(
+			array(
+				'roles'      => array( diluxone_users_register_role() ),
+				'city'       => 'Mendoza',
+				'registered' => true,
+				'mailed'     => true,
+				'way in'     => true,
+				'session'    => 0,
+			),
+			$with
+		);
 	}
 
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
