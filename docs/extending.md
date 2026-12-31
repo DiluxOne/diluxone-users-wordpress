@@ -364,9 +364,30 @@ add_filter( 'diluxone_users_new_account', function ( $answer, array $context ) {
 	return 'social' === $context['door'] ? home_url( '/one-more-step/' ) : $answer;
 }, 10, 2 );
 
-// On /one-more-step/, once the person did what the add-on asks:
-$handle = sanitize_text_field( wp_unslash( $_GET['diluxone_users_signup'] ?? '' ) );
-$result = diluxone_users_held_resume( $handle ); // or diluxone_users_held_refuse( $handle )
+// On /one-more-step/, before anything is printed: resume may end in a redirect.
+add_action( 'template_redirect', function () {
+	if ( ! is_page( 'one-more-step' ) ) {
+		return;
+	}
+
+	$handle  = sanitize_text_field( wp_unslash( $_GET['diluxone_users_signup'] ?? '' ) );
+	$details = diluxone_users_held_details( $handle );
+
+	if ( null === $details || 'held' !== $details['status'] ) {
+		wp_die( esc_html__( 'There is nothing waiting here any more.', 'my-addon' ) );
+	}
+
+	// What this add-on asks of whoever came through that door.
+	if ( ! my_addon_step_done( $details['door'], $handle ) ) {
+		return; // The page asks for it.
+	}
+
+	$result = diluxone_users_held_resume( $handle ); // or diluxone_users_held_refuse( $handle )
+
+	if ( is_wp_error( $result ) ) {
+		wp_die( esc_html( $result->get_error_message() ) );
+	}
+} );
 ```
 
 `diluxone_users_held_resume( string $handle ): int|WP_Error` creates the
@@ -399,6 +420,43 @@ resumes at once one creates the account and the other gets `held_used`. Each
 resume and refusal writes `account_held_resumed` or `account_held_refused` to
 the activity log (group `access`), with the door and the provider, never the
 handle.
+
+`diluxone_users_held_details( string $handle ): ?array` reads what is held, to
+show it or to decide before resuming or refusing it. It answers these five keys
+and no other:
+
+- `door`: `form`, `link` or `social`, the way the person came.
+- `email`: the address the account would have.
+- `provider`: the network's slug for `social`, `''` otherwise.
+- `status`: what can still be done with it, one of the four values below.
+- `expires`: when the hold ends, a unix time, as an `int`.
+
+`status` follows the rule resume and refuse go by:
+
+- `held`: it can still be resumed or refused.
+- `used`: it was resumed already, and both answer `held_used`. A resume that
+  ended in `held_taken` spent it too.
+- `refused`: it was refused, and both answer `held_refused`.
+- `expired`: its time ran out first, and both answer `held_expired`.
+
+A hold that was resumed or refused keeps saying so past its time, never
+`expired`. It returns `null` for a malformed handle, an unknown one, one
+already swept (a day past its time) or erased with the person's data, and on a
+site that never held an account, which has no table yet.
+
+It only reads: it writes nothing, adds no row to the activity log and counts
+against no limit. `held` is true at that moment and promises nothing about the
+next: somebody else may resume it first, or a limit may refuse it, so handle
+the `WP_Error` of resume all the same. Where an older version of the plugin may
+be running, ask `function_exists( 'diluxone_users_held_details' )` first.
+
+The answer holds a person's address, and the handle is all it takes to read it:
+keep the handle out of logs and out of links to anywhere else, and check a
+capability of your own on a screen that shows an administrator what is waiting.
+The values are raw, so escape them where you print them. For `form` the address
+was typed and never proved: do not treat it as the person's. The rest of the
+row (the form's answers, the provider's identity, the browser's hash) stays
+inside the plugin, and so does the function that reads it whole.
 
 How long a hold lasts is the filter
 `diluxone_users_new_account_hold_for( int $seconds, array $context )` (since
