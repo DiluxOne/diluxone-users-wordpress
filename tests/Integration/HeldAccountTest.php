@@ -843,6 +843,60 @@ class HeldAccountTest extends IntegrationTestCase {
 		);
 	}
 
+	/**
+	 * The same expected answer on both topologies: a second site of a network,
+	 * and the only site of a single one.
+	 */
+	public function test_details_c7_a_hold_reads_the_same_on_a_second_site_of_a_network_as_on_a_single_site(): void {
+		global $wpdb;
+
+		$site = get_current_blog_id();
+
+		if ( is_multisite() ) {
+			$site = (int) wp_insert_site(
+				array(
+					'domain' => (string) get_network()->domain,
+					'path'   => '/held-' . $this->run . '/',
+					'title'  => 'Held test site',
+				)
+			);
+			$this->assertGreaterThan( 0, $site );
+			$this->assertNotSame( get_current_blog_id(), $site );
+
+			switch_to_blog( $site );
+		}
+
+		try {
+			$handle = diluxone_users_held_create( 'form', 'ana@example.com', '', array( 'test_city' => 'Mendoza' ) );
+
+			// An end that is the same number wherever and whenever this runs.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET expires = %d WHERE handle = %s', diluxone_users_held_table(), 4102444800, hash( 'sha256', $handle ) ) );
+
+			$held_on = (int) ( diluxone_users_held_get( $handle )['site_id'] ?? 0 );
+			$details = $this->details( $handle );
+		} finally {
+			// No sweep would ever take a hold with that end.
+			diluxone_users_held_erase( 'ana@example.com' );
+
+			if ( is_multisite() ) {
+				restore_current_blog();
+			}
+		}
+
+		$this->assertSame( $site, $held_on, 'held on that site' );
+		$this->assertSame(
+			array(
+				'door'     => 'form',
+				'email'    => 'ana@example.com',
+				'provider' => '',
+				'status'   => 'held',
+				'expires'  => 4102444800,
+			),
+			$details
+		);
+	}
+
 	/* ── Privacy, and the sweep ──────────────────────────────────────── */
 
 	public function test_an_address_s_holds_are_exported_without_the_handle_and_erased(): void {
