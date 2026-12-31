@@ -68,9 +68,15 @@ async function reveal(page: Page, inner: string): Promise<void> {
 	await expect(target).toBeVisible();
 }
 
-/** Presses a form's submit button and waits for the redirect's answer. */
+/**
+ * Presses a form's submit button and waits for the redirect's answer.
+ *
+ * Waiting for an address with `diluxone-users=` in it is not enough: from the
+ * second form on, the page being left already has one, so that wait is over
+ * before the click and what comes next reads a page still loading.
+ */
 async function send(page: Page, button: Locator): Promise<string> {
-	await Promise.all([page.waitForURL(/[?&]diluxone[-_]users/, { waitUntil: 'domcontentloaded' }), button.click()]);
+	await navigated(page, () => button.click());
 
 	return stateOf(page.url());
 }
