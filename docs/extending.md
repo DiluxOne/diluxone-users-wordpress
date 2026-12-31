@@ -387,6 +387,8 @@ add_action( 'template_redirect', function () {
 	if ( is_wp_error( $result ) ) {
 		wp_die( esc_html( $result->get_error_message() ) );
 	}
+
+	// Still here: no session opened, and the way in went by mail. The page says so.
 } );
 ```
 
