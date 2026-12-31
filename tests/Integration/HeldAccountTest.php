@@ -645,6 +645,21 @@ class HeldAccountTest extends IntegrationTestCase {
 		$this->assertSame( array( 'social', $email, MockProvider::ID, 'held' ), array( $details['door'], $details['email'], $details['provider'], $details['status'] ) );
 	}
 
+	public function test_details_c2_a_hold_from_the_registration_form_reads_the_form_and_no_provider(): void {
+		$wait  = $this->hold_there();
+		$email = $this->email( 'reads-form' );
+		$sent  = $this->form( $email );
+		$this->assertStringStartsWith( $wait, $sent, 'the form sends the person to the add-on\'s page' );
+
+		$details = $this->details( $this->handle( $sent ) );
+
+		$this->assertIsArray( $details );
+		$this->assertSame( 'form', $details['door'] );
+		$this->assertSame( '', $details['provider'], 'nobody vouched for it' );
+		$this->assertSame( $email, $details['email'] );
+		$this->assertSame( 'held', $details['status'] );
+	}
+
 	public function test_details_c3_a_resumed_hold_reads_used_and_a_refused_one_refused(): void {
 		$_COOKIE = array();
 
